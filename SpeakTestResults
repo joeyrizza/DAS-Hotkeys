@@ -58,6 +58,9 @@ if($ABOVEVWAP != 1)
 if($MPRICE>10){
   Speak("Stock is expensive");
 }
+if($Float<=0){
+  Speak("No float data.");
+}
 //VWAP
 if($ABOVEVWAP==0){
 Speak("Price is below veewap");

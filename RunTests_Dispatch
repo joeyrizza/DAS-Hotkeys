@@ -1,7 +1,7 @@
 //Run Tests Dispatch. deterines execution frequency of tests. Runs as 1sec task.
 $MPRICE=getstudyval("StudyBar");
 
-if($CHART1.Symbol==$selectedsymbol){
+if($MONTAGE1.Symbol==$selectedsymbol){
 	//run every second
 	exechotkey("RunTests_1sec");
     exechotkey("CheckForMultipleLosses");
@@ -14,9 +14,12 @@ if($CHART1.Symbol==$selectedsymbol){
 		$CHART1.GetCustButObj("btn_armed").bkcolor=color(211,211,211);    
 	}
 } else {
-	//run on symbol change only.
-	exechotkey("RunTests_Symb");
-	$selectedsymbol=$CHART1.Symbol;
+	//symbol changed: disarm (if the tests are running) and record the new symbol.
+	//The symbol tests run every second in RunTests_1sec for now.
+	if($RunTestsEnabled==1){
+		exechotkey("Setup Disarmed");
+	}
+	$selectedsymbol=$MONTAGE1.Symbol;
 }
 
 //Run only on new 1-min candle

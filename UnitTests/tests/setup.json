@@ -166,6 +166,49 @@
         "vars": { "SPIKEMULTIPLE": 4.1366, "SPIKEPCT": 32.4138, "RNG4PCT": 14.6552 },
         "buttons": { "CHART1.btn_range": { "text": "Rng4: $0.42 (14.7%) Spike: 4.1x", "bkcolor": "red" } }
       }
+    },
+    {
+      "name": "Symbol change: float not loaded yet shows N/A in orange",
+      "run": ["TestFloat"],
+      "quote": { "float": 0 },
+      "expect": {
+        "vars": { "FLOAT": 0 },
+        "buttons": { "CHART1.btn_float": { "text": "Float: N/A", "bkcolor": "orange" } }
+      }
+    },
+    {
+      "name": "Symbol change: disarms and records the montage symbol; the tests wait for the next second",
+      "run": ["RunTests_Dispatch"],
+      "vars": { "FLOAT": 99, "SELECTEDSYMBOL": "OLD", "SETUPARMED": 1 },
+      "expect": {
+        "vars": { "SELECTEDSYMBOL": "JAGX", "SETUPARMED": 0, "FLOAT": 99 },
+        "speechIncludes": ["Setup disarmed."],
+        "buttons": { "CHART1.btn_arm": { "text": "Arm Setup" } }
+      }
+    },
+    {
+      "name": "Symbol change: the next second runs the symbol tests on the new symbol",
+      "run": ["RunTests_Dispatch", "RunTests_Dispatch"],
+      "vars": { "FLOAT": 99, "SELECTEDSYMBOL": "OLD" },
+      "expect": {
+        "vars": { "SELECTEDSYMBOL": "JAGX", "FLOAT": 12.52 },
+        "buttons": { "CHART1.btn_float": { "text": "Float: 12.52M" } }
+      }
+    },
+    {
+      "name": "Symbol change: while paused the symbol is recorded without disarming",
+      "run": ["RunTests_Dispatch"],
+      "vars": { "FLOAT": 99, "SELECTEDSYMBOL": "OLD", "SETUPARMED": 1, "RUNTESTSENABLED": 0 },
+      "expect": { "vars": { "SELECTEDSYMBOL": "JAGX", "SETUPARMED": 1, "FLOAT": 99 } }
+    },
+    {
+      "name": "Same symbol: the float is refreshed every second, so one that loads late still shows",
+      "run": ["RunTests_Dispatch"],
+      "vars": { "FLOAT": 0, "SELECTEDSYMBOL": "JAGX" },
+      "expect": {
+        "vars": { "FLOAT": 12.52 },
+        "buttons": { "CHART1.btn_float": { "text": "Float: 12.52M" } }
+      }
     }
   ]
 }

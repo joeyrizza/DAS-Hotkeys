@@ -2,6 +2,14 @@
 if($RunTestsEnabled==1 && $RunningTests1s==0)
 {
   $RunningTests1s=1;
+
+  exechotkey("CatalystButtonColor");
+  exechotkey("TestFloat");
+  exechotkey("TestETB");
+  exechotkey("TestDaily");
+  exechotkey("TestMACD");
+  exechotkey("TestEmaTrendState");
+
   exechotkey("TestExtended");
   exechotkey("TestVolume");
   exechotkey("TestStop");
@@ -16,5 +24,6 @@ if($RunTestsEnabled==1 && $RunningTests1s==0)
   exechotkey("Test_Curl");
   exechotkey("Speak_Price_Action");
   exechotkey("Draw5MinEMA");
+  
   $RunningTests1s=0;
 }

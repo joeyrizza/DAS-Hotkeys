@@ -94,29 +94,30 @@ flowchart TD
     D -->|same symbol as last second| S1[RunTests_1sec]
     D -->|same symbol as last second| L[CheckForMultipleLosses]
     D -->|same symbol as last second| AB[update btn_armed]
-    D -->|symbol changed| SY[RunTests_Symb]
+    D -->|symbol changed| SY[Setup Disarmed<br/>record $selectedsymbol]
     D -->|new 1-minute bar| M1[RunTests_1min]
     C[ChartUpdateScript<br/>every tick] --> CU[RunTests_ChartUpdate]
 ```
 
 | Group | Scripts, in run order |
 |---|---|
-| **RunTests_1sec** | TestExtended, TestVolume, TestStop, Test_ST_RVOL10, Test_Candle_Color, Test_Candle_Type, Test_ST_PriceContext, Test_ST_InterpretVol, Test_Retracement, Test_Pattern, Test_Dip, Test_Curl, Speak_Price_Action, Draw5MinEMA |
+| **RunTests_1sec** | CatalystButtonColor, TestFloat, TestETB, TestDaily, TestMACD, TestEmaTrendState (the symbol tests, moved here for now), TestExtended, TestVolume, TestStop, Test_ST_RVOL10, Test_Candle_Color, Test_Candle_Type, Test_ST_PriceContext, Test_ST_InterpretVol, Test_Retracement, Test_Pattern, Test_Dip, Test_Curl, Speak_Price_Action, Draw5MinEMA |
 | **RunTests_ChartUpdate** | TestPrice, TestVWAP, TestGap, TestRVOL, TestSpread, Test_PriceChange |
 | **RunTests_1min** (new candle) | Test_MarketHours, TestDaily, TestMACD, TestEMAAlignment, TestEmaTrendState |
-| **RunTests_Symb** (symbol change) | Setup Disarmed, CatalystButtonColor, TestFloat, TestETB, TestDaily, TestMACD, TestEmaTrendState |
+| **RunTests_Symb** (only from the Pause Tests button, when unpausing) | Setup Disarmed, CatalystButtonColor, TestFloat, TestETB, TestDaily, TestMACD, TestEmaTrendState |
 
 Things to know:
 
 - **Order matters within a group.** Later scripts read globals that earlier ones set. For example, `Test_Retracement` sets `$SESSIONLOW`, `$SESSIONHIGH` and `$RETRACE50` for `Test_Dip`, and `Test_ST_PriceContext` sets `$PricePosition` for `Test_ST_InterpretVol` and `Speak_Price_Action`. Values set in another group (such as `$PriceChange` from ChartUpdate) are at most one tick old.
 - **Each group has a guard that stops it running twice at once.** `$RunningTests1s`, `$RunningTestsChart`, `$RunningTests1` and `$RunningTestsSymb` are set to 1 while their group runs.
+- **A symbol change is detected on `$MONTAGE1.Symbol`.** On the tick that sees it, the dispatcher runs `Setup Disarmed` (only while the tests are running) and records the symbol in `$selectedsymbol`. Nothing else runs on that tick, and the next tick runs the 1-second group on the new symbol. The symbol-change tests (float, ETB, daily averages, MACD, EMA trend, catalyst button) were moved into `RunTests_1sec` for now. When they ran once per symbol change, they sometimes didn't run on a switch, and a float that loaded late stayed "N/A". The tests themselves still read Chart1, so if Chart1 lags behind the montage, they catch up on the following second.
 - **The Pause Tests button turns the test groups on and off** through `$RunTestsEnabled`. `DesktopLoadScript` doesn't set it, so after a restart the tests stay off until you click the button. `CheckForMultipleLosses` runs from the dispatcher directly, so it keeps running while the tests are paused.
 
 ---
 
 ## Trading workflow
 
-1. **Load a symbol.** `RunTests_Symb` disarms any armed setup, then fills in the buttons that only change with the symbol: float, ETB/SSR, daily averages, MACD and EMA trend.
+1. **Load a symbol.** The dispatcher disarms any armed setup. Within a second, `RunTests_1sec` fills in the buttons that only change with the symbol: float, ETB/SSR, daily averages, MACD and EMA trend.
 2. **Read the buttons.** The 1-second, chart-update and 1-minute tests keep the rest of the board current.
 3. **Set the catalyst.** Click the news button (`Catalyst`) to cycle the symbol through: not set → has news (green) → no news (orange) → red flag (red) → not set.
 4. **Place your stop price.** Set the montage price to your stop, usually by clicking the chart. `TestStop` shows the planned shares, risk per share and risk in R.
@@ -148,11 +149,12 @@ The setup also disarms automatically when the symbol changes (if the tests are r
 | Near the high | Price within $0.10 of the montage high | MONTAGE1 |
 | Below VWAP with no confirmation | Below VWAP and the curl check is blocked or cautious | TestVWAP, Test_Curl |
 
-A symbol with no previous close (usually an IPO) shows a gap of 0, so it fails the gap rule. An RVOL of exactly 0 (no data) is **not** blocked.
+A symbol with no previous close (usually an IPO) shows a gap of 0, so it fails the gap rule. An RVOL of exactly 0 (no data) is **not** blocked. Nor is a float of 0 or below (no float data), but that is spoken as a warning.
 
 ### Warnings (spoken, don't block)
 
 - Price above $10
+- No float data (`$Float <= 0`): "No float data."
 - Below VWAP
 - MACD closed
 - Within 5% under the daily 200 EMA or SMA
@@ -281,12 +283,12 @@ All of these are in `Tests/`, except `Speak_Price_Action` and `Draw5MinEMA`, whi
 | `Test_Curl` | 1s | `$CURLBLOCKED`, `$CURLCAUTION` | `btn_curl` (ladder) |
 | `Speak_Price_Action` | 1s | — | Speech only |
 | `Test_MarketHours` | 1 min | `$MH` = `PM` (before 9:30), `MH`, `AH` (from 16:00) | — |
-| `TestDaily` | 1 min, symbol change | `$D200SMA`, `$D200EMA`, `$D9EMA`, `$D20EMA` (cached per symbol) | `btn_dailyavgs` (red within 20% under the 200, orange below it, green ≥ 50% below or above it) |
-| `TestMACD` | 1 min, symbol change | `$MACD`, `$Signal`, `$MACDReady` (0 while DAS's MACD or signal line still reads exactly 0.000000) | `btn_macd` (green "MACD Pos" above the signal line, red "MACD Neg" below, gray "MACD Flat" when equal to 3 decimals, gray "MACD: No Data" while not ready) |
+| `TestDaily` | 1s, 1 min | `$D200SMA`, `$D200EMA`, `$D9EMA`, `$D20EMA` (cached per symbol) | `btn_dailyavgs` (red within 20% under the 200, orange below it, green ≥ 50% below or above it) |
+| `TestMACD` | 1s, 1 min | `$MACD`, `$Signal`, `$MACDReady` (0 while DAS's MACD or signal line still reads exactly 0.000000) | `btn_macd` (green "MACD Pos" above the signal line, red "MACD Neg" below, gray "MACD Flat" when equal to 3 decimals, gray "MACD: No Data" while not ready) |
 | `TestEMAAlignment` | 1 min | `$MOVINGAVGSALIGNED`, `$ABOVE9EMA` | `btn_emas` (green when 9 > 20 > 200) |
-| `TestEMATrendState` | 1 min, symbol change | `$EMA_TREND_STATE`: 1 up, 2 sideways, 3 down, 0 no data. Uptrend needs the 9 EMA up > 0.05% over 5 bars and the 20 EMA up > 0.10% over 10 bars. When the chart doesn't have that many bars yet (bars before its first bar read `"0"`), it compares with a shorter lookback: 9 EMA 5 -> 3 bars, 20 EMA 10 -> 5 -> 3 bars. With fewer than 3 bars it's 0 (no data). | `btn_ematrend` (green UPTREND, orange SIDEWAYS, red DOWNTREND, gray NO DATA) |
-| `TestFloat` | symbol change | `$FLOAT` (millions) | `btn_float` (green shades ≤ 20M, red above, orange "N/A" with no float data). A float of 0 still passes the arming rule. |
-| `TestETB` | symbol change | `$ETB`, `$HTB`, `$SSR` | `btn_etb` (SSR green, HTB orange, ETB red, otherwise gray "Shortable: No") |
+| `TestEMATrendState` | 1s, 1 min | `$EMA_TREND_STATE`: 1 up, 2 sideways, 3 down, 0 no data. Uptrend needs the 9 EMA up > 0.05% over 5 bars and the 20 EMA up > 0.10% over 10 bars. When the chart doesn't have that many bars yet (bars before its first bar read `"0"`), it compares with a shorter lookback: 9 EMA 5 -> 3 bars, 20 EMA 10 -> 5 -> 3 bars. With fewer than 3 bars it's 0 (no data). | `btn_ematrend` (green UPTREND, orange SIDEWAYS, red DOWNTREND, gray NO DATA) |
+| `TestFloat` | 1s | `$FLOAT` (millions) | `btn_float` (green shades ≤ 20M, red above, orange "N/A" with no float data). A float of 0 still passes the arming rule, with the spoken warning "No float data." |
+| `TestETB` | 1s | `$ETB`, `$HTB`, `$SSR` | `btn_etb` (SSR green, HTB orange, ETB red, otherwise gray "Shortable: No") |
 
 ### Candle and pattern detection
 
@@ -375,7 +377,7 @@ DAS variables are global and not case-sensitive (`$SetupArmed` and `$SETUPARMED`
 | `$MH` | Test_MarketHours | `PM` / `MH` / `AH` |
 | `$CURRENT_BAR_TIME` | RunTests_Dispatch | Time of the current 1-minute bar |
 | `$Losses`, `$TEMPTOTAL` | CheckForMultipleLosses | Loss counter and last realized P&L |
-| `$selectedsymbol` | RunTests_Dispatch | Used to detect a symbol change |
+| `$selectedsymbol` | RunTests_Dispatch (also RunTests_Symb, on unpause) | The montage symbol last seen, used to detect a symbol change |
 
 Values that have to survive a symbol change use `setvar`/`getvar` with the symbol in the key: `news_<SYM>`, `pattern_<SYM>`, `CANDLE_*_<SYM>`.
 
@@ -394,7 +396,7 @@ Most filenames match the DAS hotkey name that `exechotkey()` calls. These don't:
 | `Sell @ Bid` | `Sell Bid` |
 | `Sell @ Ask` | `Sell Ask` |
 
-These hotkeys are called but aren't in this repo: `CatalystButtonColor` (from RunTests_Symb).
+These hotkeys are called but aren't in this repo: `CatalystButtonColor` (from RunTests_1sec and RunTests_Symb).
 
 ---
 

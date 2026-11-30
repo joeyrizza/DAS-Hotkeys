@@ -149,6 +149,36 @@
       }
     },
     {
+      "name": "Warns: no float data (float 0) still arms",
+      "run": [
+        "Setup Armed"
+      ],
+      "vars": {
+        "MPRICE": 8,
+        "AVERAGERANGE4": 0.1,
+        "AVERAGERANGE10": 0.2,
+        "SPREAD": 0.03,
+        "REVERSAL": 1,
+        "FLOAT": 0
+      },
+      "expect": {
+        "speech": [
+          "No float data.",
+          "Setup armed."
+        ],
+        "vars": {
+          "SETUPARMED": 1,
+          "OKTOARM": 1
+        },
+        "buttons": {
+          "CHART1.btn_arm": {
+            "text": "Disarm Setup",
+            "bkcolor": "orange"
+          }
+        }
+      }
+    },
+    {
       "name": "Blocks: gap of 10% or less",
       "run": [
         "Setup Armed"
