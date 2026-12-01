@@ -790,7 +790,7 @@
       }
     },
     {
-      "name": "Warns: MACD closed",
+      "name": "Blocks: MACD fading (open, histogram down 3 finished bars)",
       "run": [
         "Setup Armed"
       ],
@@ -800,12 +800,254 @@
         "AVERAGERANGE10": 0.2,
         "SPREAD": 0.03,
         "REVERSAL": 1,
-        "MACD": 0.1,
-        "SIGNAL": 0.2
+        "MACDSTATE": 2,
+        "MACDLIVESTATE": 0
+      },
+      "expect": {
+        "speech": [
+          "Macdee is fading.",
+          "Non-Negotiable."
+        ],
+        "vars": {
+          "SETUPARMED": 0,
+          "OKTOARM": 0
+        },
+        "buttons": {
+          "CHART1.btn_arm": {
+            "text": "Arm Setup"
+          }
+        }
+      }
+    },
+    {
+      "name": "Blocks: MACD closed and still falling",
+      "run": [
+        "Setup Armed"
+      ],
+      "vars": {
+        "MPRICE": 8,
+        "AVERAGERANGE4": 0.1,
+        "AVERAGERANGE10": 0.2,
+        "SPREAD": 0.03,
+        "REVERSAL": 1,
+        "MACDSTATE": 3,
+        "MACDLIVESTATE": 0
       },
       "expect": {
         "speech": [
           "Macdee is closed.",
+          "Non-Negotiable."
+        ],
+        "vars": {
+          "SETUPARMED": 0,
+          "OKTOARM": 0
+        },
+        "buttons": {
+          "CHART1.btn_arm": {
+            "text": "Arm Setup"
+          }
+        }
+      }
+    },
+    {
+      "name": "Blocks: MACD fading, with the heads-up when the forming bar (from :40) would curl it",
+      "run": [
+        "Setup Armed"
+      ],
+      "vars": {
+        "MPRICE": 8,
+        "AVERAGERANGE4": 0.1,
+        "AVERAGERANGE10": 0.2,
+        "SPREAD": 0.03,
+        "REVERSAL": 1,
+        "MACDSTATE": 2,
+        "MACDLIVESTATE": 4
+      },
+      "expect": {
+        "speech": [
+          "Macdee is fading.",
+          "Macdee may turn at the close.",
+          "Non-Negotiable."
+        ],
+        "vars": {
+          "SETUPARMED": 0,
+          "OKTOARM": 0
+        },
+        "buttons": {
+          "CHART1.btn_arm": {
+            "text": "Arm Setup"
+          }
+        }
+      }
+    },
+    {
+      "name": "Blocks: MACD closed, with the heads-up when the forming bar (from :40) is open",
+      "run": [
+        "Setup Armed"
+      ],
+      "vars": {
+        "MPRICE": 8,
+        "AVERAGERANGE4": 0.1,
+        "AVERAGERANGE10": 0.2,
+        "SPREAD": 0.03,
+        "REVERSAL": 1,
+        "MACDSTATE": 3,
+        "MACDLIVESTATE": 1
+      },
+      "expect": {
+        "speech": [
+          "Macdee is closed.",
+          "Macdee may turn at the close.",
+          "Non-Negotiable."
+        ],
+        "vars": {
+          "SETUPARMED": 0,
+          "OKTOARM": 0
+        },
+        "buttons": {
+          "CHART1.btn_arm": {
+            "text": "Arm Setup"
+          }
+        }
+      }
+    },
+    {
+      "name": "Blocks: finished bars open, forming bar (from :40) fading",
+      "run": [
+        "Setup Armed"
+      ],
+      "vars": {
+        "MPRICE": 8,
+        "AVERAGERANGE4": 0.1,
+        "AVERAGERANGE10": 0.2,
+        "SPREAD": 0.03,
+        "REVERSAL": 1,
+        "MACDSTATE": 1,
+        "MACDLIVESTATE": 2
+      },
+      "expect": {
+        "speech": [
+          "Macdee is fading.",
+          "Non-Negotiable."
+        ],
+        "vars": {
+          "SETUPARMED": 0,
+          "OKTOARM": 0
+        },
+        "buttons": {
+          "CHART1.btn_arm": {
+            "text": "Arm Setup"
+          }
+        }
+      }
+    },
+    {
+      "name": "Blocks: finished bars curling, forming bar (from :40) closed and falling",
+      "run": [
+        "Setup Armed"
+      ],
+      "vars": {
+        "MPRICE": 8,
+        "AVERAGERANGE4": 0.1,
+        "AVERAGERANGE10": 0.2,
+        "SPREAD": 0.03,
+        "REVERSAL": 1,
+        "MACDSTATE": 4,
+        "MACDLIVESTATE": 3
+      },
+      "expect": {
+        "speech": [
+          "Macdee is closed.",
+          "Non-Negotiable."
+        ],
+        "vars": {
+          "SETUPARMED": 0,
+          "OKTOARM": 0
+        },
+        "buttons": {
+          "CHART1.btn_arm": {
+            "text": "Arm Setup"
+          }
+        }
+      }
+    },
+    {
+      "name": "Warns: MACD closed but curling up (rising 2 finished bars)",
+      "run": [
+        "Setup Armed"
+      ],
+      "vars": {
+        "MPRICE": 8,
+        "AVERAGERANGE4": 0.1,
+        "AVERAGERANGE10": 0.2,
+        "SPREAD": 0.03,
+        "REVERSAL": 1,
+        "MACDSTATE": 4,
+        "MACDLIVESTATE": 4
+      },
+      "expect": {
+        "speech": [
+          "Macdee is closed but curling up.",
+          "Setup armed."
+        ],
+        "vars": {
+          "SETUPARMED": 1,
+          "OKTOARM": 1
+        },
+        "buttons": {
+          "CHART1.btn_arm": {
+            "text": "Disarm Setup",
+            "bkcolor": "orange"
+          }
+        }
+      }
+    },
+    {
+      "name": "MACD open arms without a MACD line",
+      "run": [
+        "Setup Armed"
+      ],
+      "vars": {
+        "MPRICE": 8,
+        "AVERAGERANGE4": 0.1,
+        "AVERAGERANGE10": 0.2,
+        "SPREAD": 0.03,
+        "REVERSAL": 1,
+        "MACDSTATE": 1,
+        "MACDLIVESTATE": 1
+      },
+      "expect": {
+        "speech": [
+          "Setup armed."
+        ],
+        "vars": {
+          "SETUPARMED": 1,
+          "OKTOARM": 1
+        },
+        "buttons": {
+          "CHART1.btn_arm": {
+            "text": "Disarm Setup",
+            "bkcolor": "orange"
+          }
+        }
+      }
+    },
+    {
+      "name": "MACD with no data (chart too short) says nothing",
+      "run": [
+        "Setup Armed"
+      ],
+      "vars": {
+        "MPRICE": 8,
+        "AVERAGERANGE4": 0.1,
+        "AVERAGERANGE10": 0.2,
+        "SPREAD": 0.03,
+        "REVERSAL": 1,
+        "MACDSTATE": 0,
+        "MACDLIVESTATE": 0
+      },
+      "expect": {
+        "speech": [
           "Setup armed."
         ],
         "vars": {

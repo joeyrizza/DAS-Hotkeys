@@ -41,6 +41,29 @@ if($MONTAGE1.Hi-.10 <= $MPRICE){
   Speak("Price is too close to the highs."); $OKtoArm=0;
   return;
 }
+//MACD (TestMACD sets $MACDState from the finished bars and, from second 40,
+//$MACDLiveState from the forming bar. The forming bar can add a block but
+//never lift one.)
+if($MACDState==2 || $MACDState==3){
+  if($MACDState==2){
+    Speak("Macdee is fading.");
+  } else {
+    Speak("Macdee is closed.");
+  }
+  if($MACDLiveState==1 || $MACDLiveState==4){
+    Speak("Macdee may turn at the close.");
+  }
+  $OKtoArm=0;
+  return;
+}
+if($MACDLiveState==2){
+  Speak("Macdee is fading."); $OKtoArm=0;
+  return;
+}
+if($MACDLiveState==3){
+  Speak("Macdee is closed."); $OKtoArm=0;
+  return;
+}
 // Below VWAP: allow when high rvol and emas are aligned
 if($ABOVEVWAP != 1)
 {
@@ -65,9 +88,9 @@ if($Float<=0){
 if($ABOVEVWAP==0){
 Speak("Price is below veewap");
 }
-//MACD
-if($MACD<$Signal){
-Speak("Macdee is closed.");
+//MACD closed but rising for 2 finished bars
+if($MACDState==4){
+  Speak("Macdee is closed but curling up.");
 }
 
  // 200 EMA / SMA proximity warning

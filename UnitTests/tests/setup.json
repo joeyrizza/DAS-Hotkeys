@@ -39,48 +39,112 @@
       "expect": { "buttons": { "CHART1.btn_rvol": { "text": "RVOL: 0x", "bkcolor": "orange" } } }
     },
     {
-      "name": "MACD: both 0 before DAS has enough bars shows No Data in gray",
+      "name": "MACD: signal line still 0 (NRSN 08:21, entry 08:21:09) shows No Data and blocks nothing",
+      "fixture": "NRSN_20261125_1502",
+      "until": "08:21",
+      "second": 30069,
       "run": ["TestMACD"],
-      "bar0": { "studies": { "StudyMACD": "MACD:0.000000, Signal:0.000000\n" } },
       "expect": {
-        "vars": { "MACDREADY": 0 },
+        "vars": { "MACDREADY": 0, "MACDSTATE": 0, "MACDLIVESTATE": 0 },
         "buttons": { "CHART1.btn_macd": { "text": "MACD: No Data", "bkcolor": "color(211,211,211)" } }
       }
     },
     {
-      "name": "MACD: signal line still 0 (NRSN 08:27) shows No Data, not Pos",
+      "name": "MACD: chart shorter than 4 bars (no ', Signal:' before the first bar) shows No Data",
+      "fixture": "NRSN_20261125_1502",
+      "until": "08:04",
       "run": ["TestMACD"],
-      "bar0": { "studies": { "StudyMACD": "MACD:0.311107, Signal:0.000000\n" } },
       "expect": {
-        "vars": { "MACDREADY": 0, "MACD": 0.311, "SIGNAL": 0 },
+        "vars": { "MACDREADY": 0, "MACDSTATE": 0 },
         "buttons": { "CHART1.btn_macd": { "text": "MACD: No Data", "bkcolor": "color(211,211,211)" } }
       }
     },
     {
-      "name": "MACD: above the signal line shows Pos in green",
+      "name": "MACD: TRUG 09:14:20, histogram still rising on the finished bars: Open in green (the forming bar isn't read before :40)",
+      "fixture": "TRUG_20261201_0943",
+      "until": "09:14",
+      "second": 33260,
       "run": ["TestMACD"],
-      "bar0": { "studies": { "StudyMACD": "MACD:0.210379, Signal:0.105000\n" } },
       "expect": {
-        "vars": { "MACDREADY": 1, "MACD": 0.21, "SIGNAL": 0.105 },
-        "buttons": { "CHART1.btn_macd": { "text": "MACD Pos", "bkcolor": "green" } }
+        "vars": { "MACDREADY": 1, "MACDSTATE": 1, "MACDLIVESTATE": 0, "MACD": 0.424252, "SIGNAL": 0.204923, "MACDHIST1": 0.219329 },
+        "buttons": { "CHART1.btn_macd": { "text": "MACD Open", "bkcolor": "green" } }
       }
     },
     {
-      "name": "MACD: below the signal line shows Neg in red",
+      "name": "MACD: TRUG 09:17:06 (two backside losers), histogram down 3 finished bars: Fading in red",
+      "fixture": "TRUG_20261201_0943",
+      "until": "09:17",
+      "second": 33426,
       "run": ["TestMACD"],
-      "bar0": { "studies": { "StudyMACD": "MACD:-0.036075, Signal:-0.032498\n" } },
       "expect": {
-        "vars": { "MACDREADY": 1 },
-        "buttons": { "CHART1.btn_macd": { "text": "MACD Neg", "bkcolor": "red" } }
+        "vars": { "MACDSTATE": 2, "MACDLIVESTATE": 0 },
+        "buttons": { "CHART1.btn_macd": { "text": "MACD Fading", "bkcolor": "red" } }
       }
     },
     {
-      "name": "MACD: equal to 3 decimals shows Flat in gray (Setup Armed doesn't warn either)",
+      "name": "MACD: JEM 07:41:25, closed and still falling: Closed in red",
+      "fixture": "JEM_20261201_1236",
+      "until": "07:41",
+      "second": 27685,
       "run": ["TestMACD"],
-      "bar0": { "studies": { "StudyMACD": "MACD:0.004100, Signal:0.003900\n" } },
       "expect": {
-        "vars": { "MACDREADY": 1, "MACD": 0.004, "SIGNAL": 0.004 },
-        "buttons": { "CHART1.btn_macd": { "text": "MACD Flat", "bkcolor": "color(211,211,211)" } }
+        "vars": { "MACDSTATE": 3, "MACDLIVESTATE": 0 },
+        "buttons": { "CHART1.btn_macd": { "text": "MACD Closed", "bkcolor": "red" } }
+      }
+    },
+    {
+      "name": "MACD: TRUG 09:28:10, closed but rising 2 finished bars: Curling in orange",
+      "fixture": "TRUG_20261201_0943",
+      "until": "09:28",
+      "second": 34090,
+      "run": ["TestMACD"],
+      "expect": {
+        "vars": { "MACDSTATE": 4, "MACDLIVESTATE": 0 },
+        "buttons": { "CHART1.btn_macd": { "text": "MACD Curling", "bkcolor": "orange" } }
+      }
+    },
+    {
+      "name": "MACD: TRUG 09:16:30, only 2 finished bars down: still Open before :40",
+      "fixture": "TRUG_20261201_0943",
+      "until": "09:16",
+      "second": 33390,
+      "run": ["TestMACD"],
+      "expect": {
+        "vars": { "MACDSTATE": 1, "MACDLIVESTATE": 0 },
+        "buttons": { "CHART1.btn_macd": { "text": "MACD Open", "bkcolor": "green" } }
+      }
+    },
+    {
+      "name": "MACD: TRUG 09:16:45, the forming bar makes it 3 down: the button shows Fading from :40",
+      "fixture": "TRUG_20261201_0943",
+      "until": "09:16",
+      "second": 33405,
+      "run": ["TestMACD"],
+      "expect": {
+        "vars": { "MACDSTATE": 1, "MACDLIVESTATE": 2 },
+        "buttons": { "CHART1.btn_macd": { "text": "MACD Fading", "bkcolor": "red" } }
+      }
+    },
+    {
+      "name": "MACD: TRUG 09:27:50, finished bars closed and falling, forming bar curling: stays Closed (the forming bar never lifts a block)",
+      "fixture": "TRUG_20261201_0943",
+      "until": "09:27",
+      "second": 34070,
+      "run": ["TestMACD"],
+      "expect": {
+        "vars": { "MACDSTATE": 3, "MACDLIVESTATE": 4 },
+        "buttons": { "CHART1.btn_macd": { "text": "MACD Closed", "bkcolor": "red" } }
+      }
+    },
+    {
+      "name": "MACD: TRUG 09:17:06, TestMACD then Setup Armed blocks with Macdee is fading",
+      "fixture": "TRUG_20261201_0943",
+      "until": "09:17",
+      "second": 33426,
+      "run": ["TestMACD", "Setup Armed"],
+      "expect": {
+        "speechIncludes": ["Macdee is fading."],
+        "vars": { "SETUPARMED": 0, "OKTOARM": 0 }
       }
     },
     {

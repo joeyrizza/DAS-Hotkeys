@@ -62,7 +62,7 @@ Every live script must parse. The check reports:
 |---|---|
 | `arming.json` | Presses Setup Armed once for each rule. Each non-negotiable blocks with its own spoken line, and the first rule to fail is the one spoken. Edge values do what the rules say: a price of exactly $20, a float of exactly 20M, volume of exactly 750k and a 4-candle range of exactly 25% of price all arm, and an RVOL of 0 isn't blocked. A float of 0 (no data) arms but speaks "No float data." Each warning is spoken while still arming. The highest-volume candle warning first runs `FindIntradayLevels_1` on the fixture's bars to draw the line. Another test checks that drawing levels leaves `$VOL` (the day's volume) alone. |
 | `orders.json` | Entry sizing and the trigger stop, the 25-share cap, the training-account route, and every reason an entry is blocked. Also `TestStop` showing the same share count `DynamicEntry` buys, `SellPortion` and `SellPortionAsk` (in profit, at a loss, flat, and the leftover share on 25 shares), `Sell @ Bid` and `Sell @ Ask` (in profit, at a loss, and the 0-share orders they send when flat), the `ARCA1L` route on training accounts too, and the loss lockout. |
-| `setup.json` | Checks the buttons and the arming result against what DAS showed for JAGX at 13:59, and that RVOL shows "0x" in orange when there's no data. JAGX 13:59 now arms: DAS blocked it under the old $0.30 range limit, before the change to the % and spike limits. The candle-range tests run `TestExtended` on NRSN at 08:05 and 08:33 (spike), 08:08 (over 25% of price) and 08:09 (frontside, orange only), with `$MPRICE` set to each bar's close. The symbol-change tests run `RunTests_Dispatch`: a float of 0 shows orange "N/A"; a switch disarms and records the montage symbol, and the next second runs the symbol tests on it; while paused the symbol is recorded without disarming; and on the same symbol the float is refreshed every second. |
+| `setup.json` | Checks the buttons and the arming result against what DAS showed for JAGX at 13:59, and that RVOL shows "0x" in orange when there's no data. JAGX 13:59 now arms: DAS blocked it under the old $0.30 range limit, before the change to the % and spike limits. The candle-range tests run `TestExtended` on NRSN at 08:05 and 08:33 (spike), 08:08 (over 25% of price) and 08:09 (frontside, orange only), with `$MPRICE` set to each bar's close. The MACD tests run `TestMACD` on real bars at the times of real entries: no data (NRSN 08:21, the signal line still 0), open (TRUG 09:14), fading (TRUG 09:17, two backside losers), closed and still falling (JEM 07:41), curling (TRUG 09:28), and the forming bar from second 40 adding a block (TRUG 09:16:45) but not lifting one (TRUG 09:27:50). `arming.json` checks what Setup Armed says for each MACD state, including the heads-up "Macdee may turn at the close." The symbol-change tests run `RunTests_Dispatch`: a float of 0 shows orange "N/A"; a switch disarms and records the montage symbol, and the next second runs the symbol tests on it; while paused the symbol is recorded without disarming; and on the same symbol the float is refreshed every second. |
 
 Each arming test starts from the JAGX values DAS had in memory, made clean: price 8, small candle ranges, a tight spread and a confirmed reversal. It then breaks one rule, and checks the exact words spoken, whether the setup armed, and the arm button.
 
@@ -126,6 +126,7 @@ The chart:
 
 - The shading behind the candles is the arming result, one thin slice per point: red = blocked, orange = arms with warnings, green = arms clean. In the side panel you can untick warnings you'd ignore (such as "Price action has not yet confirmed a reversal") so they no longer turn a minute orange.
 - The strips under the chart have one row per rule that fails: blockers in red, warnings in orange. A faded mark means Setup Armed stopped at an earlier blocker and never said it. Below them are the chart buttons' colours. A red button that isn't an arming rule, such as MACD, doesn't block.
+- Spoken lines are shown with the usual spelling: "Macdee", "E M A" and "veewap" (spelled out so DAS's speech says them right) show as MACD, EMA and VWAP. Only the display changes.
 - Hover a candle to see its values, Rng4/Rng10 in dollars and as a percent of price, the highest-volume candle low, and what Setup Armed said at each of the 4 points. Click to pin it. Scroll to zoom, drag to pan, or type a time range.
 - On an iPad (or any touch screen): tap a candle to pin it, drag sideways to pan, and pinch to zoom. A vertical drag scrolls the page. In landscape the page keeps its three columns. In portrait (under 1024 px wide) the details sit in a panel under the chart, and **Strategy settings** replaces them there, so the chart stays in view while a slider moves.
 
@@ -174,6 +175,7 @@ Values the export only has from the moment of export, and how the replay fills t
 | RVOL | Not checked. The replay switches the RVOL blocker off in its copy of `SpeakTestResults` (your DAS scripts keep it), because DAS's own RVOL during the day isn't in the export. It has no slider and no strip. |
 | Float, borrow status, daily averages | The export's values |
 | 9/20/200 EMA inside a minute | Moved from the previous bar's value toward the price at that point. VWAP and MACD use the bar's exported value. |
+| MACD of the forming bar | The bar's final exported value at every point. `TestMACD` only reads the forming bar from second 40 (the replay's last two points of a minute, at :44 and :59), so at :44 the replay already knows how that bar's MACD closed. A MACD block shown at :44 may not have been visible yet in DAS. The finished-bar MACD rules have no such problem. |
 
 ### Publishing the replays
 
@@ -326,8 +328,7 @@ The fixtures also serve as a data set for backtesting setups later. Each one has
   - operators take C-style precedence;
   - `+` joins text when either side is text;
   - `SubString(text, start, end)` has a 0-based start and an exclusive end;
-  - text becomes a number by reading its leading number;
-  - numbers joined into text show at most 4 decimals.
+  - text becomes a number by reading its leading number.
 - **No fills.** The simulation doesn't fill orders, so it can't test what happens after a fill, such as the trigger stop's real quantity.
 - **Chart lines** are recorded by name and price only.
 - **New DAS functions.** A function the scripts start using must be added to `das/simdas.js`, or the check reports it as unknown.

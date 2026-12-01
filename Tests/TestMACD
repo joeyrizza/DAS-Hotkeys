@@ -1,47 +1,139 @@
-//Interprets the MAVD study value from DAS.
-//Runs on: new 1 minute candle and on symbol change.
+//Interprets DAS's MACD study for the arming rules and btn_macd.
+//Runs on: every second (RunTests_1sec), new 1 minute candle (RunTests_1min)
+//and when unpausing (RunTests_Symb).
+//
+//$MACDState comes from the last 4 finished bars (ByBarNum -1 to -4):
+//  0 no data, 1 open, 2 open but fading (blocks arming),
+//  3 closed and still falling (blocks), 4 closed but rising for 2 bars (warns)
+//$MACDLiveState is the same with the forming bar as the newest bar
+//(bars 0 to -3). It's only worked out from second 40 of the bar, and
+//Setup Armed only uses it to add a block, never to lift one.
+//The histogram is MACD minus signal. Round(x,6) keeps all 6 decimals
+//(DAS only shows 4 when a number is displayed).
 
-$MACDInfo=$CHART1.GetStudyVal("StudyMACD",ByBarNum,0);
-$CommaPos=StrFind($MACDInfo,", Signal:");
-$MACDText=SubString($MACDInfo,5,$CommaPos);
-$SignalText=SubString($MACDInfo,$CommaPos+9,StrLen($MACDInfo)-1);
-$MACD=Round($MACDText,3);
-$Signal=Round($SignalText,3);
+$MACDReady=1;
+$MACDLiveReady=1;
+$MACDHist0=0; $MACDHist1=0; $MACDHist2=0; $MACDHist3=0; $MACDHist4=0;
 
 // DAS's MACD reads exactly 0.000000 until it has enough bars from the
 // start of the chart: about 26 for MACD and 34 for the signal line.
-// Until both have a value, the comparison means nothing.
-$MACDReady=1;
-if($MACDText=="0.000000" || $SignalText=="0.000000")
-{
-  $MACDReady=0;
+// A bar before the chart's first bar reads "0" (no ", Signal:").
+
+// Bar 0 (forming bar)
+$MACDInfo=$CHART1.GetStudyVal("StudyMACD",ByBarNum,0);
+$CommaPos=StrFind($MACDInfo,", Signal:");
+if($CommaPos<0){
+  $MACDLiveReady=0;
+} else {
+  $MACDText=SubString($MACDInfo,5,$CommaPos);
+  $SignalText=SubString($MACDInfo,$CommaPos+9,StrLen($MACDInfo)-1);
+  if($MACDText=="0.000000" || $SignalText=="0.000000"){ $MACDLiveReady=0; }
+  $MACDHist0=Round($MACDText,6)-Round($SignalText,6);
 }
 
-if($MACDReady==0)
-{
+// Bar 1 (last finished bar)
+$MACD=0; $Signal=0;
+$MACDInfo=$CHART1.GetStudyVal("StudyMACD",ByBarNum,-1);
+$CommaPos=StrFind($MACDInfo,", Signal:");
+if($CommaPos<0){
+  $MACDReady=0;
+} else {
+  $MACDText=SubString($MACDInfo,5,$CommaPos);
+  $SignalText=SubString($MACDInfo,$CommaPos+9,StrLen($MACDInfo)-1);
+  if($MACDText=="0.000000" || $SignalText=="0.000000"){ $MACDReady=0; }
+  $MACD=Round($MACDText,6);
+  $Signal=Round($SignalText,6);
+  $MACDHist1=$MACD-$Signal;
+}
+
+// Bar 2
+$MACDInfo=$CHART1.GetStudyVal("StudyMACD",ByBarNum,-2);
+$CommaPos=StrFind($MACDInfo,", Signal:");
+if($CommaPos<0){
+  $MACDReady=0;
+} else {
+  $MACDText=SubString($MACDInfo,5,$CommaPos);
+  $SignalText=SubString($MACDInfo,$CommaPos+9,StrLen($MACDInfo)-1);
+  if($MACDText=="0.000000" || $SignalText=="0.000000"){ $MACDReady=0; }
+  $MACDHist2=Round($MACDText,6)-Round($SignalText,6);
+}
+
+// Bar 3
+$MACDInfo=$CHART1.GetStudyVal("StudyMACD",ByBarNum,-3);
+$CommaPos=StrFind($MACDInfo,", Signal:");
+if($CommaPos<0){
+  $MACDReady=0;
+} else {
+  $MACDText=SubString($MACDInfo,5,$CommaPos);
+  $SignalText=SubString($MACDInfo,$CommaPos+9,StrLen($MACDInfo)-1);
+  if($MACDText=="0.000000" || $SignalText=="0.000000"){ $MACDReady=0; }
+  $MACDHist3=Round($MACDText,6)-Round($SignalText,6);
+}
+
+// Bar 4
+$MACDInfo=$CHART1.GetStudyVal("StudyMACD",ByBarNum,-4);
+$CommaPos=StrFind($MACDInfo,", Signal:");
+if($CommaPos<0){
+  $MACDReady=0;
+} else {
+  $MACDText=SubString($MACDInfo,5,$CommaPos);
+  $SignalText=SubString($MACDInfo,$CommaPos+9,StrLen($MACDInfo)-1);
+  if($MACDText=="0.000000" || $SignalText=="0.000000"){ $MACDReady=0; }
+  $MACDHist4=Round($MACDText,6)-Round($SignalText,6);
+}
+
+// Finished bars
+$MACDState=0;
+if($MACDReady==1){
+  if($MACDHist1>0){
+    $MACDState=1;
+    if($MACDHist1<$MACDHist2 && $MACDHist2<$MACDHist3 && $MACDHist3<$MACDHist4){
+      $MACDState=2;
+    }
+  } else {
+    $MACDState=3;
+    if($MACDHist1>$MACDHist2 && $MACDHist2>$MACDHist3){
+      $MACDState=4;
+    }
+  }
+}
+
+// Forming bar, from second 40 of the minute
+$MACDLiveState=0;
+if($MACDReady==1 && $MACDLiveReady==1 && GetSecond()%60>=40){
+  if($MACDHist0>0){
+    $MACDLiveState=1;
+    if($MACDHist0<$MACDHist1 && $MACDHist1<$MACDHist2 && $MACDHist2<$MACDHist3){
+      $MACDLiveState=2;
+    }
+  } else {
+    $MACDLiveState=3;
+    if($MACDHist0>$MACDHist1 && $MACDHist1>$MACDHist2){
+      $MACDLiveState=4;
+    }
+  }
+}
+
+// The button shows the stricter state: the forming bar's only when it
+// blocks and the finished bars don't
+$MACDShowState=$MACDState;
+if(($MACDState==1 || $MACDState==4) && ($MACDLiveState==2 || $MACDLiveState==3)){
+  $MACDShowState=$MACDLiveState;
+}
+
+if($MACDShowState==1){
+  $CHART1.GetCustButObj("btn_macd").text ="MACD Open";
+  $CHART1.GetCustButObj("btn_macd").bkcolor=green;
+} else if($MACDShowState==2){
+  $CHART1.GetCustButObj("btn_macd").text ="MACD Fading";
+  $CHART1.GetCustButObj("btn_macd").bkcolor=red;
+} else if($MACDShowState==3){
+  $CHART1.GetCustButObj("btn_macd").text ="MACD Closed";
+  $CHART1.GetCustButObj("btn_macd").bkcolor=red;
+} else if($MACDShowState==4){
+  $CHART1.GetCustButObj("btn_macd").text ="MACD Curling";
+  $CHART1.GetCustButObj("btn_macd").bkcolor=orange;
+} else {
   $CHART1.GetCustButObj("btn_macd").text ="MACD: No Data";
   $CHART1.GetCustButObj("btn_macd").bkcolor=color(211,211,211);
 }
-else if($MACD>$Signal)
-{
-  // MACD open / bullish
-  //Speak("macdee is open");
-  $CHART1.GetCustButObj("btn_macd").text ="MACD Pos";
-  $CHART1.GetCustButObj("btn_macd").bkcolor=green;
-}
-else if($MACD<$Signal)
-{
-  // MACD closed / bearish
-  //Speak("macdee is closed");
-  $CHART1.GetCustButObj("btn_macd").text ="MACD Neg";
-  $CHART1.GetCustButObj("btn_macd").bkcolor=red;
-}
-else
-{
-  // Equal to 3 decimals: crossing. SpeakTestResults doesn't warn either.
-  $CHART1.GetCustButObj("btn_macd").text ="MACD Flat";
-  $CHART1.GetCustButObj("btn_macd").bkcolor=color(211,211,211);
-}
-
-//debug
-//MsgBox("FULL:\n"+$MACDInfo+"\n\nFIND POS:\n"+$CommaPos+"\n\nMACD STRING:\n"+$MACDString+"\n\nSIGNAL STRING:\n"+$SignalString+"\n\nMACD:\n"+$MACD+"\n\nSIGNAL:\n"+$Signal);

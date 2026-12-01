@@ -147,16 +147,20 @@ The setup also disarms automatically when the symbol changes (if the tests are r
 | Spike ("Candle is too large for this stock.") | The bigger of the last two candles (the forming one and the one before) is ≥ 2.5× the average range of the 8 candles before them (`$SpikeMultiple`) **and** ≥ 8% of price (`$SpikePct`) | TestExtended |
 | Volume | `$VOL < 750,000` | TestVolume |
 | Near the high | Price within $0.10 of the montage high | MONTAGE1 |
+| MACD fading ("Macdee is fading.") | Histogram (MACD minus signal) above 0 and down 3 finished bars in a row (`$MACDState` 2) | TestMACD |
+| MACD closed ("Macdee is closed.") | Histogram at or below 0 and not yet rising 2 finished bars in a row (`$MACDState` 3) | TestMACD |
 | Below VWAP with no confirmation | Below VWAP and the curl check is blocked or cautious | TestVWAP, Test_Curl |
 
 A symbol with no previous close (usually an IPO) shows a gap of 0, so it fails the gap rule. An RVOL of exactly 0 (no data) is **not** blocked. Nor is a float of 0 or below (no float data), but that is spoken as a warning.
+
+**MACD.** The two MACD rules read the last 4 **finished** bars, so they only change when a bar closes. A closed MACD stays blocked while the histogram is still falling, and arms with a warning once it has risen 2 bars in a row. From second 40 of the minute, `TestMACD` also works out the same state with the forming bar as the newest bar (`$MACDLiveState`). That can **add** a block (the forming bar is about to close fading or closed) but never lift one: when the finished bars block and the forming bar wouldn't, Setup Armed still blocks and adds "Macdee may turn at the close.", so you know to press again after the close. Nothing is said while MACD has no data (`$MACDState` 0). The rules came from 32 trades between 2026-11-25 and 2026-12-01: the backside losers were entered while MACD was still open but fading, and on several the MACD crossed down during the entry bar. Setup Armed is only checked when pressed, so a MACD that turns after you arm doesn't disarm you.
 
 ### Warnings (spoken, don't block)
 
 - Price above $10
 - No float data (`$Float <= 0`): "No float data."
 - Below VWAP
-- MACD closed
+- MACD closed but curling up (histogram rising 2 finished bars in a row, `$MACDState` 4): "Macdee is closed but curling up."
 - Within 5% under the daily 200 EMA or SMA
 - Easy to borrow
 - 4-candle average range above 10% of price
@@ -284,7 +288,7 @@ All of these are in `Tests/`, except `Speak_Price_Action` and `Draw5MinEMA`, whi
 | `Speak_Price_Action` | 1s | — | Speech only |
 | `Test_MarketHours` | 1 min | `$MH` = `PM` (before 9:30), `MH`, `AH` (from 16:00) | — |
 | `TestDaily` | 1s, 1 min | `$D200SMA`, `$D200EMA`, `$D9EMA`, `$D20EMA` (cached per symbol) | `btn_dailyavgs` (red within 20% under the 200, orange below it, green ≥ 50% below or above it) |
-| `TestMACD` | 1s, 1 min | `$MACD`, `$Signal`, `$MACDReady` (0 while DAS's MACD or signal line still reads exactly 0.000000) | `btn_macd` (green "MACD Pos" above the signal line, red "MACD Neg" below, gray "MACD Flat" when equal to 3 decimals, gray "MACD: No Data" while not ready) |
+| `TestMACD` | 1s, 1 min | `$MACDHist0`-`$MACDHist4` (histogram, MACD minus signal, for bars 0 to -4); `$MACD`, `$Signal` (last finished bar); `$MACDReady` (0 while any of the 4 finished bars reads exactly 0.000000 or is before the chart's first bar); `$MACDState` from the finished bars: 0 no data, 1 open, 2 fading (above 0 and down 3 bars in a row), 3 closed and not rising 2 bars, 4 closed and rising 2 bars; `$MACDLiveState`, the same with the forming bar as the newest, worked out only from second 40 of the minute (0 before that) | `btn_macd` shows the finished-bar state, or the forming bar's when that blocks and the finished bars don't: green "MACD Open", red "MACD Fading", red "MACD Closed", orange "MACD Curling", gray "MACD: No Data" |
 | `TestEMAAlignment` | 1 min | `$MOVINGAVGSALIGNED`, `$ABOVE9EMA` | `btn_emas` (green when 9 > 20 > 200) |
 | `TestEMATrendState` | 1s, 1 min | `$EMA_TREND_STATE`: 1 up, 2 sideways, 3 down, 0 no data. Uptrend needs the 9 EMA up > 0.05% over 5 bars and the 20 EMA up > 0.10% over 10 bars. When the chart doesn't have that many bars yet (bars before its first bar read `"0"`), it compares with a shorter lookback: 9 EMA 5 -> 3 bars, 20 EMA 10 -> 5 -> 3 bars. With fewer than 3 bars it's 0 (no data). | `btn_ematrend` (green UPTREND, orange SIDEWAYS, red DOWNTREND, gray NO DATA) |
 | `TestFloat` | 1s | `$FLOAT` (millions) | `btn_float` (green shades ≤ 20M, red above, orange "N/A" with no float data). A float of 0 still passes the arming rule, with the spoken warning "No float data." |
@@ -417,10 +421,11 @@ Its `DesktopLoadScript` would replace the main one, so don't paste it into DAS.
 - **Divide by zero doesn't error; it returns 0** (`MsgBox(14/0)` shows `0`). Some scripts still guard against it where 0 would be misleading, such as `$PricePosition`.
 - **Fractional share counts are rounded down.**
 - `GetBar(0)` is the bar still forming; `GetBar(-1)` is the most recent finished bar.
-- `GetStudyVal("Study", ByBarNum, n)` returns a string such as `AVG:3.751`, which `TestEMATrendState` and `TestMACD` parse with `SubString`, then turn into a number with `Round(text, 3)`.
+- `GetStudyVal("Study", ByBarNum, n)` returns a string such as `AVG:3.751`, which `TestEMATrendState` and `TestMACD` parse with `SubString`, then turn into a number with `Round(text, 3)` (`TestMACD` uses `Round(text, 6)`, since histogram values are often only 0.001 apart).
+- `Round(x, n)` keeps the decimals asked for in the number itself, but DAS **shows** a number as text with at most 4 decimals, rounded: `MsgBox(Round("0.012345",6))` shows `0.0123`, while `(Round("0.012345",6)-0.0123)*10000` shows `0.45`.
 - `Round(x,103)` returns a 2-decimal **string** for display (`"123.45"`), not a number.
 - `Round(x)` with no decimals **drops the fraction** instead of rounding (`Round(92.9694)` gave 92 in `TestGap`), so `DynamicEntry`'s share count always rounds down. `Round(x,1)` and `Round(x,2)` do round (`Round(10.088965,1)` gave 10.1).
-- `SaveVarToFile(name)` writes every variable in memory to a file as `$var=value;` lines, in no particular order. Strings are in double quotes, numbers keep full precision, and variables created with `setvar` are included. Window and bar objects aren't saved. `LoadVarFromFile(name)` reads them back.
+- `SaveVarToFile(name)` writes every variable in memory to a file as `$var=value;` lines, in no particular order. Strings are in double quotes, numbers are written with at most 4 decimals, and variables created with `setvar` are included. Window and bar objects aren't saved. `LoadVarFromFile(name)` reads them back.
 - Per-bar study text has a newline at the end, and some kinds start with a space: `" AVG:0.893\n"`, `" VWAP:0.780\n"`, `"MACD:0.005628, Signal:0.007296\n"`. That's why `TestEMATrendState` uses `SubString(x, 5, StrLen(x)-1)`. Per-bar values have 3 decimals.
 - Bar `.Time` looks like `"20261124 13:37:00"`. Minutes with no trades have no bar, so `GetBar(-n)` is n bars back, not n minutes. On a thin stock, `GetBar(0)` can be a bar that has already closed.
 - `GetBar(-n)` before the first bar on the chart returns an empty bar: `Time` is `""`, prices and volume are 0, and `GetStudyVal(..., ByBarNum, -n)` returns `"0"`.
@@ -429,7 +434,7 @@ Its `DesktopLoadScript` would replace the main one, so don't paste it into DAS.
 - Lines are created as global and then made specific to the symbol with `GlobalTrendLineToLocal`. `GetTrendLine` only finds lines on the chart's **current** symbol.
 - `LineStyle=0` is a solid line. `1` is not solid.
 - `$MONTAGE1.Hi`/`.Lo` (and the daily bar) cover the **regular session only**, from 9:30. After the open, "Price is too close to the highs" ignores the premarket high: NRSN's premarket high was 4.68, its montage high 2.82 (seen in four exports). What the montage shows before 9:30 isn't known yet.
-- `StudyMACD` reads exactly `MACD:0.000000, Signal:0.000000` until the chart has about 26 bars, and the signal line stays `0.000000` until about 34. The count starts at the chart's first bar, so a stock whose chart starts at 08:02 has no usable MACD until about 08:36 (seen on NRSN). `TestMACD` shows "MACD: No Data" until then, and Setup Armed doesn't warn about MACD. The same short history affects `TestEMATrendState`'s lookbacks, which is why it falls back to shorter ones.
+- `StudyMACD` reads exactly `MACD:0.000000, Signal:0.000000` until the chart has about 26 bars, and the signal line stays `0.000000` until about 34. The count starts at the chart's first bar, so a stock whose chart starts at 08:02 has no usable MACD until about 08:36 (seen on NRSN). `TestMACD` shows "MACD: No Data" until then (it needs 4 finished bars with values), and Setup Armed neither blocks nor warns on MACD. The same short history affects `TestEMATrendState`'s lookbacks, which is why it falls back to shorter ones.
 
 ---
 

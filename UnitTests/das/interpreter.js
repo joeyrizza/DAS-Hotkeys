@@ -39,8 +39,13 @@
 //              ", Signal:" in "MACD:0.210379, Signal:...")
 //   assumed:   text turns into a number by reading its leading
 //              number ("0.21, Sig" -> 0.21, "abc" -> 0)
-//   assumed:   numbers joined into text show at most 4 decimals
-//              (SaveVarToFile never shows more than 4)
+//   confirmed: numbers shown as text have at most 4 decimals, rounded
+//              (MsgBox(Round("0.012345",6)) shows 0.0123 and
+//              MsgBox(Round("0.01239",8)) shows 0.0124; SaveVarToFile
+//              never shows more than 4). The number itself keeps the
+//              decimals Round was given: (Round("0.012345",6)-0.0123)
+//              *10000 shows 0.45, and Round("0.012345",6) >
+//              Round("0.012341",6) is 1.
 //
 // Statements the parser can't read as code (montage commands such
 // as "CXL ALLSYMB", "TriggerOrder=RT:STOP ...", or "Speak text;")
@@ -427,7 +432,7 @@ function isNumericText(v)
     return typeof v === "string" && /^\s*[+-]?(\d+\.?\d*|\.\d+)\s*$/.test(v);
 }
 
-// Numbers joined into text: at most 4 decimals (assumed)
+// Numbers shown as text: at most 4 decimals, rounded (confirmed)
 function fmtNum(n)
 {
     if (!Number.isFinite(n)) return "0";
