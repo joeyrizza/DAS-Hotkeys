@@ -381,6 +381,10 @@ const hhmm = (t) => String(t).slice(9, 14);
 const fmt = (x, d = 2) => (x === undefined || x === null || isNaN(x)) ? "-" : Number(x).toFixed(d);
 const fmtVol = (v) => v >= 1e6 ? (v / 1e6).toFixed(2).replace(/\.?0+$/, "") + "M" : v >= 1e3 ? (v / 1e3).toFixed(1).replace(/\.0$/, "") + "K" : String(v);
 const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+// Spoken lines spell some words out for DAS's speech ("Macdee", "E M A",
+// "veewap"). Show the usual spelling; the lines themselves stay as spoken,
+// since warning filters and comparisons use them.
+const shown = (s) => String(s).replace(/\bmacdee\b/gi, "MACD").replace(/\bE M A\b/g, "EMA").replace(/\bveewap\b/gi, "VWAP");
 
 function fmtSetting(p, s)
 {
@@ -435,8 +439,8 @@ function stripRows()
     { kind: "arm", label: changed ? "Setup Armed, adjusted" : "Setup Armed" },
     ...(changed ? [{ kind: "base", label: "Setup Armed, live rules" }] : []),
     { kind: "head", label: "Rules that fail (faded: Setup Armed stopped before saying it)" },
-    ...blockers.map(l => ({ kind: "line", line: l, label: l, blocker: true })),
-    ...warnings.map(l => ({ kind: "line", line: l, label: l, blocker: false })),
+    ...blockers.map(l => ({ kind: "line", line: l, label: shown(l), blocker: true })),
+    ...warnings.map(l => ({ kind: "line", line: l, label: shown(l), blocker: false })),
     { kind: "head", label: "Chart buttons (a red button doesn't always block arming)" },
     ...buttons.map(b => ({ kind: "button", button: b, label: BUTTON_LABELS[b] })),
   ];
@@ -697,13 +701,13 @@ function showSide(i)
     h += `<div class="sample" style="--c:${stateColour(st)}">
       <div class="head"><span>${esc(names[n])} @ ${fmt(s.price, 4)}</span><span class="state">${stateLabel(st)}</span></div>`;
     const spoken = s.speech.map((l, m) =>
-      `<li class="${!s.ok && m === s.speech.length - 1 ? "blocker" : ""}">${esc(l)}</li>`);
-    const masked = s.all.filter(l => !s.speech.includes(l)).map(l => `<li class="masked">not reached: ${esc(l)}</li>`);
+      `<li class="${!s.ok && m === s.speech.length - 1 ? "blocker" : ""}">${esc(shown(l))}</li>`);
+    const masked = s.all.filter(l => !s.speech.includes(l)).map(l => `<li class="masked">not reached: ${esc(shown(l))}</li>`);
     if (spoken.length || masked.length) h += "<ul>" + spoken.join("") + masked.join("") + "</ul>";
     if (changed)
     {
       const bs = base[k], bst = stateOf(bs.ok, bs.speech);
-      h += `<div class="was">Live rules: ${stateLabel(bst)}${!bs.ok && bs.speech.length ? " (" + esc(bs.speech[bs.speech.length - 1]) + ")" : ""}</div>`;
+      h += `<div class="was">Live rules: ${stateLabel(bst)}${!bs.ok && bs.speech.length ? " (" + esc(shown(bs.speech[bs.speech.length - 1])) + ")" : ""}</div>`;
     }
     if (s.error) h += `<div class="problem">Script error: ${esc(s.error)}</div>`;
     h += "</div>";
@@ -713,7 +717,7 @@ function showSide(i)
   {
     const r = last.buttons[k];
     if (!r) continue;
-    h += `<i style="background:${buttonColour(r.color) || "transparent"}"></i><div>${esc(r.text || BUTTON_LABELS[k])}</div>`;
+    h += `<i style="background:${buttonColour(r.color) || "transparent"}"></i><div>${esc(shown(r.text || BUTTON_LABELS[k]))}</div>`;
   }
   side.innerHTML = h + "</div>";
 }
@@ -749,7 +753,7 @@ function intro()
   {
     h += `<h3>Warnings that count as orange</h3><div class="filters">`;
     for (const l of knownWarnings)
-      h += `<label><input type="checkbox" data-line="${esc(l)}" ${countedWarnings.has(l) ? "checked" : ""}> ${esc(l)}</label>`;
+      h += `<label><input type="checkbox" data-line="${esc(l)}" ${countedWarnings.has(l) ? "checked" : ""}> ${esc(shown(l))}</label>`;
     h += `</div><p class="hint">Untick a warning you'd ignore, so only the ones you care about turn a minute orange.</p>`;
   }
   return h;
