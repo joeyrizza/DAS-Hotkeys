@@ -247,8 +247,8 @@ Known limitation: `CheckForMultipleLosses` works from changes in realized P&L, n
 | `FindIntradayLevels_1` | Open/high/low/close of the highest-volume 1-minute candle since 4:00 AM, limited to −20%/+50% of the current price | `1O`, `1H`, `1L`, `1C` + symbol |
 | `FindIntradayLevels_2` | The same for the top **two** volume candles (the second in darker gray) | adds `2O`, `2H`, `2L`, `2C` + symbol |
 | `DrawKeyResistance` | Level 1 lines, plus the session high (PM High / HOD / AH High, depending on `$MH`), plus the daily 200 SMA (purple) and 200 EMA (violet) | `PM High`, `HOD`, `AH High`, `200 SMA`, `200 EMA` + symbol |
-| `Draw5MinEMA` | The 5-minute 9 EMA as a dashed line on Chart1. Redrawn only when it changes. | `5Min9EMA` |
-| `TestStop` (while armed) | 1R target (green) and stop (red), at most every 2 seconds | `R1`, `S1` |
+| `Draw5MinEMA` | The 5-minute 9 EMA as a dashed line on Chart1. Updated only when the EMA moves a full cent or the symbol changes. On the same symbol the existing line is moved (its `Price` is set) rather than deleted and redrawn. After a symbol change the line `GetTrendLine` finds may still be on the old symbol, so it is deleted and a new one drawn. | `5Min9EMA` |
+| `TestStop` (while armed) | 1R target (green) and stop (red), at most every 2 seconds. On the same symbol an existing line is moved rather than deleted and redrawn; after a symbol change it is deleted and redrawn (`$R1_SYMBOL`/`$S1_SYMBOL`). | `R1`, `S1` |
 
 All level lines are solid (`LineStyle=0`). `R1`/`S1` and `5Min9EMA` use `LineStyle=2` (dashed).
 

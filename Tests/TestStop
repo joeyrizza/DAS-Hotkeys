@@ -61,36 +61,50 @@ if($SETUPARMED == 1){
         $R1 = $MONTAGE1.Ask + $TechnicalStopDistance;
         $S1 = $TestStopPrice;
 
-        if($R1 != $R1_Last){
-            $L=$CHART1.GetTrendLine("R1");if (isobj($L)){$L.delete();}
-            $TL=$CHART1.CreateTrendline("HorizLine");
-            $TL.Name="R1";
-            $TL.Price=$R1;
-            $TL.Color=Color(0,200,0);
-            $TL.LineStyle=2;
-            $TL.LineWidth=2;
-            $TL.time=$ct;
-            $TL.time1=$ct;
-            $TL.LabelTextColor=Color(0,0,0);;
-            $TL.LabelBgColor=Color(0,200,0);
-            GlobalTrendLineToLocal($TL);
+        //On the same symbol, move an existing line rather than deleting and
+        //redrawing it. After a symbol change the line found may still be on
+        //the old symbol, so delete it and draw a new one.
+        if($R1 != $R1_Last || $CHART1.Symbol != $R1_SYMBOL){
+            $L=$CHART1.GetTrendLine("R1");
+            if (isobj($L) && $CHART1.Symbol == $R1_SYMBOL){
+                $L.Price=$R1;
+            } else {
+                if (isobj($L)){$L.delete();}
+                $TL=$CHART1.CreateTrendline("HorizLine");
+                $TL.Name="R1";
+                $TL.Price=$R1;
+                $TL.Color=Color(0,200,0);
+                $TL.LineStyle=2;
+                $TL.LineWidth=2;
+                $TL.time=$ct;
+                $TL.time1=$ct;
+                $TL.LabelTextColor=Color(0,0,0);;
+                $TL.LabelBgColor=Color(0,200,0);
+                GlobalTrendLineToLocal($TL);
+            }
             $R1_Last=$R1;
+            $R1_SYMBOL=$CHART1.Symbol;
         }
-        if($S1 != $S1_Last){
-            $L=$CHART1.GetTrendLine("S1");if (isobj($L)){$L.delete();}
-            $TL=$CHART1.CreateTrendline("HorizLine");
-            $TL.Name="S1";
-            $TL.Price=$S1;
-            $TL.Color=Color(200,0,0);
-            $TL.LineStyle=2;
-            $TL.LineWidth=2;
-            $TL.time=$ct;
-            $TL.time1=$ct;
-            $TL.LabelTextColor=Color(0,0,0);;
-            $TL.LabelBgColor=Color(200,0,0);
-            GlobalTrendLineToLocal($TL);
-            $LAST_R_LINE_UPDATE = GetSecond();
+        if($S1 != $S1_Last || $CHART1.Symbol != $S1_SYMBOL){
+            $L=$CHART1.GetTrendLine("S1");
+            if (isobj($L) && $CHART1.Symbol == $S1_SYMBOL){
+                $L.Price=$S1;
+            } else {
+                if (isobj($L)){$L.delete();}
+                $TL=$CHART1.CreateTrendline("HorizLine");
+                $TL.Name="S1";
+                $TL.Price=$S1;
+                $TL.Color=Color(200,0,0);
+                $TL.LineStyle=2;
+                $TL.LineWidth=2;
+                $TL.time=$ct;
+                $TL.time1=$ct;
+                $TL.LabelTextColor=Color(0,0,0);;
+                $TL.LabelBgColor=Color(200,0,0);
+                GlobalTrendLineToLocal($TL);
+            }
             $S1_Last=$S1;
+            $S1_SYMBOL=$CHART1.Symbol;
         }
         $LAST_R_LINE_UPDATE = GetSecond();
     }
