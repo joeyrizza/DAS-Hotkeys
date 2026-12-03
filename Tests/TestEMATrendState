@@ -127,9 +127,7 @@ if ($EMA20_BASE > 0) {
 // ============================================================
 
 $EMA_TREND_STATE = 2;
-
-$CHART1.GetCustButObj("btn_ematrend").text = "EMA: SIDEWAYS";
-$CHART1.GetCustButObj("btn_ematrend").bkcolor = orange;
+$EMA_TREND_TEXT = "EMA: SIDEWAYS";
 
 
 // UPTREND: 9 EMA rising over 5 bars AND 20 EMA rising over 10 bars
@@ -137,9 +135,7 @@ if ($EMA9_CHANGE5 > $EMA_TREND_UP5 &&
     $EMA20_CHANGE10 > $EMA_TREND_UP10)
 {
     $EMA_TREND_STATE = 1;
-
-    $CHART1.GetCustButObj("btn_ematrend").text = "EMA: UPTREND";
-    $CHART1.GetCustButObj("btn_ematrend").bkcolor = green;
+    $EMA_TREND_TEXT = "EMA: UPTREND";
 }
 
 // DOWNTREND: 9 EMA falling over 5 bars AND 20 EMA falling over 10 bars
@@ -147,9 +143,7 @@ else if ($EMA9_CHANGE5 < -$EMA_TREND_UP5 &&
          $EMA20_CHANGE10 < -$EMA_TREND_UP10)
 {
     $EMA_TREND_STATE = 3;
-
-    $CHART1.GetCustButObj("btn_ematrend").text = "EMA: DOWNTREND";
-    $CHART1.GetCustButObj("btn_ematrend").bkcolor = red;
+    $EMA_TREND_TEXT = "EMA: DOWNTREND";
 }
 
 // NO DATA: not even 3 bars to compare with. Setup Armed says nothing
@@ -157,7 +151,33 @@ else if ($EMA9_CHANGE5 < -$EMA_TREND_UP5 &&
 if ($EMA9_1 <= 0 || $EMA9_BASE <= 0 || $EMA20_BASE <= 0)
 {
     $EMA_TREND_STATE = 0;
+    $EMA_TREND_TEXT = "EMA: NO DATA";
+}
 
-    $CHART1.GetCustButObj("btn_ematrend").text = "EMA: NO DATA";
-    $CHART1.GetCustButObj("btn_ematrend").bkcolor = color(211,211,211);
+
+// ============================================================
+// BUTTON
+// Written only when the text changes: rewriting it every second
+// (default first, then the real value) made the button flash.
+// $EMA_TREND_SHOWN starts unset (0), so the first run always draws.
+// ============================================================
+
+if ($EMA_TREND_TEXT != $EMA_TREND_SHOWN)
+{
+    $CHART1.GetCustButObj("btn_ematrend").text = $EMA_TREND_TEXT;
+
+    if ($EMA_TREND_STATE == 1) {
+        $CHART1.GetCustButObj("btn_ematrend").bkcolor = green;
+    }
+    if ($EMA_TREND_STATE == 2) {
+        $CHART1.GetCustButObj("btn_ematrend").bkcolor = orange;
+    }
+    if ($EMA_TREND_STATE == 3) {
+        $CHART1.GetCustButObj("btn_ematrend").bkcolor = red;
+    }
+    if ($EMA_TREND_STATE == 0) {
+        $CHART1.GetCustButObj("btn_ematrend").bkcolor = color(211,211,211);
+    }
+
+    $EMA_TREND_SHOWN = $EMA_TREND_TEXT;
 }

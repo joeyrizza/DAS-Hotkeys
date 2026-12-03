@@ -1,5 +1,5 @@
 //get etb/htb/ssr status
-//Runs on: Symbol change
+//Runs on: Symbol change, every 1 second
 
 $ETB=getquoteobj($CHART1.SYMBOL).ETB;
 $SSR=getquoteobj($CHART1.SYMBOL).SSR;
@@ -7,18 +7,31 @@ $HTB=getquoteobj($CHART1.SYMBOL).HTB;
 
 // Reset every run so a symbol that is none of ETB/HTB/SSR
 // never shows the previous symbol's status.
-$CHART1.GetCustButObj("btn_etb").text ="Shortable: No";
-$CHART1.GetCustButObj("btn_etb").bkcolor=color(211,211,211);
-
+$ETB_TEXT="Shortable: No";
 if($ETB == 1){
-  $CHART1.GetCustButObj("btn_etb").text ="ETB";
-  $CHART1.GetCustButObj("btn_etb").bkcolor=red;
+  $ETB_TEXT="ETB";
 }
 if($HTB == 1 && $SSR == 0){
-  $CHART1.GetCustButObj("btn_etb").text ="Shortable: HTB";
-  $CHART1.GetCustButObj("btn_etb").bkcolor=orange;
+  $ETB_TEXT="Shortable: HTB";
 }
 if($SSR == 1){
-  $CHART1.GetCustButObj("btn_etb").text ="SSR";
-  $CHART1.GetCustButObj("btn_etb").bkcolor=green;
+  $ETB_TEXT="SSR";
+}
+
+// Write the button only when the text changes: rewriting it every
+// second (default first, then the real value) made it flash.
+// $ETB_SHOWN starts unset (0), so the first run always draws.
+if($ETB_TEXT != $ETB_SHOWN){
+  $CHART1.GetCustButObj("btn_etb").text=$ETB_TEXT;
+  $CHART1.GetCustButObj("btn_etb").bkcolor=color(211,211,211);
+  if($ETB_TEXT == "ETB"){
+    $CHART1.GetCustButObj("btn_etb").bkcolor=red;
+  }
+  if($ETB_TEXT == "Shortable: HTB"){
+    $CHART1.GetCustButObj("btn_etb").bkcolor=orange;
+  }
+  if($ETB_TEXT == "SSR"){
+    $CHART1.GetCustButObj("btn_etb").bkcolor=green;
+  }
+  $ETB_SHOWN=$ETB_TEXT;
 }
