@@ -57,7 +57,7 @@ Not yet done. Raise them only if relevant, and don't implement without the user'
 - **TriggerStop:** the `StopTrigger` alert is left behind after a manual exit. Delete any existing alert before creating a new one.
 - **Stuck test-group guards:** optionally reset the `$RunningTests*` guards when the PauseTests button unpauses, as a way to recover.
 - **Leftover share from rounding:** `$qty=Round($pos*0.75)` in `SellPortion` (and `$pos*0.5` in `SellPortionAsk`) would avoid it. The user hasn't decided.
-- **Range limits:** replaced on 2026-11-25. The $0.30 / $0.50 blocks and the $0.20 warning became: block when Rng4 > 25% of price, or when the bigger of the last two candles is ≥ 2.5× the 8 before it and ≥ 8% of price; warn when Rng4 > 10% of price. The aim is to allow frontside entries like NRSN 08:09. The user is testing it in DAS; the numbers may still need tuning with the replay sliders.
+- **Range limits:** replaced on 2026-11-25. The $0.30 / $0.50 blocks and the $0.20 warning became: block when Rng4 > 25% of price, or when the bigger of the last two candles is ≥ 2.5× the 8 before it and ≥ 8% of price; warn when Rng4 > 10% of price. The aim is to allow frontside entries like NRSN 08:09. The user is testing it in DAS; the numbers may still need tuning with the replay sliders. On 2026-12-08 the spike multiple went from 2.5× to 3× (8% floor kept) because it was blocking early breakout entries; the user is trying it live.
 
 Already decided, not to be raised again:
 - `SellPortion` doesn't need a profitable check.

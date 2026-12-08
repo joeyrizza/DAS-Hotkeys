@@ -100,7 +100,7 @@ if($MPRICE>0){
 }
 
 $CHART1.GetCustButObj("btn_range").text ="Rng4: $" + Round($AverageRange4,103) + " (" + Round($Rng4Pct,1) + "%) Spike: " + Round($SpikeMultiple,1) + "x";
-if($Rng4Pct > 25 || ($SpikeMultiple >= 2.5 && $SpikePct >= 8)){
+if($Rng4Pct > 25 || ($SpikeMultiple >= 3 && $SpikePct >= 8)){
   $CHART1.GetCustButObj("btn_range").bkcolor=red;
   if($SetupArmed==1)
     {

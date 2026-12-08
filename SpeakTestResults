@@ -26,7 +26,7 @@ if($Rng4Pct > 25){
   return;
 }
 //Single candle far larger than this stock's recent candles
-if($SpikeMultiple >= 2.5 && $SpikePct >= 8){
+if($SpikeMultiple >= 3 && $SpikePct >= 8){
   Speak("Candle is too large for this stock."); $OKtoArm=0;
   return;
 }

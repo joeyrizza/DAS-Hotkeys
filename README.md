@@ -144,7 +144,7 @@ The setup also disarms automatically when the symbol changes (if the tests are r
 | Gap | `$GAP <= 10` (%) | TestGap |
 | Relative volume | `0 < $RVOL <= 5` | TestRVOL |
 | Candle range ("Candle range too large.") | 4-candle average range > 25% of price (`$Rng4Pct`) | TestExtended |
-| Spike ("Candle is too large for this stock.") | The bigger of the last two candles (the forming one and the one before) is ≥ 2.5× the average range of the 8 candles before them (`$SpikeMultiple`) **and** ≥ 8% of price (`$SpikePct`) | TestExtended |
+| Spike ("Candle is too large for this stock.") | The bigger of the last two candles (the forming one and the one before) is ≥ 3× the average range of the 8 candles before them (`$SpikeMultiple`) **and** ≥ 8% of price (`$SpikePct`) | TestExtended |
 | Volume | `$VOL < 750,000` | TestVolume |
 | Near the high | Price within $0.10 of the montage high | MONTAGE1 |
 | MACD fading ("Macdee is fading.") | Histogram (MACD minus signal) above 0 and down 3 finished bars in a row (`$MACDState` 2) | TestMACD |

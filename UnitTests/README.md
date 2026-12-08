@@ -140,7 +140,7 @@ Click **Strategy settings** to open the sliders. Each one changes a threshold in
 | Float too high | `SpeakTestResults` | 20M |
 | Gap less than | `SpeakTestResults` | 10% |
 | Candle range too large: 4-candle average | `SpeakTestResults`, `TestExtended` | 25% of price |
-| Candle is too large for this stock: size vs the 8 before | `SpeakTestResults`, `TestExtended` | 2.5x or more |
+| Candle is too large for this stock: size vs the 8 before | `SpeakTestResults`, `TestExtended` | 3x or more |
 | Candle is too large for this stock: and at least | `SpeakTestResults`, `TestExtended` | 8% of price |
 | Volume too low | `SpeakTestResults` | 750K |
 | Price is too close to the highs | `SpeakTestResults` | $0.10 |

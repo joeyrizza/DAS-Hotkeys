@@ -60,11 +60,11 @@ const PARAMS = [
     },
     {
         id: "spikeMult", group: "Blockers", label: "Candle is too large for this stock: size vs the 8 before", unit: "x or more",
-        default: 2.5, min: 1, max: 6, step: 0.1,
+        default: 3, min: 1, max: 6, step: 0.1,
         help: "The bigger of the last two candles (the forming one and the one before) compared with the average range of the 8 candles before them ($SpikeMultiple). Blocks only when the % of price below is also met.",
         edits: [
-            { script: "SpeakTestResults", find: "$SpikeMultiple >= 2.5 &&", cond: r => "$SpikeMultiple >= " + r, make: c => c + " &&" },
-            { script: "TestExtended", find: "$SpikeMultiple >= 2.5 &&", cond: r => "$SpikeMultiple >= " + r, make: c => c + " &&" },
+            { script: "SpeakTestResults", find: "$SpikeMultiple >= 3 &&", cond: r => "$SpikeMultiple >= " + r, make: c => c + " &&" },
+            { script: "TestExtended", find: "$SpikeMultiple >= 3 &&", cond: r => "$SpikeMultiple >= " + r, make: c => c + " &&" },
         ],
     },
     {

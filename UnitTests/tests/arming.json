@@ -358,7 +358,7 @@
       }
     },
     {
-      "name": "Blocks: a candle 2.5x the 8 before it and 8% of price (both at the limit)",
+      "name": "Blocks: a candle 3x the 8 before it and 8% of price (both at the limit)",
       "run": [
         "Setup Armed"
       ],
@@ -369,7 +369,7 @@
         "SPREAD": 0.03,
         "REVERSAL": 1,
         "RNG4PCT": 1.25,
-        "SPIKEMULTIPLE": 2.5,
+        "SPIKEMULTIPLE": 3,
         "SPIKEPCT": 8
       },
       "expect": {
@@ -420,7 +420,7 @@
       }
     },
     {
-      "name": "Arms: a candle 40% of price but only 2.49x the 8 before it",
+      "name": "Arms: a candle 40% of price but only 2.99x the 8 before it",
       "run": [
         "Setup Armed"
       ],
@@ -431,7 +431,7 @@
         "SPREAD": 0.03,
         "REVERSAL": 1,
         "RNG4PCT": 1.25,
-        "SPIKEMULTIPLE": 2.49,
+        "SPIKEMULTIPLE": 2.99,
         "SPIKEPCT": 40
       },
       "expect": {
