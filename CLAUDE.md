@@ -23,6 +23,7 @@ The user confirmed these in DAS:
 - Divide by zero doesn't error; it returns `0` (`MsgBox(14/0)` shows `0`). Add a guard only where 0 would be a misleading value. For example, `$PricePosition` defaults to 50.
 - Fractional share counts round down. A 25-share position split 75/25 can leave one share, which the user sells by hand.
 - `SubString` parsing of `GetStudyVal(..., ByBarNum, n)` strings in `TestEMATrendState` works correctly (gives 3 decimals).
+- `Speak()` doesn't block: it returns at once and the audio plays on its own, so speech never makes a script run long.
 - Variables are global and not case-sensitive (`$SetupArmed` and `$SETUPARMED` are the same).
 - Bar fields are `.Open`, `.Hi`, `.Lo`, `.Close`, `.Volume`, `.Time`. Use `.Hi`/`.Lo`, not `.High`/`.Low`.
 - `GetTrendLine` only finds lines on the chart's current symbol, because lines are made local with `GlobalTrendLineToLocal`.

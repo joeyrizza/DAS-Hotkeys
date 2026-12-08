@@ -1,12 +1,19 @@
 //Run Tests chartupdate interval
 if($RunTestsEnabled==1 && $RunningTestsChart==0)
 {
-  $RunningTestsChart=1;	
+  $RunningTestsChart=1;
+  //Timing check (diagnostic): longest run, shown by ShowDispatchTiming
+  $CHARTUPD_T0=GetSecond();
   exechotkey("TestPrice");
   exechotkey("TestVWAP");
   exechotkey("TestGap");
   exechotkey("TestRVOL");
   exechotkey("TestSpread");
   exechotkey("Test_PriceChange");
+  $CHARTUPD_DUR=GetSecond()-$CHARTUPD_T0;
+  if($CHARTUPD_DUR > $CHARTUPD_MAXDUR){
+    $CHARTUPD_MAXDUR=$CHARTUPD_DUR;
+    $CHARTUPD_MAXAT=$CHART1.Symbol + " " + $CHART1.GetBar(0).Time + " :" + ($CHARTUPD_T0%60);
+  }
   $RunningTestsChart=0;
 }

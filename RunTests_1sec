@@ -3,27 +3,32 @@ if($RunTestsEnabled==1 && $RunningTests1s==0)
 {
   $RunningTests1s=1;
 
-  exechotkey("CatalystButtonColor");
-  exechotkey("TestFloat");
-  exechotkey("TestETB");
-  exechotkey("TestDaily");
-  exechotkey("TestMACD");
-  exechotkey("TestEmaTrendState");
+  //Timing check (diagnostic): $SLOW1S lists each test that took 1s or
+  //more on this run (1s can just be a quick test crossing a second).
+  //RunTests_Dispatch saves it when the whole run was slow.
+  $SLOW1S="";
 
-  exechotkey("TestExtended");
-  exechotkey("TestVolume");
-  exechotkey("TestStop");
-  exechotkey("Test_ST_RVOL10");
-  exechotkey("Test_Candle_Color");
-  exechotkey("Test_Candle_Type");
-  exechotkey("Test_ST_PriceContext");
-  exechotkey("Test_ST_InterpretVol");
-  exechotkey("Test_Retracement");
-  exechotkey("Test_Pattern");
-  exechotkey("Test_Dip");
-  exechotkey("Test_Curl");
-  exechotkey("Speak_Price_Action");
-  exechotkey("Draw5MinEMA");
-  
+  $T1S=GetSecond(); exechotkey("CatalystButtonColor"); $D1S=GetSecond()-$T1S; if($D1S>0){ $SLOW1S=$SLOW1S+" CatalystButtonColor:"+$D1S; }
+  $T1S=GetSecond(); exechotkey("TestFloat"); $D1S=GetSecond()-$T1S; if($D1S>0){ $SLOW1S=$SLOW1S+" TestFloat:"+$D1S; }
+  $T1S=GetSecond(); exechotkey("TestETB"); $D1S=GetSecond()-$T1S; if($D1S>0){ $SLOW1S=$SLOW1S+" TestETB:"+$D1S; }
+  $T1S=GetSecond(); exechotkey("TestDaily"); $D1S=GetSecond()-$T1S; if($D1S>0){ $SLOW1S=$SLOW1S+" TestDaily:"+$D1S; }
+  $T1S=GetSecond(); exechotkey("TestMACD"); $D1S=GetSecond()-$T1S; if($D1S>0){ $SLOW1S=$SLOW1S+" TestMACD:"+$D1S; }
+  $T1S=GetSecond(); exechotkey("TestEmaTrendState"); $D1S=GetSecond()-$T1S; if($D1S>0){ $SLOW1S=$SLOW1S+" TestEmaTrendState:"+$D1S; }
+
+  $T1S=GetSecond(); exechotkey("TestExtended"); $D1S=GetSecond()-$T1S; if($D1S>0){ $SLOW1S=$SLOW1S+" TestExtended:"+$D1S; }
+  $T1S=GetSecond(); exechotkey("TestVolume"); $D1S=GetSecond()-$T1S; if($D1S>0){ $SLOW1S=$SLOW1S+" TestVolume:"+$D1S; }
+  $T1S=GetSecond(); exechotkey("TestStop"); $D1S=GetSecond()-$T1S; if($D1S>0){ $SLOW1S=$SLOW1S+" TestStop:"+$D1S; }
+  $T1S=GetSecond(); exechotkey("Test_ST_RVOL10"); $D1S=GetSecond()-$T1S; if($D1S>0){ $SLOW1S=$SLOW1S+" Test_ST_RVOL10:"+$D1S; }
+  $T1S=GetSecond(); exechotkey("Test_Candle_Color"); $D1S=GetSecond()-$T1S; if($D1S>0){ $SLOW1S=$SLOW1S+" Test_Candle_Color:"+$D1S; }
+  $T1S=GetSecond(); exechotkey("Test_Candle_Type"); $D1S=GetSecond()-$T1S; if($D1S>0){ $SLOW1S=$SLOW1S+" Test_Candle_Type:"+$D1S; }
+  $T1S=GetSecond(); exechotkey("Test_ST_PriceContext"); $D1S=GetSecond()-$T1S; if($D1S>0){ $SLOW1S=$SLOW1S+" Test_ST_PriceContext:"+$D1S; }
+  $T1S=GetSecond(); exechotkey("Test_ST_InterpretVol"); $D1S=GetSecond()-$T1S; if($D1S>0){ $SLOW1S=$SLOW1S+" Test_ST_InterpretVol:"+$D1S; }
+  $T1S=GetSecond(); exechotkey("Test_Retracement"); $D1S=GetSecond()-$T1S; if($D1S>0){ $SLOW1S=$SLOW1S+" Test_Retracement:"+$D1S; }
+  $T1S=GetSecond(); exechotkey("Test_Pattern"); $D1S=GetSecond()-$T1S; if($D1S>0){ $SLOW1S=$SLOW1S+" Test_Pattern:"+$D1S; }
+  $T1S=GetSecond(); exechotkey("Test_Dip"); $D1S=GetSecond()-$T1S; if($D1S>0){ $SLOW1S=$SLOW1S+" Test_Dip:"+$D1S; }
+  $T1S=GetSecond(); exechotkey("Test_Curl"); $D1S=GetSecond()-$T1S; if($D1S>0){ $SLOW1S=$SLOW1S+" Test_Curl:"+$D1S; }
+  $T1S=GetSecond(); exechotkey("Speak_Price_Action"); $D1S=GetSecond()-$T1S; if($D1S>0){ $SLOW1S=$SLOW1S+" Speak_Price_Action:"+$D1S; }
+  $T1S=GetSecond(); exechotkey("Draw5MinEMA"); $D1S=GetSecond()-$T1S; if($D1S>0){ $SLOW1S=$SLOW1S+" Draw5MinEMA:"+$D1S; }
+
   $RunningTests1s=0;
 }

@@ -29,6 +29,10 @@
 //              one shows up in the tests as a missing stop).
 //   confirmed: DAS rejects a 0-share order with "Invalid Shares!"
 //              (simdas.js still records it as sent, e.g. "SELL 0 ...")
+//   confirmed: Speak() returns at once and the speech plays on its
+//              own: three Speak() calls then MsgBox showed 0 seconds
+//              passed by GetSecond(), before the audio. (simdas.js
+//              just records the text.)
 //   assumed:   an unset variable reads as 0
 //   assumed:   C-style operator precedence (* / % before + -,
 //              comparisons before &&, && before ||)

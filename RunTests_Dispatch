@@ -1,18 +1,39 @@
 //Run Tests Dispatch. deterines execution frequency of tests. Runs as 1sec task.
+
+//Timing check (diagnostic): records the longest run, any run that
+//never finished (DAS disabled it, or a second run started while one was
+//still going), and which part of a slow run (2s or more) took the time.
+//Show the results with the ShowDispatchTiming hotkey.
+if($DISPATCH_RUNNING==1){
+	$DISPATCH_UNFINISHED=$DISPATCH_UNFINISHED+1;
+	$DISPATCH_UNFINISHEDAT=$DISPATCH_STARTAT;
+}
+$DISPATCH_RUNNING=1;
+$DISPATCH_T0=GetSecond();
+$DISPATCH_STARTAT=$CHART1.Symbol + " " + $CHART1.GetBar(0).Time + " :" + ($DISPATCH_T0%60);
+$SLOW1S="";
+$DISPATCH_D1=0; $DISPATCH_D2=0; $DISPATCH_D3=0; $DISPATCH_D4=0;
+
 $MPRICE=getstudyval("StudyBar");
 
 if($MONTAGE1.Symbol==$selectedsymbol){
 	//run every second
+	$DISPATCH_TS=GetSecond();
 	exechotkey("RunTests_1sec");
+	$DISPATCH_D1=GetSecond()-$DISPATCH_TS;
+	$DISPATCH_TS=GetSecond();
     exechotkey("CheckForMultipleLosses");
+	$DISPATCH_D2=GetSecond()-$DISPATCH_TS;
+	$DISPATCH_TS=GetSecond();
 	if($SetupArmed==1){
 		$CHART1.GetCustButObj("btn_armed").text ="Setup Armed.";
 		$CHART1.GetCustButObj("btn_armed").bkcolor=red;
 	} else {
 		$CHART1.GetCustButObj("btn_armed").text = getquoteobj($CHART1.SYMBOL).CompanyName + " | " +
 		getquoteobj($CHART1.SYMBOL).Sector;
-		$CHART1.GetCustButObj("btn_armed").bkcolor=color(211,211,211);    
+		$CHART1.GetCustButObj("btn_armed").bkcolor=color(211,211,211);
 	}
+	$DISPATCH_D3=GetSecond()-$DISPATCH_TS;
 } else {
 	//symbol changed: disarm (if the tests are running) and record the new symbol.
 	//The symbol tests run every second in RunTests_1sec for now.
@@ -26,6 +47,23 @@ if($MONTAGE1.Symbol==$selectedsymbol){
 $CURRENT_BAR_TIME = $CHART1.GetBar(0).Time;
 if ($LAST_BAR != $CURRENT_BAR_TIME)
 {
+	$DISPATCH_TS=GetSecond();
 	exechotkey("RunTests_1min");
+	$DISPATCH_D4=GetSecond()-$DISPATCH_TS;
 	$LAST_BAR = $CURRENT_BAR_TIME;
 }
+
+//Timing check: GetSecond() has 1-second resolution, so 0 means under a
+//second, and a quick run that crosses a second shows 1. Only runs of 2s
+//or more count as slow. The last two slow runs are kept.
+$DISPATCH_DUR=GetSecond()-$DISPATCH_T0;
+if($DISPATCH_DUR > $DISPATCH_MAXDUR){
+	$DISPATCH_MAXDUR=$DISPATCH_DUR;
+	$DISPATCH_MAXAT=$DISPATCH_STARTAT;
+}
+if($DISPATCH_DUR >= 2){
+	$DISPATCH_SLOW=$DISPATCH_SLOW+1;
+	$DISPATCH_SLOWPREV=$DISPATCH_SLOWLAST;
+	$DISPATCH_SLOWLAST=$DISPATCH_STARTAT + " " + $DISPATCH_DUR + "s (1sec:" + $DISPATCH_D1 + "[" + $SLOW1S + " ] losses:" + $DISPATCH_D2 + " armedbtn:" + $DISPATCH_D3 + " 1min:" + $DISPATCH_D4 + ")";
+}
+$DISPATCH_RUNNING=0;
