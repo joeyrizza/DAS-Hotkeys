@@ -39,9 +39,9 @@ const PARAMS = [
     },
     {
         id: "maxFloat", group: "Blockers", label: "Float too high", unit: "M shares",
-        default: 20, min: 1, max: 100, step: 1,
-        help: "Blocks when the float is above this many million shares.",
-        edits: [{ script: "SpeakTestResults", find: "if($Float>20){", cond: r => "$Float>" + r, make: c => "if(" + c + "){" }],
+        default: 50, min: 1, max: 200, step: 1,
+        help: "Blocks when the float is at or above this many million shares.",
+        edits: [{ script: "SpeakTestResults", find: "if($Float>=50){", cond: r => "$Float>=" + r, make: c => "if(" + c + "){" }],
     },
     {
         id: "minGap", group: "Blockers", label: "Gap less than", unit: "%",

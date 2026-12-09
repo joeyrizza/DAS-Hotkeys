@@ -6,7 +6,7 @@ if($MPRICE>20){
   return;
 }
 //Float
-if($Float>20){
+if($Float>=50){
   Speak("Float too high."); $OKtoArm=0;
   return;
 }
@@ -83,6 +83,9 @@ if($MPRICE>10){
 }
 if($Float<=0){
   Speak("No float data.");
+}
+if($Float>=20 && $Float<50){
+  Speak("High float.");
 }
 //VWAP
 if($ABOVEVWAP==0){

@@ -91,7 +91,7 @@
       }
     },
     {
-      "name": "Blocks: float above 20M",
+      "name": "Blocks: float of 50M",
       "run": [
         "Setup Armed"
       ],
@@ -101,7 +101,7 @@
         "AVERAGERANGE10": 0.2,
         "SPREAD": 0.03,
         "REVERSAL": 1,
-        "FLOAT": 20.01
+        "FLOAT": 50
       },
       "expect": {
         "speech": [
@@ -120,7 +120,37 @@
       }
     },
     {
-      "name": "Edge: float exactly 20M arms",
+      "name": "Edge: float just under 50M warns and arms",
+      "run": [
+        "Setup Armed"
+      ],
+      "vars": {
+        "MPRICE": 8,
+        "AVERAGERANGE4": 0.1,
+        "AVERAGERANGE10": 0.2,
+        "SPREAD": 0.03,
+        "REVERSAL": 1,
+        "FLOAT": 49.99
+      },
+      "expect": {
+        "speech": [
+          "High float.",
+          "Setup armed."
+        ],
+        "vars": {
+          "SETUPARMED": 1,
+          "OKTOARM": 1
+        },
+        "buttons": {
+          "CHART1.btn_arm": {
+            "text": "Disarm Setup",
+            "bkcolor": "orange"
+          }
+        }
+      }
+    },
+    {
+      "name": "Edge: float exactly 20M warns and arms",
       "run": [
         "Setup Armed"
       ],
@@ -131,6 +161,36 @@
         "SPREAD": 0.03,
         "REVERSAL": 1,
         "FLOAT": 20
+      },
+      "expect": {
+        "speech": [
+          "High float.",
+          "Setup armed."
+        ],
+        "vars": {
+          "SETUPARMED": 1,
+          "OKTOARM": 1
+        },
+        "buttons": {
+          "CHART1.btn_arm": {
+            "text": "Disarm Setup",
+            "bkcolor": "orange"
+          }
+        }
+      }
+    },
+    {
+      "name": "Edge: float just under 20M arms with no float warning",
+      "run": [
+        "Setup Armed"
+      ],
+      "vars": {
+        "MPRICE": 8,
+        "AVERAGERANGE4": 0.1,
+        "AVERAGERANGE10": 0.2,
+        "SPREAD": 0.03,
+        "REVERSAL": 1,
+        "FLOAT": 19.99
       },
       "expect": {
         "speech": [

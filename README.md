@@ -141,7 +141,7 @@ The setup also disarms automatically when the symbol changes (if the tests are r
 | Rule | Fails when | Source |
 |---|---|---|
 | Price | `$MPRICE > 20` | RunTests_Dispatch |
-| Float | `$Float > 20` (millions) | TestFloat |
+| Float | `$Float >= 50` (millions) | TestFloat |
 | Gap | `$GAP <= 10` (%) | TestGap |
 | Relative volume | `0 < $RVOL <= 5` | TestRVOL |
 | Candle range ("Candle range too large.") | 4-candle average range > 25% of price (`$Rng4Pct`) | TestExtended |
@@ -160,6 +160,7 @@ A symbol with no previous close (usually an IPO) shows a gap of 0, so it fails t
 
 - Price above $10
 - No float data (`$Float <= 0`): "No float data."
+- Float of 20M up to 50M (`20 <= $Float < 50`): "High float."
 - Below VWAP
 - MACD closed but curling up (histogram rising 2 finished bars in a row, `$MACDState` 4): "Macdee is closed but curling up."
 - Within 5% under the daily 200 EMA or SMA
@@ -292,7 +293,7 @@ All of these are in `Tests/`, except `Speak_Price_Action` and `Draw5MinEMA`, whi
 | `TestMACD` | 1s, 1 min | `$MACDHist0`-`$MACDHist4` (histogram, MACD minus signal, for bars 0 to -4); `$MACD`, `$Signal` (last finished bar); `$MACDReady` (0 while any of the 4 finished bars reads exactly 0.000000 or is before the chart's first bar); `$MACDState` from the finished bars: 0 no data, 1 open, 2 fading (above 0 and down 3 bars in a row), 3 closed and not rising 2 bars, 4 closed and rising 2 bars; `$MACDLiveState`, the same with the forming bar as the newest, worked out only from second 40 of the minute (0 before that) | `btn_macd` shows the finished-bar state, or the forming bar's when that blocks and the finished bars don't: green "MACD Open", red "MACD Fading", red "MACD Closed", orange "MACD Curling", gray "MACD: No Data" |
 | `TestEMAAlignment` | 1 min | `$MOVINGAVGSALIGNED`, `$ABOVE9EMA` | `btn_emas` (green when 9 > 20 > 200) |
 | `TestEMATrendState` | 1s, 1 min | `$EMA_TREND_STATE`: 1 up, 2 sideways, 3 down, 0 no data. Uptrend needs the 9 EMA up > 0.05% over 5 bars and the 20 EMA up > 0.10% over 10 bars. When the chart doesn't have that many bars yet (bars before its first bar read `"0"`), it compares with a shorter lookback: 9 EMA 5 -> 3 bars, 20 EMA 10 -> 5 -> 3 bars. With fewer than 3 bars it's 0 (no data). `$EMA_TREND_TEXT` is the button text; the button is written only when it differs from `$EMA_TREND_SHOWN`, so it doesn't flash every second. | `btn_ematrend` (green UPTREND, orange SIDEWAYS, red DOWNTREND, gray NO DATA) |
-| `TestFloat` | 1s | `$FLOAT` (millions) | `btn_float` (green shades ≤ 20M, red above, orange "N/A" with no float data). A float of 0 still passes the arming rule, with the spoken warning "No float data." |
+| `TestFloat` | 1s | `$FLOAT` (millions) | `btn_float` (green under 20M, orange 20M to under 50M, red at 50M or more, orange "N/A" with no float data). A float of 0 still passes the arming rule, with the spoken warning "No float data." |
 | `TestETB` | 1s, symbol change | `$ETB`, `$HTB`, `$SSR`. `$ETB_TEXT` is the button text; the button is written only when it differs from `$ETB_SHOWN`, so it doesn't flash every second. | `btn_etb` (SSR green, HTB orange, ETB red, otherwise gray "Shortable: No") |
 
 ### Candle and pattern detection

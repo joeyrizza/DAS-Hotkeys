@@ -1,5 +1,5 @@
 //get the float value from the quote object. Divide by 1 million to get float in millions.
-//Runs on: Symbol change
+//Runs on: 1 second (RunTests_1sec), and RunTests_Symb when unpausing
 
 $FLOAT=getquoteobj($CHART1.SYMBOL).float/1000000;
 
@@ -16,26 +16,15 @@ if($FLOAT <= 0){
   $CHART1.GetCustButObj("btn_float").text ="Float: N/A";
   $CHART1.GetCustButObj("btn_float").bkcolor=orange;
 }
-else if($FLOAT <= 0.3){
+else if($FLOAT < 20){
   $CHART1.GetCustButObj("btn_float").bkcolor=green;
 }
-else if($FLOAT <= 1){
-  $CHART1.GetCustButObj("btn_float").bkcolor=green;
-}
-else if($FLOAT <= 2){
-  $CHART1.GetCustButObj("btn_float").bkcolor=green;
-}
-else if($FLOAT <= 5){
-  $CHART1.GetCustButObj("btn_float").bkcolor=color(70,230,105);
-}
-else if($FLOAT <= 10){
-  $CHART1.GetCustButObj("btn_float").bkcolor=color(120,245,140);
-}
-else if($FLOAT <= 20){
-  $CHART1.GetCustButObj("btn_float").bkcolor=color(180,255,180);
+else if($FLOAT < 50){
+  // Warning: Setup Armed says "High float." but still arms
+  $CHART1.GetCustButObj("btn_float").bkcolor=orange;
 }
 else{
+  // Blocker: Setup Armed won't arm
   $CHART1.GetCustButObj("btn_float").bkcolor=red;
-
 }
 

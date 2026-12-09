@@ -241,6 +241,30 @@
       }
     },
     {
+      "name": "Float under 20M is green",
+      "run": ["TestFloat"],
+      "quote": { "float": 19990000 },
+      "expect": { "buttons": { "CHART1.btn_float": { "text": "Float: 19.99M", "bkcolor": "green" } } }
+    },
+    {
+      "name": "Float of 20M up to 50M is orange (warning)",
+      "run": ["TestFloat"],
+      "quote": { "float": 20000000 },
+      "expect": { "buttons": { "CHART1.btn_float": { "text": "Float: 20M", "bkcolor": "orange" } } }
+    },
+    {
+      "name": "Float just under 50M is still orange",
+      "run": ["TestFloat"],
+      "quote": { "float": 49990000 },
+      "expect": { "buttons": { "CHART1.btn_float": { "text": "Float: 49.99M", "bkcolor": "orange" } } }
+    },
+    {
+      "name": "Float of 50M or more is red (blocker)",
+      "run": ["TestFloat"],
+      "quote": { "float": 50000000 },
+      "expect": { "buttons": { "CHART1.btn_float": { "text": "Float: 50M", "bkcolor": "red" } } }
+    },
+    {
       "name": "Symbol change: disarms and records the montage symbol; the tests wait for the next second",
       "run": ["RunTests_Dispatch"],
       "vars": { "FLOAT": 99, "SELECTEDSYMBOL": "OLD", "SETUPARMED": 1 },
