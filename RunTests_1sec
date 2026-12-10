@@ -14,6 +14,7 @@ if($RunTestsEnabled==1 && $RunningTests1s==0)
   $T1S=GetSecond(); exechotkey("TestDaily"); $D1S=GetSecond()-$T1S; if($D1S>0){ $SLOW1S=$SLOW1S+" TestDaily:"+$D1S; }
   $T1S=GetSecond(); exechotkey("TestMACD"); $D1S=GetSecond()-$T1S; if($D1S>0){ $SLOW1S=$SLOW1S+" TestMACD:"+$D1S; }
   $T1S=GetSecond(); exechotkey("TestEmaTrendState"); $D1S=GetSecond()-$T1S; if($D1S>0){ $SLOW1S=$SLOW1S+" TestEmaTrendState:"+$D1S; }
+  $T1S=GetSecond(); exechotkey("TestEMAAlignment"); $D1S=GetSecond()-$T1S; if($D1S>0){ $SLOW1S=$SLOW1S+" TestEMAAlignment:"+$D1S; }
 
   $T1S=GetSecond(); exechotkey("TestExtended"); $D1S=GetSecond()-$T1S; if($D1S>0){ $SLOW1S=$SLOW1S+" TestExtended:"+$D1S; }
   $T1S=GetSecond(); exechotkey("TestVolume"); $D1S=GetSecond()-$T1S; if($D1S>0){ $SLOW1S=$SLOW1S+" TestVolume:"+$D1S; }

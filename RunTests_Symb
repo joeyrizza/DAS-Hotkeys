@@ -9,6 +9,7 @@ if($RunTestsEnabled==1 && $RunningTestsSymb==0)
   exechotkey("TestDaily");
   exechotkey("TestMACD");
   exechotkey("TestEmaTrendState");
+  exechotkey("TestEMAAlignment");
   $selectedsymbol=$MONTAGE1.Symbol;
   $RunningTestsSymb=0;
 }

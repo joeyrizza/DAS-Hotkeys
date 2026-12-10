@@ -284,6 +284,16 @@
       }
     },
     {
+      "name": "Symbol change ICCM -> NXL within a minute: EMA alignment drops ICCM's result on the next second",
+      "fixture": "NXL_20261210_0855",
+      "run": ["RunTests_Dispatch", "RunTests_Dispatch"],
+      "vars": { "SELECTEDSYMBOL": "ICCM", "LAST_BAR": "20261210 08:55:00", "MOVINGAVGSALIGNED": 1, "EMA200": 1.1259 },
+      "expect": {
+        "vars": { "MOVINGAVGSALIGNED": 0, "EMA200": 1.2813 },
+        "buttons": { "CHART1.btn_emas": { "text": "1M EMAs Not Aligned", "bkcolor": "red" } }
+      }
+    },
+    {
       "name": "Symbol change: while paused the symbol is recorded without disarming",
       "run": ["RunTests_Dispatch"],
       "vars": { "FLOAT": 99, "SELECTEDSYMBOL": "OLD", "SETUPARMED": 1, "RUNTESTSENABLED": 0 },
