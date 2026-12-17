@@ -5,6 +5,12 @@
 
 $TestPrice=$MONTAGE1.Ask;
 $TestShareSize=25;
+//Half size until the first win of the day, as in DynamicEntry
+$TestHalf="";
+if($WonToday!=1){
+    $TestShareSize=12;
+    $TestHalf=" (half)";
+}
 $TestMaxLongVal=2000;
 $TestOffsetRisk=.05;
 $TestMaximumRiskPerTrade=($TestShareSize*.15);
@@ -49,7 +55,7 @@ $TestPlannedRiskR=$TestPlannedRisk/$TestMaximumRiskPerTrade;
 
 $CHART1.GetCustButObj("btn_stop").text="Stop: " + $TestStopPrice + " (" + $TechnicalStopDistance + ")";
 $CHART1.GetCustButObj("btn_riskpershare").text="Risk/Share: " + $TestRiskPerShare;
-$CHART1.GetCustButObj("btn_shares").text="Shares: " + $TestShareCount;
+$CHART1.GetCustButObj("btn_shares").text="Shares: " + $TestShareCount + $TestHalf;
 $CHART1.GetCustButObj("btn_plannedrisk").text="Risk: " + Round($TestPlannedRiskR,2) + "R";
 
 if($SETUPARMED == 1){

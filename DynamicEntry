@@ -1,5 +1,13 @@
 $BuyPrice=$MONTAGE1.Ask;
 $MaxShares=25;
+//Half size until the first win of the day. CheckForMultipleLosses sets $WonToday
+//on a win; DAS restarts each morning, so it starts the day unset (0).
+//$MaximumRiskPerTrade below follows $MaxShares: 12 shares = $1.80.
+$HalfSize=0;
+if($WonToday!=1){
+    $MaxShares=12;
+    $HalfSize=1;
+}
 $MaxLongVal=2000;
 Stopread;
 $StopLimitPriceOffset=.05;
@@ -61,6 +69,8 @@ $MONTAGE1.ROUTE=$Route;
 $MONTAGE1.Price=$BuyPrice;
 $MONTAGE1.TIF="DAY+";
 $MONTAGE1.BUY=Send;
+//For the loss lockout: a half-size loss counts as half a loss
+$LastEntryHalf=$HalfSize;
 
 //DAS's editor reports "missing ;" on this line, but saves it and it works (a quoted string fails: "No QTY defined!")
 $StopLimitPrice=$SelectedStopPrice-$StopLimitPriceOffset;

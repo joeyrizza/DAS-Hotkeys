@@ -121,14 +121,14 @@ Things to know:
 1. **Load a symbol.** The dispatcher disarms any armed setup. Within a second, `RunTests_1sec` fills in the buttons that only change with the symbol: float, ETB/SSR, daily averages, MACD and EMA trend.
 2. **Read the buttons.** The 1-second, chart-update and 1-minute tests keep the rest of the board current.
 3. **Set the catalyst.** Click the news button (`Catalyst`) to cycle the symbol through: not set → has news (green) → no news (orange) → red flag (red) → not set.
-4. **Place your stop price.** Set the montage price to your stop, usually by clicking the chart. `TestStop` shows the planned shares, risk per share and risk in R.
+4. **Place your stop price.** Set the montage price to your stop, usually by clicking the chart. `TestStop` shows the planned shares, risk per share and risk in R. Before the day's first win the shares read "(half)", e.g. `Shares: 4 (half)`.
 5. **Arm the setup.** The Arm button (`ArmSetup`) runs `Setup Armed`, which runs `SpeakTestResults`:
    - If a non-negotiable rule fails, it speaks the reason, then "Non-Negotiable.", and stays disarmed.
    - Otherwise it reads out any warnings and arms: `$SetupArmed=1`, the button turns orange and you hear "Setup armed."
    - While armed, `TestStop` draws a green 1R target line (`R1`) and a red stop line (`S1`) on Chart1.
-6. **Enter.** `DynamicEntry` or `StaticEntry` refuses to trade unless the setup is armed. Entering uses up the arm (`$SetupArmed=0`), so every trade needs a new arm.
+6. **Enter.** `DynamicEntry` or `StaticEntry` refuses to trade unless the setup is armed. Entering uses up the arm (`$SetupArmed=0`), so every trade needs a new arm. Until the day's first win, `DynamicEntry` uses half size (see [DynamicEntry](#dynamicentry-risk-based-size)).
 7. **Manage the trade.** While armed or in a position, `Speak_Price_Action` reads out volume events and candle closes. Use `SellPortionAsk` or `SellPortion` to take partials and move the stop to breakeven.
-8. **Discipline.** `CheckForMultipleLosses` locks the montage after two losing trades in a row.
+8. **Discipline.** `CheckForMultipleLosses` locks the montage after two losing trades in a row. A half-size loser counts as half, so it takes four half-size losers before the first win.
 
 The setup also disarms automatically when the symbol changes (if the tests are running), or when `TestExtended` finds the candle range too large.
 
@@ -160,6 +160,7 @@ A symbol with no previous close (usually an IPO) shows a gap of 0, so it fails t
 
 ### Warnings (spoken, don't block)
 
+- Half size until the day's first win (`$WonToday` not 1): "Half size until your first win." Spoken first.
 - Price above $10
 - No float data (`$Float <= 0`): "No float data."
 - Float of 20M up to 50M (`20 <= $Float < 50`): "High float."
@@ -192,8 +193,8 @@ Both entry hotkeys:
 
 | Setting | Value |
 |---|---|
-| `$MaxShares` | 25 |
-| `$MaximumRiskPerTrade` | `$MaxShares * .15` = **$3.75** |
+| `$MaxShares` | 25 (12 until the day's first win) |
+| `$MaximumRiskPerTrade` | `$MaxShares * .15` = **$3.75** ($1.80 at half size) |
 | `$StopLimitPriceOffset` | $0.05 (stop-limit price = stop − $0.05) |
 | `$MaxLongVal` | $2,000 position value cap |
 
@@ -201,6 +202,8 @@ Both entry hotkeys:
 risk per share = (ask − stop) + 0.05
 shares         = Round(3.75 / risk per share), capped at 25 and at $2,000 of position value
 ```
+
+**Half size until the first win of the day.** While `$WonToday` isn't 1, `DynamicEntry` uses `$MaxShares=12`, so the risk is $1.80 and the cap 12 shares. Because the share count rounds down, a half-size entry is often a little under half (10 shares at full size can be 4 at half). `CheckForMultipleLosses` sets `$WonToday=1` on the first rise in realized P&L, which includes a partial sold at a profit, even if the day is still red. DAS is restarted every morning, so `$WonToday` starts each day unset (0); restarting DAS during the day starts half size again until the next win. Each entry stores `$LastEntryHalf` (1 for half size) so the loss lockout can count a half-size loss as half. A stop wider than $1.75 gives 0 shares at half size, which DAS rejects ("Invalid Shares!"); `TestStop` shows "Risk: No Shares" first.
 
 It also cancels all open orders for the symbol first, and refuses to trade if you already hold a long position. (The `$Debug` option that showed the calculation in a `MsgBox` was removed.)
 
@@ -237,8 +240,9 @@ Buys 25 shares and creates a DAS alert named `StopTrigger` that runs the `Sell @
 |---|---|---|
 | Arming required | `SetupArmed`, entry hotkeys | No entry without passing the non-negotiables. Each arm allows one entry. |
 | Fixed dollar risk | `DynamicEntry` | $3.75 planned risk, including the stop-limit offset |
+| Half size until the first win | `DynamicEntry`, `CheckForMultipleLosses` | $1.80 risk and 12 shares until the day's first rise in realized P&L (`$WonToday`). Setup Armed says "Half size until your first win." |
 | Position caps | Entry hotkeys | 25 shares and $2,000 |
-| Loss lockout | `CheckForMultipleLosses` | Each second, compares the account's realized P&L with the last value. A drop while flat counts as a loss; any rise resets the count. At 2 losses it locks the montage and says "You'd rather take a break!" |
+| Loss lockout | `CheckForMultipleLosses` | Each second, compares the account's realized P&L with the last value. A drop while flat counts as a loss (half a loss when the last entry was half size, `$LastEntryHalf`); any rise resets the count and sets `$WonToday`. At 2 losses it locks the montage and says "You'd rather take a break!": 2 full-size losers in a row, or 4 half-size losers before the first win. |
 | Candle-size auto-disarm | `TestExtended` | Disarms and says "Candle size too large." when either candle-range blocker (25% of price, or the spike) is hit |
 
 Known limitation: `CheckForMultipleLosses` works from changes in realized P&L, not per trade. A partial exit at a profit followed by a breakeven stop that fills slightly lower can count as a loss.
@@ -280,7 +284,7 @@ All of these are in `Tests/`, except `Speak_Price_Action` and `Draw5MinEMA`, whi
 | `TestPriceChange` | chart update | `$PriceChange`: % move since the previous 1-minute close | — |
 | `TestExtended` | 1s | `$AverageRange4`, `$AverageRange10`, `$Rng4Pct`, `$SpikeMultiple`, `$SpikePct`, `$EXTENDED`, distance from the 9 EMA | `btn_extended`, `btn_range` (`Rng4: $0.50 (17.3%) Spike: 1.1x`; orange when the 4-candle average is above 10% of price, red past either arming limit), `btn_risk` |
 | `TestVolume` | 1s | `$VOL` (today's volume) | `btn_vol` (green ≥ 1M, orange ≥ 750K) |
-| `TestStop` | 1s | Preview of the DynamicEntry calculation | `btn_stop`, `btn_riskpershare`, `btn_shares`, `btn_plannedrisk` ("N/A" with no stop price or under 1 share, e.g. a stop at or above the ask); draws R1/S1 while armed |
+| `TestStop` | 1s | Preview of the DynamicEntry calculation, including half size before the day's first win | `btn_stop`, `btn_riskpershare`, `btn_shares` ("(half)" added at half size), `btn_plannedrisk` (R of this trade's allowed risk; "N/A" with no stop price or under 1 share, e.g. a stop at or above the ask); draws R1/S1 while armed |
 | `Test_ST_RVOL10` | 1s (average refreshed each new bar and on symbol change) | `$ST_RVOL10`: the current bar's volume projected to a full minute (`volume × 60 ÷ (seconds into bar + 1)`) ÷ average of the last 10 bars. For the first 15 seconds of a bar it uses the last finished bar's ratio instead (`$ST_RVOL10_LAST`). 0 when there is no average. | — |
 | `Test_Candle_Color` | 1s | `$CANDLE_COLOR_0..4`, `$CANDLE_COLOR_0_VAL` | — |
 | `Test_Candle_Type` | 1s | `$CANDLE_TYPE`, `$CANDLE_BIAS`, `$SHORT_TERM_TREND`, `$CANDLE_CONFIRMATION`, `$SECONDS_IN_MINUTE` | `btn_candle_type`, `btn_candle_confirmation` (coloured only in the last 30 seconds of the bar) |
@@ -386,7 +390,9 @@ DAS variables are global and not case-sensitive (`$SetupArmed` and `$SETUPARMED`
 | `$SpeakCandleAction`, `$SpeakDipAction`, `$SpeakCurlAction` | Button toggles | Speech switches |
 | `$MH` | Test_MarketHours | `PM` / `MH` / `AH` |
 | `$CURRENT_BAR_TIME` | RunTests_Dispatch | Time of the current 1-minute bar |
-| `$Losses`, `$TEMPTOTAL` | CheckForMultipleLosses | Loss counter and last realized P&L |
+| `$Losses`, `$TEMPTOTAL` | CheckForMultipleLosses | Loss counter (a half-size loss adds 0.5) and last realized P&L |
+| `$WonToday` | CheckForMultipleLosses | 1 after the day's first rise in realized P&L; until then DynamicEntry and TestStop use half size |
+| `$LastEntryHalf` | DynamicEntry | 1 if the last entry sent was half size |
 | `$selectedsymbol` | RunTests_Dispatch (also RunTests_Symb, on unpause) | The montage symbol last seen, used to detect a symbol change |
 | `$DISPATCH_MAXDUR`, `$DISPATCH_MAXAT`, `$DISPATCH_UNFINISHED`, `$DISPATCH_UNFINISHEDAT`, `$DISPATCH_SLOW`, `$DISPATCH_SLOWLAST`, `$DISPATCH_SLOWPREV` (and `$CHARTUPD_MAXDUR`, `$CHARTUPD_MAXAT` from RunTests_ChartUpdate) | RunTests_Dispatch | Timing check: longest run, runs that never finished and where slow runs spent their time (see [How the scripts are triggered](#how-the-scripts-are-triggered)). Shown by `ShowDispatchTiming`. |
 

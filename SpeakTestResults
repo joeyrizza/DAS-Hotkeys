@@ -78,6 +78,10 @@ if($ABOVEVWAP != 1)
 
 //Warnings
 ///////
+//Half size until the first win of the day (see DynamicEntry)
+if($WonToday!=1){
+  Speak("Half size until your first win.");
+}
 //Price
 if($MPRICE>10){
   Speak("Stock is expensive");

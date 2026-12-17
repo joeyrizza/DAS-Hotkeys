@@ -1,11 +1,11 @@
 {
-  "description": "Order safety: entry sizing and the stop, partial exits, the loss lockout. The JAGX fixture has Bid 11.73, Ask 11.85.",
+  "description": "Order safety: entry sizing and the stop, partial exits, the loss lockout. The JAGX fixture has Bid 11.73, Ask 11.85. Full-size entry tests set WONTODAY (the day's first win taken); without it DynamicEntry and TestStop use half size.",
   "fixture": "JAGX_20261124_1359",
   "tests": [
     {
       "name": "Entry: armed, stop 11.50 -> buys 9 and places the trigger stop",
       "run": ["DynamicEntry"],
-      "vars": { "SETUPARMED": 1 },
+      "vars": { "SETUPARMED": 1, "WONTODAY": 1 },
       "montage": { "Pos": 0, "Price": 11.5 },
       "expect": {
         "activity": [
@@ -13,13 +13,13 @@
           "BUY 9 ARCA1L @ 11.85 DAY+",
           "TRIGGER SELL Pos STOP LIMITP stop 11.5 @ 11.45 DAY+"
         ],
-        "vars": { "SETUPARMED": 0, "WORSTCASEPLANNEDRISK": 3.6 }
+        "vars": { "SETUPARMED": 0, "WORSTCASEPLANNEDRISK": 3.6, "LASTENTRYHALF": 0 }
       }
     },
     {
       "name": "Entry: tight stop is capped at 25 shares",
       "run": ["DynamicEntry"],
-      "vars": { "SETUPARMED": 1 },
+      "vars": { "SETUPARMED": 1, "WONTODAY": 1 },
       "montage": { "Pos": 0, "Bid": 11.80, "Price": 11.76 },
       "expect": {
         "activity": [
@@ -32,13 +32,40 @@
     {
       "name": "Entry: training account also uses ARCA1L",
       "run": ["DynamicEntry"],
-      "vars": { "SETUPARMED": 1 },
+      "vars": { "SETUPARMED": 1, "WONTODAY": 1 },
       "montage": { "Pos": 0, "Price": 11.5, "Account": "TR12345" },
       "expect": {
         "activity": [
           "CXL ALLSYMB",
           "BUY 9 ARCA1L @ 11.85 DAY+",
           "TRIGGER SELL Pos STOP LIMITP stop 11.5 @ 11.45 DAY+"
+        ]
+      }
+    },
+    {
+      "name": "Entry: before the first win of the day, half size: stop 11.50 -> buys 4 ($1.80 risk)",
+      "run": ["DynamicEntry"],
+      "vars": { "SETUPARMED": 1, "WONTODAY": 0 },
+      "montage": { "Pos": 0, "Price": 11.5 },
+      "expect": {
+        "activity": [
+          "CXL ALLSYMB",
+          "BUY 4 ARCA1L @ 11.85 DAY+",
+          "TRIGGER SELL Pos STOP LIMITP stop 11.5 @ 11.45 DAY+"
+        ],
+        "vars": { "SETUPARMED": 0, "MAXIMUMRISKPERTRADE": 1.8, "LASTENTRYHALF": 1 }
+      }
+    },
+    {
+      "name": "Entry: half size caps at 12 shares",
+      "run": ["DynamicEntry"],
+      "vars": { "SETUPARMED": 1, "WONTODAY": 0 },
+      "montage": { "Pos": 0, "Bid": 11.80, "Price": 11.78 },
+      "expect": {
+        "activity": [
+          "CXL ALLSYMB",
+          "BUY 12 ARCA1L @ 11.85 DAY+",
+          "TRIGGER SELL Pos STOP LIMITP stop 11.78 @ 11.73 DAY+"
         ]
       }
     },
@@ -76,6 +103,7 @@
     {
       "name": "TestStop shows the same share count DynamicEntry buys",
       "run": ["TestStop"],
+      "vars": { "WONTODAY": 1 },
       "montage": { "Pos": 0, "Price": 11.5 },
       "expect": {
         "vars": { "TESTSHARECOUNT": 9 },
@@ -83,6 +111,19 @@
           "CHART1.btn_shares": { "text": "Shares: 9" },
           "CHART1.btn_stop": { "text": "Stop: 11.5 (0.35)" },
           "CHART1.btn_riskpershare": { "text": "Risk/Share: 0.40" }
+        }
+      }
+    },
+    {
+      "name": "TestStop: before the first win of the day shows the half size DynamicEntry buys",
+      "run": ["TestStop"],
+      "vars": { "WONTODAY": 0 },
+      "montage": { "Pos": 0, "Price": 11.5 },
+      "expect": {
+        "vars": { "TESTSHARECOUNT": 4 },
+        "buttons": {
+          "CHART1.btn_shares": { "text": "Shares: 4 (half)" },
+          "CHART1.btn_plannedrisk": { "text": "Risk: 0.89R" }
         }
       }
     },
@@ -276,6 +317,49 @@
       "account": { "Realized": -20 },
       "montage": { "Pos": 5 },
       "expect": { "activity": [], "vars": { "LOSSES": 1, "TEMPTOTAL": -10 } }
+    },
+    {
+      "name": "Loss lockout: a half-size loss counts as half",
+      "run": ["CheckForMultipleLosses"],
+      "vars": { "TEMPTOTAL": -10, "LOSSES": 0, "LASTENTRYHALF": 1 },
+      "account": { "Realized": -12 },
+      "montage": { "Pos": 0 },
+      "expect": { "activity": [], "vars": { "LOSSES": 0.5, "TEMPTOTAL": -12 } }
+    },
+    {
+      "name": "Loss lockout: third half-size loss doesn't lock",
+      "run": ["CheckForMultipleLosses"],
+      "vars": { "TEMPTOTAL": -10, "LOSSES": 1, "LASTENTRYHALF": 1 },
+      "account": { "Realized": -12 },
+      "montage": { "Pos": 0 },
+      "expect": { "activity": [], "vars": { "LOSSES": 1.5 } }
+    },
+    {
+      "name": "Loss lockout: fourth half-size loss locks the montage",
+      "run": ["CheckForMultipleLosses"],
+      "vars": { "TEMPTOTAL": -10, "LOSSES": 1.5, "LASTENTRYHALF": 1 },
+      "account": { "Realized": -12 },
+      "montage": { "Pos": 0 },
+      "expect": {
+        "activity": ["LockAllMontage Lock"],
+        "speech": ["You'd rather take a break!"],
+        "vars": { "LOSSES": 2 }
+      }
+    },
+    {
+      "name": "Loss lockout: the first win (even with the day still red) ends half size",
+      "run": ["CheckForMultipleLosses"],
+      "vars": { "TEMPTOTAL": -10, "LOSSES": 1, "WONTODAY": 0 },
+      "account": { "Realized": -8 },
+      "expect": { "activity": [], "vars": { "WONTODAY": 1, "LOSSES": 0, "TEMPTOTAL": -8 } }
+    },
+    {
+      "name": "Loss lockout: a loss doesn't end half size",
+      "run": ["CheckForMultipleLosses"],
+      "vars": { "TEMPTOTAL": -10, "LOSSES": 0, "WONTODAY": 0, "LASTENTRYHALF": 1 },
+      "account": { "Realized": -12 },
+      "montage": { "Pos": 0 },
+      "expect": { "activity": [], "vars": { "WONTODAY": 0 } }
     }
   ]
 }

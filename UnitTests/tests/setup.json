@@ -23,6 +23,7 @@
     {
       "name": "JAGX 13:59: candles 2.7% of price and 0.8x the 8 before arm (DAS blocked it under the old $0.30 limit, showing Rng4: $0.32 Rng10: $0.39 in red)",
       "run": ["RunTests_Dispatch", "RunTests_ChartUpdate", "Setup Armed"],
+      "vars": { "WONTODAY": 1 },
       "expect": {
         "vars": { "SETUPARMED": 1 },
         "speech": ["Stock is expensive", "Stock has a wide spread.", "Price action has not yet confirmed a reversal.", "Setup armed."],

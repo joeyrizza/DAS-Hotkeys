@@ -1,5 +1,5 @@
 {
-  "description": "Setup Armed (SpeakTestResults): the self-check pressed before an entry. Each test starts from the JAGX values DAS had in memory, made clean (price 8, small ranges, tight spread, reversal confirmed), then breaks one rule. Checks the exact words spoken, whether it armed, and the button.",
+  "description": "Setup Armed (SpeakTestResults): the self-check pressed before an entry. Each test starts from the JAGX values DAS had in memory, made clean (price 8, small ranges, tight spread, reversal confirmed, the day's first win already taken so no half-size warning), then breaks one rule. Checks the exact words spoken, whether it armed, and the button.",
   "fixture": "JAGX_20261124_1359",
   "tests": [
     {
@@ -8,6 +8,7 @@
         "Setup Armed"
       ],
       "vars": {
+        "WONTODAY": 1,
         "MPRICE": 8,
         "AVERAGERANGE4": 0.1,
         "AVERAGERANGE10": 0.2,
@@ -31,11 +32,60 @@
       }
     },
     {
+      "name": "Warns: half size before the first win of the day",
+      "run": [
+        "Setup Armed"
+      ],
+      "vars": {
+        "WONTODAY": 0,
+        "MPRICE": 8,
+        "AVERAGERANGE4": 0.1,
+        "AVERAGERANGE10": 0.2,
+        "SPREAD": 0.03,
+        "REVERSAL": 1
+      },
+      "expect": {
+        "speech": [
+          "Half size until your first win.",
+          "Setup armed."
+        ],
+        "vars": {
+          "SETUPARMED": 1,
+          "OKTOARM": 1
+        }
+      }
+    },
+    {
+      "name": "Half-size warning is not spoken when a blocker stops the arm",
+      "run": [
+        "Setup Armed"
+      ],
+      "vars": {
+        "WONTODAY": 0,
+        "MPRICE": 20.01,
+        "AVERAGERANGE4": 0.1,
+        "AVERAGERANGE10": 0.2,
+        "SPREAD": 0.03,
+        "REVERSAL": 1
+      },
+      "expect": {
+        "speech": [
+          "Stock is too expensive.",
+          "Non-Negotiable."
+        ],
+        "vars": {
+          "SETUPARMED": 0,
+          "OKTOARM": 0
+        }
+      }
+    },
+    {
       "name": "Blocks: price above $20",
       "run": [
         "Setup Armed"
       ],
       "vars": {
+        "WONTODAY": 1,
         "MPRICE": 20.01,
         "AVERAGERANGE4": 0.1,
         "AVERAGERANGE10": 0.2,
@@ -64,6 +114,7 @@
         "Setup Armed"
       ],
       "vars": {
+        "WONTODAY": 1,
         "MPRICE": 20,
         "AVERAGERANGE4": 0.1,
         "AVERAGERANGE10": 0.2,
@@ -96,6 +147,7 @@
         "Setup Armed"
       ],
       "vars": {
+        "WONTODAY": 1,
         "MPRICE": 8,
         "AVERAGERANGE4": 0.1,
         "AVERAGERANGE10": 0.2,
@@ -252,6 +304,7 @@
         "Setup Armed"
       ],
       "vars": {
+        "WONTODAY": 1,
         "MPRICE": 8,
         "AVERAGERANGE4": 0.1,
         "AVERAGERANGE10": 0.2,
@@ -282,6 +335,7 @@
         "Setup Armed"
       ],
       "vars": {
+        "WONTODAY": 1,
         "MPRICE": 8,
         "AVERAGERANGE4": 0.1,
         "AVERAGERANGE10": 0.2,
@@ -312,6 +366,7 @@
         "Setup Armed"
       ],
       "vars": {
+        "WONTODAY": 1,
         "MPRICE": 8,
         "AVERAGERANGE4": 0.1,
         "AVERAGERANGE10": 0.2,
@@ -341,6 +396,7 @@
         "Setup Armed"
       ],
       "vars": {
+        "WONTODAY": 1,
         "MPRICE": 8,
         "AVERAGERANGE4": 0.1,
         "AVERAGERANGE10": 0.2,
@@ -371,6 +427,7 @@
         "Setup Armed"
       ],
       "vars": {
+        "WONTODAY": 1,
         "MPRICE": 8,
         "AVERAGERANGE4": 0.1,
         "AVERAGERANGE10": 0.2,
@@ -400,6 +457,7 @@
         "Setup Armed"
       ],
       "vars": {
+        "WONTODAY": 1,
         "MPRICE": 8,
         "AVERAGERANGE4": 0.1,
         "AVERAGERANGE10": 0.2,
@@ -429,6 +487,7 @@
         "Setup Armed"
       ],
       "vars": {
+        "WONTODAY": 1,
         "MPRICE": 8,
         "AVERAGERANGE4": 0.1,
         "AVERAGERANGE10": 0.2,
@@ -458,6 +517,7 @@
         "Setup Armed"
       ],
       "vars": {
+        "WONTODAY": 1,
         "MPRICE": 8,
         "AVERAGERANGE4": 0.1,
         "AVERAGERANGE10": 0.2,
@@ -487,6 +547,7 @@
         "Setup Armed"
       ],
       "vars": {
+        "WONTODAY": 1,
         "MPRICE": 8,
         "AVERAGERANGE4": 0.1,
         "AVERAGERANGE10": 0.2,
@@ -518,6 +579,7 @@
         "Setup Armed"
       ],
       "vars": {
+        "WONTODAY": 1,
         "MPRICE": 8,
         "AVERAGERANGE4": 0.1,
         "AVERAGERANGE10": 0.2,
@@ -550,6 +612,7 @@
         "Setup Armed"
       ],
       "vars": {
+        "WONTODAY": 1,
         "MPRICE": 8,
         "AVERAGERANGE4": 0.1,
         "AVERAGERANGE10": 0.2,
@@ -581,6 +644,7 @@
         "Setup Armed"
       ],
       "vars": {
+        "WONTODAY": 1,
         "MPRICE": 8,
         "AVERAGERANGE4": 0.1,
         "AVERAGERANGE10": 0.2,
@@ -612,6 +676,7 @@
         "Setup Armed"
       ],
       "vars": {
+        "WONTODAY": 1,
         "MPRICE": 8,
         "AVERAGERANGE4": 0.1,
         "AVERAGERANGE10": 0.2,
@@ -643,6 +708,7 @@
         "Setup Armed"
       ],
       "vars": {
+        "WONTODAY": 1,
         "MPRICE": 2.87,
         "AVERAGERANGE4": 0.497,
         "AVERAGERANGE10": 0.45,
@@ -675,6 +741,7 @@
         "Setup Armed"
       ],
       "vars": {
+        "WONTODAY": 1,
         "MPRICE": 8,
         "AVERAGERANGE4": 0.1,
         "AVERAGERANGE10": 0.2,
@@ -707,6 +774,7 @@
         "Setup Armed"
       ],
       "vars": {
+        "WONTODAY": 1,
         "MPRICE": 8,
         "AVERAGERANGE4": 0.1,
         "AVERAGERANGE10": 0.2,
@@ -738,6 +806,7 @@
         "Setup Armed"
       ],
       "vars": {
+        "WONTODAY": 1,
         "MPRICE": 8,
         "AVERAGERANGE4": 0.1,
         "AVERAGERANGE10": 0.2,
@@ -767,6 +836,7 @@
         "Setup Armed"
       ],
       "vars": {
+        "WONTODAY": 1,
         "MPRICE": 8,
         "AVERAGERANGE4": 0.1,
         "AVERAGERANGE10": 0.2,
@@ -796,6 +866,7 @@
         "Setup Armed"
       ],
       "vars": {
+        "WONTODAY": 1,
         "MPRICE": 8,
         "AVERAGERANGE4": 0.1,
         "AVERAGERANGE10": 0.2,
@@ -827,6 +898,7 @@
         "Setup Armed"
       ],
       "vars": {
+        "WONTODAY": 1,
         "MPRICE": 8,
         "AVERAGERANGE4": 0.1,
         "AVERAGERANGE10": 0.2,
@@ -858,6 +930,7 @@
         "Setup Armed"
       ],
       "vars": {
+        "WONTODAY": 1,
         "MPRICE": 8,
         "AVERAGERANGE4": 0.1,
         "AVERAGERANGE10": 0.2,
@@ -889,6 +962,7 @@
         "Setup Armed"
       ],
       "vars": {
+        "WONTODAY": 1,
         "MPRICE": 25,
         "AVERAGERANGE4": 0.1,
         "AVERAGERANGE10": 0.2,
@@ -918,6 +992,7 @@
         "Setup Armed"
       ],
       "vars": {
+        "WONTODAY": 1,
         "MPRICE": 15,
         "AVERAGERANGE4": 0.1,
         "AVERAGERANGE10": 0.2,
@@ -950,6 +1025,7 @@
         "Setup Armed"
       ],
       "vars": {
+        "WONTODAY": 1,
         "MPRICE": 8,
         "AVERAGERANGE4": 0.1,
         "AVERAGERANGE10": 0.2,
@@ -982,6 +1058,7 @@
         "Setup Armed"
       ],
       "vars": {
+        "WONTODAY": 1,
         "MPRICE": 8,
         "AVERAGERANGE4": 0.1,
         "AVERAGERANGE10": 0.2,
@@ -1012,6 +1089,7 @@
         "Setup Armed"
       ],
       "vars": {
+        "WONTODAY": 1,
         "MPRICE": 8,
         "AVERAGERANGE4": 0.1,
         "AVERAGERANGE10": 0.2,
@@ -1042,6 +1120,7 @@
         "Setup Armed"
       ],
       "vars": {
+        "WONTODAY": 1,
         "MPRICE": 8,
         "AVERAGERANGE4": 0.1,
         "AVERAGERANGE10": 0.2,
@@ -1073,6 +1152,7 @@
         "Setup Armed"
       ],
       "vars": {
+        "WONTODAY": 1,
         "MPRICE": 8,
         "AVERAGERANGE4": 0.1,
         "AVERAGERANGE10": 0.2,
@@ -1104,6 +1184,7 @@
         "Setup Armed"
       ],
       "vars": {
+        "WONTODAY": 1,
         "MPRICE": 8,
         "AVERAGERANGE4": 0.1,
         "AVERAGERANGE10": 0.2,
@@ -1134,6 +1215,7 @@
         "Setup Armed"
       ],
       "vars": {
+        "WONTODAY": 1,
         "MPRICE": 8,
         "AVERAGERANGE4": 0.1,
         "AVERAGERANGE10": 0.2,
@@ -1164,6 +1246,7 @@
         "Setup Armed"
       ],
       "vars": {
+        "WONTODAY": 1,
         "MPRICE": 8,
         "AVERAGERANGE4": 0.1,
         "AVERAGERANGE10": 0.2,
@@ -1195,6 +1278,7 @@
         "Setup Armed"
       ],
       "vars": {
+        "WONTODAY": 1,
         "MPRICE": 8,
         "AVERAGERANGE4": 0.1,
         "AVERAGERANGE10": 0.2,
@@ -1225,6 +1309,7 @@
         "Setup Armed"
       ],
       "vars": {
+        "WONTODAY": 1,
         "MPRICE": 8,
         "AVERAGERANGE4": 0.1,
         "AVERAGERANGE10": 0.2,
@@ -1255,6 +1340,7 @@
         "Setup Armed"
       ],
       "vars": {
+        "WONTODAY": 1,
         "MPRICE": 8,
         "AVERAGERANGE4": 0.1,
         "AVERAGERANGE10": 0.2,
@@ -1285,6 +1371,7 @@
         "Setup Armed"
       ],
       "vars": {
+        "WONTODAY": 1,
         "MPRICE": 8,
         "AVERAGERANGE4": 0.1,
         "AVERAGERANGE10": 0.2,
@@ -1315,6 +1402,7 @@
         "Setup Armed"
       ],
       "vars": {
+        "WONTODAY": 1,
         "MPRICE": 8,
         "AVERAGERANGE4": 0.1,
         "AVERAGERANGE10": 0.2,
@@ -1345,6 +1433,7 @@
         "Setup Armed"
       ],
       "vars": {
+        "WONTODAY": 1,
         "MPRICE": 8,
         "AVERAGERANGE4": 0.1,
         "AVERAGERANGE10": 0.2,
@@ -1375,6 +1464,7 @@
         "Setup Armed"
       ],
       "vars": {
+        "WONTODAY": 1,
         "MPRICE": 8,
         "AVERAGERANGE4": 0.1,
         "AVERAGERANGE10": 0.2,
@@ -1405,6 +1495,7 @@
         "Setup Armed"
       ],
       "vars": {
+        "WONTODAY": 1,
         "MPRICE": 8,
         "AVERAGERANGE4": 0.1,
         "AVERAGERANGE10": 0.2,
@@ -1428,6 +1519,7 @@
         "Setup Armed"
       ],
       "vars": {
+        "WONTODAY": 1,
         "MPRICE": 8,
         "AVERAGERANGE4": 0.1,
         "AVERAGERANGE10": 0.2,
@@ -1458,6 +1550,7 @@
         "Setup Armed"
       ],
       "vars": {
+        "WONTODAY": 1,
         "MPRICE": 8,
         "AVERAGERANGE4": 0.1,
         "AVERAGERANGE10": 0.2,
@@ -1487,6 +1580,7 @@
         "Setup Armed"
       ],
       "vars": {
+        "WONTODAY": 1,
         "MPRICE": 8,
         "AVERAGERANGE4": 0.1,
         "AVERAGERANGE10": 0.2,
@@ -1516,6 +1610,7 @@
         "Setup Armed"
       ],
       "vars": {
+        "WONTODAY": 1,
         "MPRICE": 8,
         "AVERAGERANGE4": 0.1,
         "AVERAGERANGE10": 0.2,
@@ -1546,6 +1641,7 @@
         "Setup Armed"
       ],
       "vars": {
+        "WONTODAY": 1,
         "MPRICE": 8,
         "AVERAGERANGE4": 0.1,
         "AVERAGERANGE10": 0.2,
@@ -1576,6 +1672,7 @@
         "Setup Armed"
       ],
       "vars": {
+        "WONTODAY": 1,
         "MPRICE": 8,
         "AVERAGERANGE4": 0.1,
         "AVERAGERANGE10": 0.2,
@@ -1605,6 +1702,7 @@
         "Setup Armed"
       ],
       "vars": {
+        "WONTODAY": 1,
         "MPRICE": 15,
         "AVERAGERANGE4": 0.1,
         "AVERAGERANGE10": 0.2,
@@ -1642,6 +1740,7 @@
         "Setup Armed"
       ],
       "vars": {
+        "WONTODAY": 1,
         "MPRICE": 11.8,
         "AVERAGERANGE4": 0.1,
         "AVERAGERANGE10": 0.2,
@@ -1676,6 +1775,7 @@
         "Setup Armed"
       ],
       "vars": {
+        "WONTODAY": 1,
         "MPRICE": 13,
         "AVERAGERANGE4": 0.1,
         "AVERAGERANGE10": 0.2,
