@@ -120,6 +120,133 @@
       }
     },
     {
+      "name": "Float override: a float of 112.6M marked as wrong for this symbol arms and says so",
+      "run": [
+        "Setup Armed"
+      ],
+      "vars": {
+        "WONTODAY": 1,
+        "MPRICE": 8,
+        "AVERAGERANGE4": 0.1,
+        "AVERAGERANGE10": 0.2,
+        "SPREAD": 0.03,
+        "REVERSAL": 1,
+        "FLOAT": 112.6,
+        "FLOATOK_JAGX": 1
+      },
+      "expect": {
+        "speech": [
+          "Float override.",
+          "Setup armed."
+        ],
+        "vars": {
+          "SETUPARMED": 1,
+          "OKTOARM": 1
+        }
+      }
+    },
+    {
+      "name": "Float override: in the 20M-50M band it replaces \"High float.\"",
+      "run": [
+        "Setup Armed"
+      ],
+      "vars": {
+        "WONTODAY": 1,
+        "MPRICE": 8,
+        "AVERAGERANGE4": 0.1,
+        "AVERAGERANGE10": 0.2,
+        "SPREAD": 0.03,
+        "REVERSAL": 1,
+        "FLOAT": 30,
+        "FLOATOK_JAGX": 1
+      },
+      "expect": {
+        "speech": [
+          "Float override.",
+          "Setup armed."
+        ],
+        "vars": {
+          "SETUPARMED": 1
+        }
+      }
+    },
+    {
+      "name": "Float override: a mark on another symbol doesn't apply",
+      "run": [
+        "Setup Armed"
+      ],
+      "vars": {
+        "WONTODAY": 1,
+        "MPRICE": 8,
+        "AVERAGERANGE4": 0.1,
+        "AVERAGERANGE10": 0.2,
+        "SPREAD": 0.03,
+        "REVERSAL": 1,
+        "FLOAT": 112.6,
+        "FLOATOK_NWGL": 1
+      },
+      "expect": {
+        "speech": [
+          "Float too high.",
+          "Non-Negotiable."
+        ],
+        "vars": {
+          "SETUPARMED": 0,
+          "OKTOARM": 0
+        }
+      }
+    },
+    {
+      "name": "Float override: a cleared mark (0) blocks again",
+      "run": [
+        "Setup Armed"
+      ],
+      "vars": {
+        "WONTODAY": 1,
+        "MPRICE": 8,
+        "AVERAGERANGE4": 0.1,
+        "AVERAGERANGE10": 0.2,
+        "SPREAD": 0.03,
+        "REVERSAL": 1,
+        "FLOAT": 112.6,
+        "FLOATOK_JAGX": 0
+      },
+      "expect": {
+        "speech": [
+          "Float too high.",
+          "Non-Negotiable."
+        ],
+        "vars": {
+          "SETUPARMED": 0
+        }
+      }
+    },
+    {
+      "name": "Float override: no float data still says \"No float data.\", not the override",
+      "run": [
+        "Setup Armed"
+      ],
+      "vars": {
+        "WONTODAY": 1,
+        "MPRICE": 8,
+        "AVERAGERANGE4": 0.1,
+        "AVERAGERANGE10": 0.2,
+        "SPREAD": 0.03,
+        "REVERSAL": 1,
+        "FLOAT": 0,
+        "FLOATOK_JAGX": 1
+      },
+      "expect": {
+        "speech": [
+          "No float data.",
+          "Setup armed."
+        ],
+        "vars": {
+          "SETUPARMED": 1
+        }
+      }
+    },
+    {
       "name": "Edge: float just under 50M warns and arms",
       "run": [
         "Setup Armed"

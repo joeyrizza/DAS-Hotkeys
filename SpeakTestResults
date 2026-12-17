@@ -5,8 +5,9 @@ if($MPRICE>20){
   Speak("Stock is too expensive."); $OKtoArm=0;
   return;
 }
-//Float
-if($Float>=50){
+//Float (the Float button marks DAS's float as wrong for this symbol, e.g. after a reverse split)
+$FLOATOK=getvar("floatok_"+$CHART1.SYMBOL);
+if($Float>=50 && $FLOATOK!=1){
   Speak("Float too high."); $OKtoArm=0;
   return;
 }
@@ -84,8 +85,12 @@ if($MPRICE>10){
 if($Float<=0){
   Speak("No float data.");
 }
-if($Float>=20 && $Float<50){
-  Speak("High float.");
+if($Float>0 && $FLOATOK==1){
+  Speak("Float override.");
+} else {
+  if($Float>=20 && $Float<50){
+    Speak("High float.");
+  }
 }
 //VWAP
 if($ABOVEVWAP==0){

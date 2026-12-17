@@ -265,6 +265,32 @@
       "expect": { "buttons": { "CHART1.btn_float": { "text": "Float: 50M", "bkcolor": "red" } } }
     },
     {
+      "name": "Float button marks the float as wrong for this symbol: orange (OK'd)",
+      "run": ["FloatOverride"],
+      "quote": { "float": 112600000 },
+      "expect": {
+        "vars": { "FLOATOK_JAGX": 1 },
+        "buttons": { "CHART1.btn_float": { "text": "Float: 112.6M (OK'd)", "bkcolor": "orange" } }
+      }
+    },
+    {
+      "name": "Float button clicked again clears the mark: red again",
+      "run": ["FloatOverride"],
+      "vars": { "FLOATOK_JAGX": 1 },
+      "quote": { "float": 112600000 },
+      "expect": {
+        "vars": { "FLOATOK_JAGX": 0 },
+        "buttons": { "CHART1.btn_float": { "text": "Float: 112.6M", "bkcolor": "red" } }
+      }
+    },
+    {
+      "name": "Float mark on another symbol leaves this symbol's button red",
+      "run": ["TestFloat"],
+      "vars": { "FLOATOK_NWGL": 1 },
+      "quote": { "float": 112600000 },
+      "expect": { "buttons": { "CHART1.btn_float": { "text": "Float: 112.6M", "bkcolor": "red" } } }
+    },
+    {
       "name": "Symbol change: disarms and records the montage symbol; the tests wait for the next second",
       "run": ["RunTests_Dispatch"],
       "vars": { "FLOAT": 99, "SELECTEDSYMBOL": "OLD", "SETUPARMED": 1 },

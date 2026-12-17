@@ -28,3 +28,10 @@ else{
   $CHART1.GetCustButObj("btn_float").bkcolor=red;
 }
 
+//Float marked as wrong for this symbol (FloatOverride button): Setup Armed
+//won't block on float but says "Float override."
+if($FLOAT > 0 && getvar("floatok_"+$CHART1.SYMBOL)==1){
+  $CHART1.GetCustButObj("btn_float").text ="Float: " + $FLOATDISP + " (OK'd)";
+  $CHART1.GetCustButObj("btn_float").bkcolor=orange;
+}
+

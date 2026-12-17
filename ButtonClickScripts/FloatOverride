@@ -1,0 +1,10 @@
+//Runs on: btn_float click (Chart1). Marks the float DAS reports as wrong for this
+//symbol (e.g. after a reverse split), or clears the mark. While marked, Setup Armed
+//does not block on float but says "Float override."
+$VAR="floatok_"+$CHART1.SYMBOL;
+if(getvar($VAR)==1){
+  setvar($VAR,0);
+} else {
+  setvar($VAR,1);
+}
+exechotkey("TestFloat");
