@@ -179,16 +179,11 @@ Values the export only has from the moment of export, and how the replay fills t
 
 ### Publishing the replays
 
-The replays are published as the **Replays** section of the trade-review site, behind the same login. On your PC, after exporting a day with `ExportChartData`:
+The replays are published as the **Replays** section of the trade-review site, behind the same login. After exporting a day with `ExportChartData`, `node UnitTests/tools/import_exports.js` imports it, backs it up, runs `run.js publish` and uploads the site to `replay/` in the trade-review bucket (see *Capturing a setup from DAS*). To publish without importing (after changing a script, so the replays use the new rules): `node UnitTests/tools/import_exports.js publish`.
 
-```
-node UnitTests/das/run.js publish
-aws s3 sync UnitTests/site/replay s3://<BucketName>/replay --cache-control no-cache
-```
+`run.js publish` on its own only builds the site in `UnitTests/site/replay/`; it doesn't upload. It:
 
-`<BucketName>` is the trade-review stack's bucket (see trade-review's README). `publish`:
-
-1. Converts every file in `exports/` that has no fixture yet (`--reconvert` converts them all again, replacing the fixtures). A file that isn't an export is skipped with a note.
+1. Converts every file in `exports/` that has no fixture yet (`--reconvert` converts them all again, replacing the fixtures). A file that isn't an export is skipped with a note. `import_exports.js` leaves `exports/` empty, so this step normally finds nothing; for `--reconvert`, run `import_exports.js restore exports` first, then `import_exports.js backup` to clear them again.
 2. Writes `UnitTests/site/replay/` (or `publish <folder>` writes `<folder>/replay/`):
    - `days/<fixture>.json`: one per fixture;
    - `days.json`: the list of days, newest first;
@@ -221,13 +216,15 @@ The single-file page from `run.js replay` still works on its own. It has no site
 | `tools/replay_viewer.html` | The replay page. `run.js replay` copies it to `replays/` with the engine (`das/*.js`), the scripts and the fixture filled in. `run.js publish` makes it the site's `replay/index.html`, which loads `engine.js` and one day at a time. |
 | `replays/` | Generated charts. Safe to delete; `run.js replay` writes them again. |
 | `site/` | The replay part of the trade-review site, written by `run.js publish`. Safe to delete. |
-| `tools/convert_das_export.js` | Turns an `ExportChartData` file into a fixture. `run.js publish` uses it for new exports. |
-| `exports/` | Raw `ExportChartData` files, kept so fixtures can be rebuilt. |
+| `tools/convert_das_export.js` | Turns an `ExportChartData` file into a fixture. `run.js publish` and `import_exports.js` use it for new exports. |
+| `tools/import_exports.js` | One step after an export: imports it from the DAS folder, backs up the raw export to S3, and publishes the replays (see *Capturing a setup from DAS*). |
+| `backup.json` | The trade-review bucket and DAS folder for `import_exports.js`. Gitignored. |
+| `exports/` | Staging for raw `ExportChartData` files. They're kept in the S3 backup (so fixtures can be rebuilt) and removed here once uploaded. |
 | `fixtures/*.json` | Market data captured from DAS. They hold data only; the tests live in `tests/`, so converting an export again never loses a test. |
 | `tests/*.json` | Hand-written tests. Each file names a default fixture. |
 | `snapshots/*.json` | The accepted results of the standard scenarios, one file per fixture. |
 
-`exports/`, `fixtures/`, `snapshots/`, `replays/` and `site/` are in `.gitignore`, so they stay on this computer. The tests in `tests/` need the fixtures they name, so a fresh clone can only run the lint until fixtures are added.
+`exports/`, `fixtures/`, `snapshots/`, `replays/` and `site/` are in `.gitignore`, so they stay out of the repo. The raw exports are kept in S3 by `tools/import_exports.js`, which can rebuild the fixtures from them (see *Where the data lives*). The tests in `tests/` need the fixtures they name, so a fresh clone can only run the lint until fixtures are added.
 
 ---
 
@@ -297,13 +294,41 @@ To find the values to expect, run the scenario with `run.js run`. Then check the
 ## Capturing a setup from DAS
 
 1. Unpause the tests, open the setup on Chart1 and click the `ExportChartData` button. DAS writes `DASExport_<SYM>`, with the 1-minute bars back to 4 AM (up to 960 bars, to 8 PM).
-2. Copy the file to `UnitTests/exports/`. If you'll capture that symbol again, add the time to the name, such as `DASExport_JAGX_1359`.
-3. Convert it, then save its first snapshot:
+2. Import and publish it, then save its first snapshot:
    ```
-   node UnitTests/tools/convert_das_export.js UnitTests/exports/DASExport_JAGX
+   node UnitTests/tools/import_exports.js
    node UnitTests/das/run.js snapshot JAGX_20261124_1359
    ```
-   The converter writes `UnitTests/fixtures/<SYM>_<YYYYMMDD>_<HHMM>.json`. Give a second argument to choose a different output path.
+   `import_exports.js` does four steps, stopping at the first that fails:
+   1. **Import:** for each `DASExport_<SYM>` in the DAS folder, copies it to `UnitTests/exports/DASExport_<SYM>_<YYYYMMDD>_<HHMM>` and converts it to `UnitTests/fixtures/<SYM>_<YYYYMMDD>_<HHMM>.json` (the bar time inside the export). An export that already has a fixture is skipped, so running it again is harmless. The files in the DAS folder are left alone; DAS overwrites `DASExport_<SYM>` the next time that symbol is exported, so import before exporting the same symbol again.
+   2. **Back up:** uploads `exports/` to `das-exports/` in the trade-review bucket, then deletes each local raw export that S3 holds at the same size.
+   3. **Publish:** runs `run.js publish` (see *Publishing the replays*). It refuses to run with no fixtures, so a new PC can't publish an empty list over the site's.
+   4. **Upload the site:** syncs `UnitTests/site/replay/` to `replay/` in the same bucket.
+
+To convert one file by hand instead: `node UnitTests/tools/convert_das_export.js <export-file> [output.json]`.
+
+### Where the data lives
+
+Everything is in one S3 bucket, the trade-review site's (private, encrypted, versioned: an overwritten or deleted file can be recovered for 30 days):
+
+- `das-exports/`: the raw exports, the master copy. They're kept only there; `exports/` on this computer is just a staging folder.
+- `replay/days/`: each fixture once, as the site serves it.
+
+The fixtures also stay on this computer, because the tests read them. The settings are in `UnitTests/backup.json`, which is gitignored because the repo is public:
+
+```
+{ "bucket": "<trade-review bucket>", "dasFolder": "C:/DAS Trader STG Markets_x64" }
+```
+
+| Command | What it does |
+|---|---|
+| `node UnitTests/tools/import_exports.js` | All four steps above. |
+| `node UnitTests/tools/import_exports.js backup` | Step 2 only. Nothing in S3 is deleted. |
+| `node UnitTests/tools/import_exports.js publish` | Steps 3 and 4 only, such as after changing a script. |
+| `node UnitTests/tools/import_exports.js restore` | Downloads the raw exports, makes any fixture that's missing (on a new PC, recreate `backup.json` first), then removes the raw exports again. Existing fixtures aren't changed. |
+| `node UnitTests/tools/import_exports.js restore exports` | The same, but keeps the raw exports, to rebuild fixtures after a converter change (`run.js publish --reconvert`). Then run `backup` to clear them. |
+
+It uses the AWS CLI, signed in with the admin profile. If a step fails (usually an expired session), it says which, keeps any raw export that isn't in S3 yet, and exits with an error; run `aws login` and run it again.
 
 `tools/convert_das_export.js` must match the row layout in the `ExportChartData` hotkey, so change them together. The `ExportChartData` button only calls that hotkey.
 

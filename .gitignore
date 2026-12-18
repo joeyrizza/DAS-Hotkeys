@@ -5,6 +5,8 @@ UnitTests/fixtures/
 UnitTests/snapshots/
 UnitTests/replays/
 UnitTests/site/
+# Backup settings for UnitTests/tools/import_exports.js (S3 bucket name)
+UnitTests/backup.json
 
 # Strategy research and backtests (large data, private trade journal). Kept locally, not in the repo.
 Strategies/StrategyDevelopment/
