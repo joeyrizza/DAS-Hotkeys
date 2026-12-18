@@ -8,6 +8,8 @@ Scripts for **DAS Trader Pro** that run a rules-based, long-only, small-cap mome
 - size each entry from a fixed dollar risk and send it with a stop-limit order attached;
 - lock the montage after two losing trades in a row.
 
+**New here? Start with [GUIDE.md](GUIDE.md)**, a plain-language walkthrough of setting up and trading with the hotkeys. This README is the full reference.
+
 These are plain DAS script files with no file extension. They don't run from this repo: each one is copied by hand into a DAS hotkey or button script, or into one of the event hooks under Setup. Changing a file here does nothing until you paste it into DAS.
 
 ---
