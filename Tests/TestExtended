@@ -99,10 +99,19 @@ if($MPRICE>0){
     $Rng4Pct=$AverageRange4/$MPRICE*100;
 }
 
+//Spike: remember the last second it was seen on this symbol (spike_<SYM>).
+//Setup Armed Spike can arm for 3 minutes after that.
+$SpikeNow=0;
+if($SpikeMultiple >= 3 && $SpikePct >= 8){
+  $SpikeNow=1;
+  setvar("spike_"+$CHART1.SYMBOL, GetSecond());
+}
+
 $CHART1.GetCustButObj("btn_range").text ="Rng4: $" + Round($AverageRange4,103) + " (" + Round($Rng4Pct,1) + "%) Spike: " + Round($SpikeMultiple,1) + "x";
-if($Rng4Pct > 25 || ($SpikeMultiple >= 3 && $SpikePct >= 8)){
+if($Rng4Pct > 25 || $SpikeNow==1){
   $CHART1.GetCustButObj("btn_range").bkcolor=red;
-  if($SetupArmed==1)
+  //Spike mode (Setup Armed Spike) is meant for this, so it stays armed
+  if($SetupArmed==1 && $SpikeArmed!=1)
     {
         Speak("Candle size too large.");
         exechotkey("Setup Disarmed");
@@ -113,6 +122,14 @@ if($Rng4Pct > 25 || ($SpikeMultiple >= 3 && $SpikePct >= 8)){
     } else{
         $CHART1.GetCustButObj("btn_range").bkcolor=color(211,211,211);
     }
+}
+
+//Spike mode ends 3 minutes after the spike was last seen
+if($SetupArmed==1 && $SpikeArmed==1){
+  if(GetSecond()-getvar("spike_"+$CHART1.SYMBOL) > 180){
+    Speak("Spike over.");
+    exechotkey("Setup Disarmed");
+  }
 }
 
 //Risk Per Candle: TODO: make RPC button change rpcval val

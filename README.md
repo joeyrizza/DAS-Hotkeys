@@ -82,7 +82,7 @@ Three DAS event hooks drive everything:
 
 | Hook (DAS setting) | Script | Runs |
 |---|---|---|
-| Desktop load | `DesktopLoadScript` | Once, when the layout loads. Saves the windows as global variables and initialises `$SpeakCandleAction=1` and `$SetupArmed=0`. |
+| Desktop load | `DesktopLoadScript` | Once, when the layout loads. Saves the windows as global variables and initialises `$SpeakCandleAction=1`, `$SetupArmed=0`, `$SpikeArmed=0` and `$SpikeMode=0`. |
 | Timer event (1 second) | `TimerEventScript` → `RunTests_Dispatch` | Every second |
 | Chart update | `ChartUpdateScript` → `RunTests_ChartUpdate` | On every chart tick |
 
@@ -130,7 +130,16 @@ Things to know:
 7. **Manage the trade.** While armed or in a position, `Speak_Price_Action` reads out volume events and candle closes. Use `SellPortionAsk` or `SellPortion` to take partials and move the stop to breakeven.
 8. **Discipline.** `CheckForMultipleLosses` locks the montage after two losing trades in a row. A half-size loser counts as half, so it takes four half-size losers before the first win.
 
-The setup also disarms automatically when the symbol changes (if the tests are running), or when `TestExtended` finds the candle range too large.
+The setup also disarms automatically when the symbol changes (if the tests are running), or when `TestExtended` finds the candle range too large (except a spike arm, below).
+
+### Spike arm (Setup Armed Spike)
+
+For the front side of a news spike, which the spike rule otherwise blocks. Added 2026-12-18 after JUNS, whose first news candle (1.44 to 3.43, 120× its earlier candles) blocked arming from 08:35:30 to 08:36:59 while it ran from 3.35 to 4.20. Being tested live at half risk.
+
+- **When:** `TestExtended` records the last second it saw the spike condition on each symbol (`spike_<SYM>`). `Setup Armed Spike` arms only within 3 minutes (180 s) of that; otherwise it says "No spike. Use Setup Armed." For those 3 minutes you choose: the spike arm, or a normal Setup Armed once nothing blocks it. No catalyst mark is needed, because there's no time to click it.
+- **Rules:** runs `SpeakTestResults` with `$SpikeMode=1`. Spike mode lifts the candle range (25%), spike, near-the-high and MACD blocks, needs **1M** volume instead of 750k, and skips the warnings a spike always sets off (half size, MACD curling, large range, extended, no reversal). The other non-negotiables and warnings are unchanged. On success: `$SetupArmed=1`, `$SpikeArmed=1`, the button reads "Disarm Spike" in orange, and you hear "Spike armed. Half risk, half dollar stop."
+- **Entry:** `DynamicEntry` buys at ask + $0.05, ignores the stop field and places the stop itself (see [DynamicEntry](#dynamicentry-risk-based-size)). `TestStop` shows that stop and share count ("(spike)") and draws R1/S1 from them.
+- **End:** `TestExtended` doesn't disarm a spike arm on the spike, but says "Spike over." and runs `Setup Disarmed` once 3 minutes pass with no spike. An entry, `Setup Disarmed`, a symbol change and a normal Setup Armed all clear `$SpikeArmed`.
 
 ---
 
@@ -156,6 +165,8 @@ The setup also disarms automatically when the symbol changes (if the tests are r
 A symbol with no previous close (usually an IPO) shows a gap of 0, so it fails the gap rule. An RVOL of exactly 0 (no data) is **not** blocked. Nor is a float of 0 or below (no float data), but that is spoken as a warning.
 
 **Float override.** DAS sometimes reports the wrong float after a recent reverse split. Clicking `btn_float` (the `FloatOverride` button script) marks the float as wrong for the current symbol with `setvar("floatok_"+symbol, 1)`; clicking again clears it. While marked, the button shows `Float: 112.6M (OK'd)` in orange, Setup Armed doesn't block on float, and it says "Float override." in place of "Float too high." or "High float.". The mark belongs to that symbol only, survives symbol changes, and lasts until it's clicked off or DAS restarts. With no float data (0) the mark does nothing: "No float data." is still spoken.
+
+**Spike arm.** `Setup Armed Spike` lifts the candle range, spike, near-the-high and MACD rules and needs 1M volume instead; see [Spike arm](#spike-arm-setup-armed-spike).
 
 **MACD.** The two MACD rules read the last 4 **finished** bars, so they only change when a bar closes. A closed MACD stays blocked while the histogram is still falling, and arms with a warning once it has risen 2 bars in a row. From second 40 of the minute, `TestMACD` also works out the same state with the forming bar as the newest bar (`$MACDLiveState`). That can **add** a block (the forming bar is about to close fading or closed) but never lift one: when the finished bars block and the forming bar wouldn't, Setup Armed still blocks and adds "Macdee may turn at the close.", so you know to press again after the close. Nothing is said while MACD has no data (`$MACDState` 0). The rules came from 32 trades between 2026-11-25 and 2026-12-01: the backside losers were entered while MACD was still open but fading, and on several the MACD crossed down during the entry bar. Setup Armed is only checked when pressed, so a MACD that turns after you arm doesn't disarm you.
 
@@ -206,6 +217,22 @@ shares         = Round(3.75 / risk per share), capped at 25 and at $2,000 of pos
 
 **Half size until the first win of the day.** While `$WonToday` isn't 1, `DynamicEntry` uses `$MaxShares=12`, so the risk is $1.80 and the cap 12 shares. Because the share count rounds down, a half-size entry is often a little under half (10 shares at full size can be 4 at half). `CheckForMultipleLosses` sets `$WonToday=1` on the first rise in realized P&L, which includes a partial sold at a profit, even if the day is still red. DAS is restarted every morning, so `$WonToday` starts each day unset (0); restarting DAS during the day starts half size again until the next win. Each entry stores `$LastEntryHalf` (1 for half size) so the loss lockout can count a half-size loss as half. A stop wider than $1.75 gives 0 shares at half size, which DAS rejects ("Invalid Shares!"); `TestStop` shows "Risk: No Shares" first.
 
+**Spike entry.** When the setup was armed with `Setup Armed Spike` (`$SpikeArmed=1`), `DynamicEntry`:
+
+- buys at **ask + $0.05**, so the order fills on a fast move;
+- ignores the stop field: it takes the half dollar at or under the buy price (`Round(buy*2)/2`), or the half dollar under that when the first is less than $0.15 away, and places the stop trigger **$0.02 under** it, so a flush that just tags the round number doesn't stop you out;
+- uses a **$0.15** stop-limit offset instead of $0.05, so the stop still fills on a fast drop;
+- always uses half risk (12 shares, $1.80), even after the day's first win, and stores `$LastEntryHalf=1` so a loss counts as half;
+- says the stop, e.g. "Stop 2.98".
+
+| Ask | Buy | Stop | Risk/share incl. offset | Shares |
+|---|---|---|---|---|
+| 11.85 | 11.90 | 11.48 | 0.57 | 3 |
+| 11.55 | 11.60 | 10.98 (11.50 too close) | 0.77 | 2 |
+| 3.51 (JUNS break of 3.50) | 3.56 | 2.98 (3.50 too close) | 0.73 | 2 |
+
+A spike entry is 2 to 6 shares. Exactly $0.15 away can go either way by a hair of floating point.
+
 It also cancels all open orders for the symbol first, and refuses to trade if you already hold a long position. (The `$Debug` option that showed the calculation in a `MsgBox` was removed.)
 
 Known limitation: DAS's script editor reports `missing ;` on the `TriggerOrder` line when you commit the hotkey. It still saves, and the stop is attached. Keep the line unquoted, as it is: a quoted version commits without the warning, but the order fails with "Create trigger order failed: No QTY defined!".
@@ -244,7 +271,8 @@ Buys 25 shares and creates a DAS alert named `StopTrigger` that runs the `Sell @
 | Half size until the first win | `DynamicEntry`, `CheckForMultipleLosses` | $1.80 risk and 12 shares until the day's first rise in realized P&L (`$WonToday`). Setup Armed says "Half size until your first win." |
 | Position caps | Entry hotkeys | 25 shares and $2,000 |
 | Loss lockout | `CheckForMultipleLosses` | Each second, compares the account's realized P&L with the last value. A drop while flat counts as a loss (half a loss when the last entry was half size, `$LastEntryHalf`); any rise resets the count and sets `$WonToday`. At 2 losses it locks the montage and says "You'd rather take a break!": 2 full-size losers in a row, or 4 half-size losers before the first win. |
-| Candle-size auto-disarm | `TestExtended` | Disarms and says "Candle size too large." when either candle-range blocker (25% of price, or the spike) is hit |
+| Spike arm at half risk | `SetupArmedSpike`, `DynamicEntry` | Only within 3 minutes of a spike and with 1M volume. Always $1.80 risk (12-share cap), the stop placed by the script 2c under a half dollar, 15c limit offset. |
+| Candle-size auto-disarm | `TestExtended` | Disarms and says "Candle size too large." when either candle-range blocker (25% of price, or the spike) is hit, except a spike arm. A spike arm is disarmed with "Spike over." 3 minutes after the last spike. |
 
 Known limitation: `CheckForMultipleLosses` works from changes in realized P&L, not per trade. A partial exit at a profit followed by a breakeven stop that fills slightly lower can count as a loss.
 
@@ -283,9 +311,9 @@ All of these are in `Tests/`, except `Speak_Price_Action` and `Draw5MinEMA`, whi
 | `TestRVOL` | chart update | `$RVOL` = higher of (today's volume ÷ 10-day average daily volume) and DAS's RVOL. The daily average is cached per symbol; DAS's RVOL is read every run. | `btn_rvol` (green > 5) |
 | `TestSpread` | chart update | `$Spread` | `btn_spread` (green < $0.05, orange to $0.10, red above) |
 | `TestPriceChange` | chart update | `$PriceChange`: % move since the previous 1-minute close | — |
-| `TestExtended` | 1s | `$AverageRange4`, `$AverageRange10`, `$Rng4Pct`, `$SpikeMultiple`, `$SpikePct`, `$EXTENDED`, distance from the 9 EMA | `btn_extended`, `btn_range` (`Rng4: $0.50 (17.3%) Spike: 1.1x`; orange when the 4-candle average is above 10% of price, red past either arming limit), `btn_risk` |
+| `TestExtended` | 1s | `$AverageRange4`, `$AverageRange10`, `$Rng4Pct`, `$SpikeMultiple`, `$SpikePct`, `$SpikeNow` (1 while the spike condition holds), `spike_<SYM>` (the last second the spike was seen, for `Setup Armed Spike`), `$EXTENDED`, distance from the 9 EMA. Disarms on a candle-size blocker (not a spike arm), and ends a spike arm 3 minutes after the last spike | `btn_extended`, `btn_range` (`Rng4: $0.50 (17.3%) Spike: 1.1x`; orange when the 4-candle average is above 10% of price, red past either arming limit), `btn_risk` |
 | `TestVolume` | 1s | `$VOL` (today's volume) | `btn_vol` (green ≥ 1M, orange ≥ 750K) |
-| `TestStop` | 1s | Preview of the DynamicEntry calculation, including half size before the day's first win | `btn_stop`, `btn_riskpershare`, `btn_shares` ("(half)" added at half size), `btn_plannedrisk` (R of this trade's allowed risk; "N/A" with no stop price or under 1 share, e.g. a stop at or above the ask); draws R1/S1 while armed |
+| `TestStop` | 1s | Preview of the DynamicEntry calculation, including half size before the day's first win and the spike entry's buy price, stop and half risk while spike-armed | `btn_stop`, `btn_riskpershare`, `btn_shares` ("(half)" added at half size, "(spike)" while spike-armed), `btn_plannedrisk` (R of this trade's allowed risk; "N/A" with no stop price or under 1 share, e.g. a stop at or above the ask); draws R1/S1 while armed |
 | `Test_ST_RVOL10` | 1s (average refreshed each new bar and on symbol change) | `$ST_RVOL10`: the current bar's volume projected to a full minute (`volume × 60 ÷ (seconds into bar + 1)`) ÷ average of the last 10 bars. For the first 15 seconds of a bar it uses the last finished bar's ratio instead (`$ST_RVOL10_LAST`). 0 when there is no average. | — |
 | `Test_Candle_Color` | 1s | `$CANDLE_COLOR_0..4`, `$CANDLE_COLOR_0_VAL` | — |
 | `Test_Candle_Type` | 1s | `$CANDLE_TYPE`, `$CANDLE_BIAS`, `$SHORT_TERM_TREND`, `$CANDLE_CONFIRMATION`, `$SECONDS_IN_MINUTE` | `btn_candle_type`, `btn_candle_confirmation` (coloured only in the last 30 seconds of the bar) |
@@ -385,7 +413,7 @@ DAS variables are global and not case-sensitive (`$SetupArmed` and `$SETUPARMED`
 | Variable | Set by | Meaning |
 |---|---|---|
 | `$MPRICE` | RunTests_Dispatch | Current price, from `StudyBar` |
-| `$SetupArmed` | SetupArmed / SetupDisarmed / entries | 1 while a setup is armed |
+| `$SetupArmed` | SetupArmed / SetupArmedSpike / SetupDisarmed / entries | 1 while a setup is armed |
 | `$OKtoArm` | SpeakTestResults | 1 if no non-negotiable failed |
 | `$RunTestsEnabled` | PauseTests | Turns the test groups on |
 | `$SpeakCandleAction`, `$SpeakDipAction`, `$SpeakCurlAction` | Button toggles | Speech switches |
@@ -394,10 +422,12 @@ DAS variables are global and not case-sensitive (`$SetupArmed` and `$SETUPARMED`
 | `$Losses`, `$TEMPTOTAL` | CheckForMultipleLosses | Loss counter (a half-size loss adds 0.5) and last realized P&L |
 | `$WonToday` | CheckForMultipleLosses | 1 after the day's first rise in realized P&L; until then DynamicEntry and TestStop use half size |
 | `$LastEntryHalf` | DynamicEntry | 1 if the last entry sent was half size |
+| `$SpikeArmed` | SetupArmedSpike (cleared by SetupArmed, SetupDisarmed, DynamicEntry) | 1 while armed with `Setup Armed Spike`; DynamicEntry and TestStop then use the spike entry |
+| `$SpikeMode` | SetupArmedSpike | 1 only while `Setup Armed Spike` runs `SpeakTestResults` |
 | `$selectedsymbol` | RunTests_Dispatch (also RunTests_Symb, on unpause) | The montage symbol last seen, used to detect a symbol change |
 | `$DISPATCH_MAXDUR`, `$DISPATCH_MAXAT`, `$DISPATCH_UNFINISHED`, `$DISPATCH_UNFINISHEDAT`, `$DISPATCH_SLOW`, `$DISPATCH_SLOWLAST`, `$DISPATCH_SLOWPREV` (and `$CHARTUPD_MAXDUR`, `$CHARTUPD_MAXAT` from RunTests_ChartUpdate) | RunTests_Dispatch | Timing check: longest run, runs that never finished and where slow runs spent their time (see [How the scripts are triggered](#how-the-scripts-are-triggered)). Shown by `ShowDispatchTiming`. |
 
-Values that have to survive a symbol change use `setvar`/`getvar` with the symbol in the key: `news_<SYM>`, `floatok_<SYM>`, `pattern_<SYM>`, `CANDLE_*_<SYM>`.
+Values that have to survive a symbol change use `setvar`/`getvar` with the symbol in the key: `news_<SYM>`, `floatok_<SYM>`, `pattern_<SYM>`, `spike_<SYM>`, `CANDLE_*_<SYM>`.
 
 ---
 
@@ -409,6 +439,7 @@ Most filenames match the DAS hotkey name that `exechotkey()` calls. These don't:
 |---|---|
 | `Setup Armed` | `SetupArmed` |
 | `Setup Disarmed` | `SetupDisarmed` |
+| `Setup Armed Spike` (its own key, not called by other scripts) | `SetupArmedSpike` |
 | `Test_PriceChange` | `Tests/TestPriceChange` |
 | `TestEmaTrendState` | `Tests/TestEMATrendState` |
 | `Sell @ Bid` | `Sell Bid` |

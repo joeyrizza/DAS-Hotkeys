@@ -16,6 +16,20 @@ $TestOffsetRisk=.05;
 $TestMaximumRiskPerTrade=($TestShareSize*.15);
 $TestTradeRisk=$TestMaximumRiskPerTrade;
 $TestStopPrice=$MONTAGE1.price;
+//Spike mode (Setup Armed Spike): the same buy price, stop and half risk as DynamicEntry
+if($SpikeArmed==1){
+    $TestPrice=$MONTAGE1.Ask+.05;
+    $TestSpikeLevel=Round($TestPrice*2)/2;
+    if($TestPrice-$TestSpikeLevel < .15){
+        $TestSpikeLevel=$TestSpikeLevel-.5;
+    }
+    $TestStopPrice=Round($TestSpikeLevel-.02,2);
+    $TestOffsetRisk=.15;
+    $TestShareSize=12;
+    $TestHalf=" (spike)";
+    $TestMaximumRiskPerTrade=($TestShareSize*.15);
+    $TestTradeRisk=$TestMaximumRiskPerTrade;
+}
 $ct=$CHART1.getbar(0).Time;
 
 if($TestStopPrice <= 0){
@@ -64,7 +78,7 @@ if($SETUPARMED == 1){
     if (GetSecond() - $LAST_R_LINE_UPDATE >= 2)
     {
         //Draw profit lines
-        $R1 = $MONTAGE1.Ask + $TechnicalStopDistance;
+        $R1 = $TestPrice + $TechnicalStopDistance;
         $S1 = $TestStopPrice;
 
         //On the same symbol, move an existing line rather than deleting and

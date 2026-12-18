@@ -1900,6 +1900,181 @@
           }
         }
       }
+    },
+    {
+      "name": "Spike: Setup Armed Spike arms within 3 minutes of the last spike (100 s ago)",
+      "run": ["Setup Armed Spike"],
+      "second": 50000,
+      "vars": { "WONTODAY": 1, "MPRICE": 8, "AVERAGERANGE4": 0.1, "AVERAGERANGE10": 0.2, "SPREAD": 0.03, "REVERSAL": 1, "SPIKE_JAGX": 49900 },
+      "expect": {
+        "speech": ["Spike armed. Half risk, half dollar stop."],
+        "vars": { "SETUPARMED": 1, "SPIKEARMED": 1, "OKTOARM": 1, "SPIKEMODE": 0 },
+        "buttons": { "CHART1.btn_arm": { "text": "Disarm Spike", "bkcolor": "orange" } }
+      }
+    },
+    {
+      "name": "Spike: exactly 180 s after the last spike still arms",
+      "run": ["Setup Armed Spike"],
+      "second": 50000,
+      "vars": { "WONTODAY": 1, "MPRICE": 8, "AVERAGERANGE4": 0.1, "AVERAGERANGE10": 0.2, "SPREAD": 0.03, "REVERSAL": 1, "SPIKE_JAGX": 49820 },
+      "expect": {
+        "speech": ["Spike armed. Half risk, half dollar stop."],
+        "vars": { "SETUPARMED": 1, "SPIKEARMED": 1 }
+      }
+    },
+    {
+      "name": "Spike: 181 s after the last spike, it won't arm",
+      "run": ["Setup Armed Spike"],
+      "second": 50000,
+      "vars": { "WONTODAY": 1, "MPRICE": 8, "AVERAGERANGE4": 0.1, "AVERAGERANGE10": 0.2, "SPREAD": 0.03, "REVERSAL": 1, "SPIKE_JAGX": 49819 },
+      "expect": {
+        "speech": ["No spike. Use Setup Armed."],
+        "vars": { "SETUPARMED": 0 }
+      }
+    },
+    {
+      "name": "Spike: no spike ever seen on this symbol, it won't arm",
+      "run": ["Setup Armed Spike"],
+      "second": 50000,
+      "vars": { "WONTODAY": 1, "MPRICE": 8, "AVERAGERANGE4": 0.1, "AVERAGERANGE10": 0.2, "SPREAD": 0.03, "REVERSAL": 1 },
+      "expect": {
+        "speech": ["No spike. Use Setup Armed."],
+        "vars": { "SETUPARMED": 0 }
+      }
+    },
+    {
+      "name": "Spike: lifts the range, spike, near-the-high and MACD blocks, and skips the range, extended, reversal and half-size warnings",
+      "run": ["Setup Armed Spike"],
+      "second": 50000,
+      "vars": { "WONTODAY": 0, "MPRICE": 8, "AVERAGERANGE4": 0.1, "AVERAGERANGE10": 0.2, "SPREAD": 0.03, "REVERSAL": 0, "SPIKE_JAGX": 49900,
+                "RNG4PCT": 40, "SPIKEMULTIPLE": 20, "SPIKEPCT": 30, "MACDSTATE": 3, "MACDLIVESTATE": 3, "EXTENDED": 1 },
+      "montage": { "Hi": 8.05 },
+      "expect": {
+        "speech": ["Spike armed. Half risk, half dollar stop."],
+        "vars": { "SETUPARMED": 1, "SPIKEARMED": 1 }
+      }
+    },
+    {
+      "name": "Spike: the same values block a normal Setup Armed",
+      "run": ["Setup Armed"],
+      "second": 50000,
+      "vars": { "WONTODAY": 0, "MPRICE": 8, "AVERAGERANGE4": 0.1, "AVERAGERANGE10": 0.2, "SPREAD": 0.03, "REVERSAL": 0, "SPIKE_JAGX": 49900,
+                "RNG4PCT": 40, "SPIKEMULTIPLE": 20, "SPIKEPCT": 30, "MACDSTATE": 3, "MACDLIVESTATE": 3, "EXTENDED": 1 },
+      "montage": { "Hi": 8.05 },
+      "expect": {
+        "speech": ["Candle range too large.", "Non-Negotiable."],
+        "vars": { "SETUPARMED": 0 }
+      }
+    },
+    {
+      "name": "Spike: needs 1M volume (999,999 blocks)",
+      "run": ["Setup Armed Spike"],
+      "second": 50000,
+      "vars": { "WONTODAY": 1, "MPRICE": 8, "AVERAGERANGE4": 0.1, "AVERAGERANGE10": 0.2, "SPREAD": 0.03, "REVERSAL": 1, "SPIKE_JAGX": 49900, "VOL": 999999 },
+      "expect": {
+        "speech": ["Volume too low. Wait for stock to become obvious.", "Non-Negotiable."],
+        "vars": { "SETUPARMED": 0, "SPIKEARMED": 0 },
+        "buttons": { "CHART1.btn_arm": { "text": "Arm Setup" } }
+      }
+    },
+    {
+      "name": "Spike: exactly 1M volume arms",
+      "run": ["Setup Armed Spike"],
+      "second": 50000,
+      "vars": { "WONTODAY": 1, "MPRICE": 8, "AVERAGERANGE4": 0.1, "AVERAGERANGE10": 0.2, "SPREAD": 0.03, "REVERSAL": 1, "SPIKE_JAGX": 49900, "VOL": 1000000 },
+      "expect": {
+        "speech": ["Spike armed. Half risk, half dollar stop."],
+        "vars": { "SETUPARMED": 1 }
+      }
+    },
+    {
+      "name": "Spike: 9 EMA under the 20 still blocks",
+      "run": ["Setup Armed Spike"],
+      "second": 50000,
+      "vars": { "WONTODAY": 1, "MPRICE": 8, "AVERAGERANGE4": 0.1, "AVERAGERANGE10": 0.2, "SPREAD": 0.03, "REVERSAL": 1, "SPIKE_JAGX": 49900, "EMA9": 11.4, "EMA20": 11.46 },
+      "expect": {
+        "speech": ["Nine is below the twenty.", "Non-Negotiable."],
+        "vars": { "SETUPARMED": 0 }
+      }
+    },
+    {
+      "name": "Spike: a normal Setup Armed clears a leftover spike flag",
+      "run": ["Setup Armed"],
+      "vars": { "WONTODAY": 1, "MPRICE": 8, "AVERAGERANGE4": 0.1, "AVERAGERANGE10": 0.2, "SPREAD": 0.03, "REVERSAL": 1, "SPIKEARMED": 1 },
+      "expect": {
+        "speech": ["Setup armed."],
+        "vars": { "SETUPARMED": 1, "SPIKEARMED": 0 }
+      }
+    },
+    {
+      "name": "Spike: Setup Disarmed clears the spike flag",
+      "run": ["Setup Disarmed"],
+      "vars": { "SETUPARMED": 1, "SPIKEARMED": 1 },
+      "expect": {
+        "speech": ["Setup disarmed."],
+        "vars": { "SETUPARMED": 0, "SPIKEARMED": 0 }
+      }
+    },
+    {
+      "name": "Spike: TestExtended on JUNS 08:36:20 (120x first candle) records the spike second",
+      "fixture": "JUNS_20261218_0947",
+      "until": "08:36",
+      "second": 30980,
+      "run": ["TestExtended"],
+      "vars": { "MPRICE": 3.35, "SETUPARMED": 0, "SPIKEARMED": 0 },
+      "expect": {
+        "vars": { "SPIKENOW": 1, "SPIKE_JUNS": 30980 },
+        "buttons": { "CHART1.btn_range": { "bkcolor": "red" } }
+      }
+    },
+    {
+      "name": "Spike: during the spike, TestExtended keeps a spike arm",
+      "fixture": "JUNS_20261218_0947",
+      "until": "08:36",
+      "second": 30980,
+      "run": ["TestExtended"],
+      "vars": { "MPRICE": 3.35, "SETUPARMED": 1, "SPIKEARMED": 1 },
+      "expect": {
+        "speech": [],
+        "vars": { "SETUPARMED": 1, "SPIKEARMED": 1 }
+      }
+    },
+    {
+      "name": "Spike: during the spike, TestExtended still disarms a normal arm",
+      "fixture": "JUNS_20261218_0947",
+      "until": "08:36",
+      "second": 30980,
+      "run": ["TestExtended"],
+      "vars": { "MPRICE": 3.35, "SETUPARMED": 1, "SPIKEARMED": 0 },
+      "expect": {
+        "speech": ["Candle size too large.", "Setup disarmed."],
+        "vars": { "SETUPARMED": 0 }
+      }
+    },
+    {
+      "name": "Spike: JUNS 08:39, spike gone but last seen 2 min ago, the spike arm stays",
+      "fixture": "JUNS_20261218_0947",
+      "until": "08:39",
+      "second": 31140,
+      "run": ["TestExtended"],
+      "vars": { "MPRICE": 3.75, "SETUPARMED": 1, "SPIKEARMED": 1, "SPIKE_JUNS": 31019 },
+      "expect": {
+        "speech": [],
+        "vars": { "SPIKENOW": 0, "SETUPARMED": 1, "SPIKEARMED": 1 }
+      }
+    },
+    {
+      "name": "Spike: JUNS 08:40:20, over 3 min since the spike, says \"Spike over.\" and disarms",
+      "fixture": "JUNS_20261218_0947",
+      "until": "08:40",
+      "second": 31220,
+      "run": ["TestExtended"],
+      "vars": { "MPRICE": 3.69, "SETUPARMED": 1, "SPIKEARMED": 1, "SPIKE_JUNS": 31019 },
+      "expect": {
+        "speech": ["Spike over.", "Setup disarmed."],
+        "vars": { "SPIKENOW": 0, "SETUPARMED": 0, "SPIKEARMED": 0 },
+        "buttons": { "CHART1.btn_arm": { "text": "Arm Setup" } }
+      }
     }
   ]
 }

@@ -1,0 +1,27 @@
+//Setup Armed Spike: arms for an entry in the first minutes of a news spike.
+//Runs on: its own hotkey (DAS hotkey name "Setup Armed Spike").
+//Arms only within 3 minutes of the last second TestExtended saw the spike
+//condition (spike_<SYM>). Runs SpeakTestResults in spike mode: the same
+//non-negotiables, but without the candle-range, spike, near-the-high and MACD
+//blocks, and with 1M volume. DynamicEntry then buys at ask + 0.05, with the stop
+//2c under a half dollar and half risk. TestExtended disarms it ("Spike over.")
+//3 minutes after the last spike.
+$SpikeAge=GetSecond()-getvar("spike_"+$CHART1.SYMBOL);
+if($SpikeAge > 180){
+  Speak("No spike. Use Setup Armed.");
+  return;
+}
+$SpikeMode=1;
+exechotkey("SpeakTestResults");
+$SpikeMode=0;
+if($OKtoArm==1){
+  $SetupArmed=1;
+  $SpikeArmed=1;
+  GetWindowObj("CHART1").GetCustButObj("btn_arm").Text="Disarm Spike";
+  GetWindowObj("CHART1").GetCustButObj("btn_arm").bkcolor=orange;
+  Speak("Spike armed. Half risk, half dollar stop.");
+} else {
+  Speak("Non-Negotiable.");
+  GetWindowObj("CHART1").GetCustButObj("btn_arm").Text="Arm Setup";
+  GetWindowObj("CHART1").GetCustButObj("btn_arm").bkcolor=color(211,211,211);
+}

@@ -190,11 +190,16 @@ function runScenario(fixture, sc)
         account: { ...(fixture.account || {}), ...(sc.account || {}) },
     };
     // "until": "08:07" drops Chart1's bars after that minute, so the
-    // fixture looks as it did then (for per-bar tests on early history)
+    // fixture looks as it did then (for per-bar tests on early history).
+    // Only the fixture's last day is cut: earlier days' bars all stay.
     if (sc.until)
     {
         const c1 = (f.charts || fixture.charts).Chart1;
-        const bars = c1.bars.filter(b => String(b.Time).slice(9, 14) <= sc.until);
+        const day = String((c1.bars[0] || {}).Time || "").slice(0, 8);
+        const bars = c1.bars.filter(b => {
+            const t = String(b.Time);
+            return t.slice(0, 8) < day || (t.slice(0, 8) === day && t.slice(9, 14) <= sc.until);
+        });
         f.charts = { ...(f.charts || fixture.charts), Chart1: { ...c1, bars } };
     }
     // "bar0": change Chart1's latest bar, e.g. its per-bar study text

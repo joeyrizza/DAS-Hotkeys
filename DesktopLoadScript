@@ -13,3 +13,5 @@ $M=GetWindowObj("MONTAGE1");
 //Variables
 $SpeakCandleAction = 1;
 $SetupArmed=0;
+$SpikeArmed=0;
+$SpikeMode=0;

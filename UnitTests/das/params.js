@@ -54,7 +54,7 @@ const PARAMS = [
         default: 25, min: 5, max: 60, step: 1,
         help: "Blocks when the average range of the last 4 candles is above this % of the price ($Rng4Pct).",
         edits: [
-            { script: "SpeakTestResults", find: "if($Rng4Pct > 25){", cond: r => "$Rng4Pct > " + r, make: c => "if(" + c + "){" },
+            { script: "SpeakTestResults", find: "&& $Rng4Pct > 25){", cond: r => "$Rng4Pct > " + r, make: c => "&& " + c + "){" },
             { script: "TestExtended", find: "$Rng4Pct > 25 ||", cond: r => "$Rng4Pct > " + r, make: c => c + " ||" },
         ],
     },
@@ -102,7 +102,7 @@ const PARAMS = [
         default: 10, min: 1, max: 40, step: 0.5,
         help: "Warns (and colours the range button orange) when the 4-candle average range is above this % of the price.",
         edits: [
-            { script: "SpeakTestResults", find: "if($Rng4Pct > 10){", cond: r => "$Rng4Pct > " + r, make: c => "if(" + c + "){" },
+            { script: "SpeakTestResults", find: "&& $Rng4Pct > 10){", cond: r => "$Rng4Pct > " + r, make: c => "&& " + c + "){" },
             { script: "TestExtended", find: "if($Rng4Pct > 10){", cond: r => "$Rng4Pct > " + r, make: c => "if(" + c + "){" },
         ],
     },

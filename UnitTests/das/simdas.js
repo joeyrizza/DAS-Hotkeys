@@ -26,6 +26,7 @@ const REPO_ROOT = path.join(__dirname, "..", "..");
 const HOTKEY_ALIASES = {
     "setup armed": "SetupArmed",
     "setup disarmed": "SetupDisarmed",
+    "setup armed spike": "SetupArmedSpike",
     "test_pricechange": "TestPriceChange",
     "sell @ bid": "Sell Bid",         // "@" isn't used in filenames
     "sell @ ask": "Sell Ask",

@@ -360,6 +360,70 @@
       "account": { "Realized": -12 },
       "montage": { "Pos": 0 },
       "expect": { "activity": [], "vars": { "WONTODAY": 0 } }
+    },
+    {
+      "name": "Spike entry: buys at ask + 0.05 (11.90), stop 2c under 11.50, 15c limit offset, half risk even after a win: 3 shares",
+      "run": ["DynamicEntry"],
+      "vars": { "SETUPARMED": 1, "SPIKEARMED": 1, "WONTODAY": 1 },
+      "montage": { "Pos": 0, "Price": 11.7 },
+      "expect": {
+        "speech": ["Stop 11.48"],
+        "activity": [
+          "CXL ALLSYMB",
+          "BUY 3 ARCA1L @ 11.9 DAY+",
+          "TRIGGER SELL Pos STOP LIMITP stop 11.48 @ 11.33 DAY+"
+        ],
+        "vars": { "SETUPARMED": 0, "SPIKEARMED": 0, "LASTENTRYHALF": 1, "MAXIMUMRISKPERTRADE": 1.8 }
+      }
+    },
+    {
+      "name": "Spike entry: the half dollar under the buy price is less than 15c away (11.60 -> 11.50), so the stop goes under 11.00: 2 shares",
+      "run": ["DynamicEntry"],
+      "vars": { "SETUPARMED": 1, "SPIKEARMED": 1, "WONTODAY": 1 },
+      "montage": { "Pos": 0, "Ask": 11.55, "Bid": 11.53, "Price": 11.4 },
+      "expect": {
+        "speech": ["Stop 10.98"],
+        "activity": [
+          "CXL ALLSYMB",
+          "BUY 2 ARCA1L @ 11.6 DAY+",
+          "TRIGGER SELL Pos STOP LIMITP stop 10.98 @ 10.83 DAY+"
+        ]
+      }
+    },
+    {
+      "name": "Spike entry: JUNS-like break of 3.50, ask 3.51 -> buys 3.56, stop 2.98 (3.50 too close): 2 shares",
+      "run": ["DynamicEntry"],
+      "vars": { "SETUPARMED": 1, "SPIKEARMED": 1, "WONTODAY": 0 },
+      "montage": { "Pos": 0, "Ask": 3.51, "Bid": 3.5, "Price": 3.3 },
+      "expect": {
+        "speech": ["Stop 2.98"],
+        "activity": [
+          "CXL ALLSYMB",
+          "BUY 2 ARCA1L @ 3.56 DAY+",
+          "TRIGGER SELL Pos STOP LIMITP stop 2.98 @ 2.83 DAY+"
+        ]
+      }
+    },
+    {
+      "name": "Spike entry: not armed, nothing is sent",
+      "run": ["DynamicEntry"],
+      "vars": { "SETUPARMED": 0, "SPIKEARMED": 0, "WONTODAY": 1 },
+      "montage": { "Pos": 0, "Price": 11.5 },
+      "expect": { "activity": [] }
+    },
+    {
+      "name": "TestStop while spike-armed shows the spike stop and share count, not the stop field",
+      "run": ["TestStop"],
+      "vars": { "SPIKEARMED": 1, "WONTODAY": 1 },
+      "montage": { "Pos": 0, "Price": 11.7 },
+      "expect": {
+        "vars": { "TESTSHARECOUNT": 3 },
+        "buttons": {
+          "CHART1.btn_shares": { "text": "Shares: 3 (spike)" },
+          "CHART1.btn_stop": { "text": "Stop: 11.48 (0.42)" },
+          "CHART1.btn_riskpershare": { "text": "Risk/Share: 0.57" }
+        }
+      }
     }
   ]
 }

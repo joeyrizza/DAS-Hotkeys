@@ -1,4 +1,7 @@
 $OKtoArm=1;
+//$SpikeMode is 1 only while Setup Armed Spike runs this script. Spike mode lifts the
+//candle-range, spike, near-the-high and MACD blocks, needs 1M volume, and skips the
+//warnings a spike always sets off.
 //Non-Negotiables
 //Price
 if($MPRICE>20){
@@ -22,12 +25,12 @@ if($RVOL>0 && $RVOL<=5){
   return;
 }
 //Average Range
-if($Rng4Pct > 25){
+if($SpikeMode!=1 && $Rng4Pct > 25){
   Speak("Candle range too large."); $OKtoArm=0;
   return;
 }
 //Single candle far larger than this stock's recent candles
-if($SpikeMultiple >= 3 && $SpikePct >= 8){
+if($SpikeMode!=1 && $SpikeMultiple >= 3 && $SpikePct >= 8){
   Speak("Candle is too large for this stock."); $OKtoArm=0;
   return;
 }
@@ -36,34 +39,41 @@ if($VOL < 750000){
   Speak("Volume too low. Wait for stock to become obvious."); $OKtoArm=0;
   return;
 }
+if($SpikeMode==1 && $VOL < 1000000){
+  Speak("Volume too low. Wait for stock to become obvious."); $OKtoArm=0;
+  return;
+}
 //Too close to meaningful resistance
 //temporary protection measure in this market environment. To be removed when market stabilizes.
-if($MONTAGE1.Hi-.10 <= $MPRICE){
+if($SpikeMode!=1 && $MONTAGE1.Hi-.10 <= $MPRICE){
   Speak("Price is too close to the highs."); $OKtoArm=0;
   return;
 }
 //MACD (TestMACD sets $MACDState from the finished bars and, from second 40,
 //$MACDLiveState from the forming bar. The forming bar can add a block but
-//never lift one.)
-if($MACDState==2 || $MACDState==3){
-  if($MACDState==2){
-    Speak("Macdee is fading.");
-  } else {
-    Speak("Macdee is closed.");
+//never lift one.) Not checked in spike mode: in the first candles of a spike
+//MACD is worked out mostly from the bars before it.
+if($SpikeMode!=1){
+  if($MACDState==2 || $MACDState==3){
+    if($MACDState==2){
+      Speak("Macdee is fading.");
+    } else {
+      Speak("Macdee is closed.");
+    }
+    if($MACDLiveState==1 || $MACDLiveState==4){
+      Speak("Macdee may turn at the close.");
+    }
+    $OKtoArm=0;
+    return;
   }
-  if($MACDLiveState==1 || $MACDLiveState==4){
-    Speak("Macdee may turn at the close.");
+  if($MACDLiveState==2){
+    Speak("Macdee is fading."); $OKtoArm=0;
+    return;
   }
-  $OKtoArm=0;
-  return;
-}
-if($MACDLiveState==2){
-  Speak("Macdee is fading."); $OKtoArm=0;
-  return;
-}
-if($MACDLiveState==3){
-  Speak("Macdee is closed."); $OKtoArm=0;
-  return;
+  if($MACDLiveState==3){
+    Speak("Macdee is closed."); $OKtoArm=0;
+    return;
+  }
 }
 //9 EMA under the 20 EMA (1-minute chart; TestEMAAlignment sets $EMA9 and $EMA20 every second).
 //2026-12-17: in the backtest and in the live trades from Sep-Dec 2026, entries with the
@@ -85,8 +95,8 @@ if($ABOVEVWAP != 1)
 
 //Warnings
 ///////
-//Half size until the first win of the day (see DynamicEntry)
-if($WonToday!=1){
+//Half size until the first win of the day (see DynamicEntry). Spike entries are always half risk.
+if($SpikeMode!=1 && $WonToday!=1){
   Speak("Half size until your first win.");
 }
 //Price
@@ -108,7 +118,7 @@ if($ABOVEVWAP==0){
 Speak("Price is below veewap");
 }
 //MACD closed but rising for 2 finished bars
-if($MACDState==4){
+if($SpikeMode!=1 && $MACDState==4){
   Speak("Macdee is closed but curling up.");
 }
 
@@ -130,11 +140,11 @@ if($ETB == 1){
   Speak("Stock is easy to borrow.");
 }
 //Check for Large Candle Range
-if($Rng4Pct > 10){
+if($SpikeMode!=1 && $Rng4Pct > 10){
   Speak("Candles have large range.");
 }
 //Check for Extended
-if($Extended == 1){
+if($SpikeMode!=1 && $Extended == 1){
   Speak("Stock may be extended.");
 }
 // Check EMA Trend
@@ -157,7 +167,7 @@ if($STATE==2) {
 if($STATE==3) {
   Speak("No catalyst to account for move.");
 }
-if($REVERSAL==0) {
+if($SpikeMode!=1 && $REVERSAL==0) {
   Speak("Price action has not yet confirmed a reversal.");
 }
 if($CHART1.GetTrendLine("1L" + $CHART1.Symbol) != 0){

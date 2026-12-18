@@ -15,6 +15,25 @@ $MinimumAllowedStopDistance=.05;
 $MaximumRiskPerTrade=($MaxShares * .15);
 $SelectedStopPrice=$MONTAGE1.Price;
 
+//Spike mode (Setup Armed Spike): buy at ask + 0.05 so the order fills on a fast move.
+//The stop field is ignored: the stop goes 2c under the half dollar below the buy
+//price, or the half dollar under that if the first is less than 15c away
+//(Round() with no decimals drops the fraction). 15c limit offset, half risk.
+$SpikeEntry=0;
+if($SpikeArmed==1){
+    $SpikeEntry=1;
+    $BuyPrice=$MONTAGE1.Ask+.05;
+    $SpikeLevel=Round($BuyPrice*2)/2;
+    if($BuyPrice-$SpikeLevel < .15){
+        $SpikeLevel=$SpikeLevel-.5;
+    }
+    $SelectedStopPrice=Round($SpikeLevel-.02,2);
+    $StopLimitPriceOffset=.15;
+    $MaxShares=12;
+    $HalfSize=1;
+    $MaximumRiskPerTrade=($MaxShares * .15);
+}
+
 $Route="ARCA1L";
 
 if($MONTAGE1.Pos > 0){
@@ -40,6 +59,7 @@ if($BuyPrice-$SelectedStopPrice <= $MinimumAllowedStopDistance){
 }
 
 $SetupArmed=0;
+$SpikeArmed=0;
 $MONTAGE1.CXL ALLSYMB;
 
 $TechnicalStopDistance=$BuyPrice-$SelectedStopPrice;
@@ -76,3 +96,6 @@ $LastEntryHalf=$HalfSize;
 $StopLimitPrice=$SelectedStopPrice-$StopLimitPriceOffset;
 $MONTAGE1.TriggerOrder=RT:STOP STOPTYPE:LIMITP PX:$StopLimitPrice ACT:SELL STOPPRICE:$SelectedStopPrice QTY:Pos TIF:DAY+;
 $MONTAGE1.Price=$SelectedStopPrice;
+if($SpikeEntry==1){
+    Speak("Stop " + $SelectedStopPrice);
+}

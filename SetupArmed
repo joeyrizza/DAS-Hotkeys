@@ -1,6 +1,7 @@
 exechotkey("SpeakTestResults");
 if($OKtoArm==1){
   $SetupArmed=1;
+  $SpikeArmed=0;
     GetWindowObj("CHART1").GetCustButObj("btn_arm").Text="Disarm Setup";
     GetWindowObj("CHART1").GetCustButObj("btn_arm").bkcolor=orange;
 
