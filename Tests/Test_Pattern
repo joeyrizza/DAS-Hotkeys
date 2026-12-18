@@ -289,7 +289,8 @@ $LADDER1.GetCustButObj("btn_pattern").text = $CANDLE_PATTERN;
 
 if ("No Pattern" != $CANDLE_PATTERN)
 {
-    if(getvar("pattern_"+$CHART1.SYMBOL) != $THEBAR0.Time){
+    //Only the reversal is spoken; the impulse patterns show on the button only.
+    if($REVERSAL == 1 && getvar("pattern_"+$CHART1.SYMBOL) != $THEBAR0.Time){
         if( $SpeakCandleAction == 1 && getquoteobj($CHART1.SYMBOL).Halted != 1){
             speak($CANDLE_PATTERN);
         }

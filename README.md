@@ -292,7 +292,7 @@ All of these are in `Tests/`, except `Speak_Price_Action` and `Draw5MinEMA`, whi
 | `Test_ST_PriceContext` | 1s | `$PricePosition`: 0–100 position within the last 5 bars' range (50 if the range is flat) | — |
 | `Test_ST_InterpretVol` | 1s | `$ST_Interpretation`: Strong Buying/Selling, Consolidating High/Low, Pullback From High, Bounce From Low, Quiet Pullback, Weak Bounce, Neutral | `btn_st_interpret` |
 | `Test_Retracement` | 1s | `$SESSIONLOW`, `$SESSIONHIGH`, `$RETRACE50` | — |
-| `Test_Pattern` | 1s | `$CANDLE_PATTERN`, `$BULLISH_IMPULSE`, `$REVERSAL` | `btn_pattern` (ladder); speaks each new pattern once per bar |
+| `Test_Pattern` | 1s | `$CANDLE_PATTERN`, `$BULLISH_IMPULSE`, `$REVERSAL` | `btn_pattern` (ladder); speaks "Possible Reversal" once per bar (the impulse patterns aren't spoken) |
 | `Test_Dip` | 1s | `$DIPREASON`, `$DIPSPEECH` | `btn_dip` (ladder) |
 | `Test_Curl` | 1s | `$CURLBLOCKED`, `$CURLCAUTION` | `btn_curl` (ladder) |
 | `Speak_Price_Action` | 1s | — | Speech only |
