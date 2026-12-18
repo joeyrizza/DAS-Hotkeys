@@ -292,6 +292,18 @@
       "expect": { "buttons": { "CHART1.btn_float": { "text": "Float: 112.6M", "bkcolor": "red" } } }
     },
     {
+      "name": "Daily averages: above both 200s but below the 9 and 20 is red and says so",
+      "run": ["TestDaily"],
+      "vars": { "DAILYSTUDYSYMBOL": "JAGX", "MPRICE": 7, "D200SMA": 5, "D200EMA": 5, "D9EMA": 9, "D20EMA": 8 },
+      "expect": { "buttons": { "CHART1.btn_dailyavgs": { "text": "Above 200, Below 9/20", "bkcolor": "red" } } }
+    },
+    {
+      "name": "Daily averages: above both 200s and the 20 is green",
+      "run": ["TestDaily"],
+      "vars": { "DAILYSTUDYSYMBOL": "JAGX", "MPRICE": 8.5, "D200SMA": 5, "D200EMA": 5, "D9EMA": 9, "D20EMA": 8 },
+      "expect": { "buttons": { "CHART1.btn_dailyavgs": { "text": "Above Daily Avgs", "bkcolor": "green" } } }
+    },
+    {
       "name": "Symbol change: disarms and records the montage symbol; the tests wait for the next second",
       "run": ["RunTests_Dispatch"],
       "vars": { "FLOAT": 99, "SELECTEDSYMBOL": "OLD", "SETUPARMED": 1 },

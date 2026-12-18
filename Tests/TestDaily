@@ -99,11 +99,8 @@ if ($MPRICE < $D200EMA)
     return;
 }
 
-$CHART1.GetCustButObj("btn_dailyavgs").text="Above 200 EMA";
-$CHART1.GetCustButObj("btn_dailyavgs").bkcolor=Green;
-
-
-//9 and 20 EMA
+//Above both 200s: 9 and 20 EMA
+//Write the button once per run. Setting it green first and then red made it flash every second.
 if (
     $MPRICE > $D9EMA ||
     $MPRICE > $D20EMA
@@ -112,7 +109,8 @@ if (
   $CHART1.GetCustButObj("btn_dailyavgs").text ="Above Daily Avgs";
   $CHART1.GetCustButObj("btn_dailyavgs").bkcolor=green;
 } else {
-  //price is below either 9 or 20
-$CHART1.GetCustButObj("btn_dailyavgs").bkcolor=red;
+  //price is at or below both the 9 and the 20
+  $CHART1.GetCustButObj("btn_dailyavgs").text ="Above 200, Below 9/20";
+  $CHART1.GetCustButObj("btn_dailyavgs").bkcolor=red;
 }
 

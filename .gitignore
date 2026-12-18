@@ -5,3 +5,6 @@ UnitTests/fixtures/
 UnitTests/snapshots/
 UnitTests/replays/
 UnitTests/site/
+
+# Strategy research and backtests (large data, private trade journal). Kept locally, not in the repo.
+Strategies/StrategyDevelopment/
