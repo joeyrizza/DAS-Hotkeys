@@ -65,6 +65,13 @@ if($MACDLiveState==3){
   Speak("Macdee is closed."); $OKtoArm=0;
   return;
 }
+//9 EMA under the 20 EMA (1-minute chart; TestEMAAlignment sets $EMA9 and $EMA20 every second).
+//2026-12-17: in the backtest and in the live trades from Sep-Dec 2026, entries with the
+//9 under the 20 lost about 4x as much per trade (-0.41R against -0.11R).
+if($EMA9>0 && $EMA20>0 && $EMA9<$EMA20){
+  Speak("Nine is below the twenty."); $OKtoArm=0;
+  return;
+}
 // Below VWAP: allow when high rvol and emas are aligned
 if($ABOVEVWAP != 1)
 {

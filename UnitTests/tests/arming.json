@@ -1241,6 +1241,87 @@
       }
     },
     {
+      "name": "Blocks: 9 EMA below the 20 EMA",
+      "run": [
+        "Setup Armed"
+      ],
+      "vars": {
+        "WONTODAY": 1,
+        "MPRICE": 8,
+        "AVERAGERANGE4": 0.1,
+        "AVERAGERANGE10": 0.2,
+        "SPREAD": 0.03,
+        "REVERSAL": 1,
+        "EMA9": 11.4,
+        "EMA20": 11.46
+      },
+      "expect": {
+        "speech": [
+          "Nine is below the twenty.",
+          "Non-Negotiable."
+        ],
+        "vars": {
+          "SETUPARMED": 0,
+          "OKTOARM": 0
+        },
+        "buttons": {
+          "CHART1.btn_arm": {
+            "text": "Arm Setup"
+          }
+        }
+      }
+    },
+    {
+      "name": "Edge: 9 EMA equal to the 20 EMA arms",
+      "run": [
+        "Setup Armed"
+      ],
+      "vars": {
+        "WONTODAY": 1,
+        "MPRICE": 8,
+        "AVERAGERANGE4": 0.1,
+        "AVERAGERANGE10": 0.2,
+        "SPREAD": 0.03,
+        "REVERSAL": 1,
+        "EMA9": 11.46,
+        "EMA20": 11.46
+      },
+      "expect": {
+        "speech": [
+          "Setup armed."
+        ],
+        "vars": {
+          "SETUPARMED": 1,
+          "OKTOARM": 1
+        }
+      }
+    },
+    {
+      "name": "Edge: no 9 EMA data (0) is not blocked",
+      "run": [
+        "Setup Armed"
+      ],
+      "vars": {
+        "WONTODAY": 1,
+        "MPRICE": 8,
+        "AVERAGERANGE4": 0.1,
+        "AVERAGERANGE10": 0.2,
+        "SPREAD": 0.03,
+        "REVERSAL": 1,
+        "EMA9": 0,
+        "EMA20": 11.46
+      },
+      "expect": {
+        "speech": [
+          "Setup armed."
+        ],
+        "vars": {
+          "SETUPARMED": 1,
+          "OKTOARM": 1
+        }
+      }
+    },
+    {
       "name": "Warns: MACD closed but curling up (rising 2 finished bars)",
       "run": [
         "Setup Armed"
