@@ -25,7 +25,10 @@ if($MONTAGE1.Symbol==$selectedsymbol){
     exechotkey("CheckForMultipleLosses");
 	$DISPATCH_D2=GetSecond()-$DISPATCH_TS;
 	$DISPATCH_TS=GetSecond();
-	if($SetupArmed==1){
+	if($SetupArmed==1 && $SpikeArmed==1){
+		$CHART1.GetCustButObj("btn_armed").text ="Spike Setup Armed.";
+		$CHART1.GetCustButObj("btn_armed").bkcolor=color(255,105,180);
+	} else if($SetupArmed==1){
 		$CHART1.GetCustButObj("btn_armed").text ="Setup Armed.";
 		$CHART1.GetCustButObj("btn_armed").bkcolor=red;
 	} else {

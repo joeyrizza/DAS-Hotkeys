@@ -34,6 +34,19 @@
       }
     },
     {
+      "name": "btn_armed: Setup Armed shows red",
+      "run": ["RunTests_Dispatch"],
+      "vars": { "SETUPARMED": 1, "SPIKEARMED": 0 },
+      "expect": { "buttons": { "CHART1.btn_armed": { "text": "Setup Armed.", "bkcolor": "red" } } }
+    },
+    {
+      "name": "btn_armed: Setup Armed Spike shows hot pink",
+      "run": ["RunTests_Dispatch"],
+      "second": 50000,
+      "vars": { "SETUPARMED": 1, "SPIKEARMED": 1, "SPIKE_JAGX": 49900 },
+      "expect": { "buttons": { "CHART1.btn_armed": { "text": "Spike Setup Armed.", "bkcolor": "color(255,105,180)" } } }
+    },
+    {
       "name": "RVOL: no data shows 0x in orange",
       "run": ["TestRVOL"],
       "quote": { "RVOL": 0, "Volume": 0 },
