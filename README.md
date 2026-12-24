@@ -18,7 +18,7 @@ These are plain DAS script files with no file extension. They don't run from thi
 |---|---|---|
 | `Strategies/SmallCap/` | `Hotkey.htk` | Live. Everything in this README except [LargeCap](#largecap) and the legacy section describes these scripts, and script paths below are relative to this folder. |
 | `Strategies/DynamicSizingBeta/` | None | Not in use. See [Legacy: DynamicSizingBeta/](#legacy-dynamicsizingbeta). |
-| `Strategies/LargeCap/` | `Hotkey-largecap.htk` | Being built: opening range buttons, arming and the entry so far. See [LargeCap](#largecap). Not for trading yet. |
+| `Strategies/LargeCap/` | `Hotkey-largecap.htk` | Written, but only tested in the simulator. See [LargeCap](#largecap). Training account only for now. |
 
 ---
 
@@ -456,13 +456,13 @@ Most filenames match the DAS hotkey name that `exechotkey()` calls. These don't:
 | `Sell @ Bid` | `Sell Bid` |
 | `Sell @ Ask` | `Sell Ask` |
 
-These hotkeys are called but aren't in this repo: `CatalystButtonColor` (from RunTests_1sec and RunTests_Symb).
+These hotkeys are called but aren't in this repo: `CatalystButtonColor` (from RunTests_1sec and RunTests_Symb; `Strategies/LargeCap/` has a copy).
 
 ---
 
 ## LargeCap
 
-In `Strategies/LargeCap/`. Being built: there are no exit scripts yet, and the tests that feed the arming rules haven't been brought over. The agreed rules and the open checks are in [Strategies/LargeCap/TODO.md](Strategies/LargeCap/TODO.md).
+In `Strategies/LargeCap/`. Every planned script is written, but none has been run in DAS yet: use a training account until the checks in the to-do list pass. The agreed rules and the open checks are in [Strategies/LargeCap/TODO.md](Strategies/LargeCap/TODO.md).
 
 ### Arming, long and short
 
@@ -505,8 +505,54 @@ One hotkey for both sides. The side is the one stored when arming (`$ArmedSide`)
 - **Limit offset:** 0.1% of the entry price, at least $0.05 (SmallCap uses a flat $0.05).
 - **Size:** risk per share is the stop distance plus the offset. Same limits as SmallCap: $3.75, 25 shares, $2,000, and half size (12 shares, $1.80) until the first win. Shares round down; a stop too wide for one share sends 0 shares, which DAS rejects.
 - **Refuses,** with a spoken reason and without using up the arm: any position in the symbol, not armed, armed by SmallCap, stop missing or on the wrong side, or 5 cents or less from the entry.
-- **After an entry:** the arm is used up, `$PosSide` (1 or -1) and `$PosSideSymbol` record what was entered, and `$LastEntryHalf` is set for the loss lockout. DAS forgets these on a restart.
+- **After an entry:** the arm is used up, `$PosSide` (1 or -1), `$PosSideSymbol` and `$PosSideTime` record what was entered and when, for the exits, and `$LastEntryHalf` is set for the loss lockout. DAS forgets these on a restart.
 - **Not confirmed in DAS yet:** that the attached stop works for a short (`ACT:BUY` with `QTY:Pos`). See the to-do list.
+
+### Exits, long and short
+
+| Hotkey | What it does |
+|---|---|
+| `Sell @ Bid` | Closes everything now. The Max Loss Failsafe alert calls it by this exact name. |
+| `Sell @ Ask` | In profit: waits at the better price (the ask for a long, the bid for a short). Otherwise says "Trade is not profitable, closing now" and closes everything now. |
+| `SellPortion` | Closes 75% now, with a breakeven stop on the rest |
+| `SellPortionAsk` | In profit: 75% at the better price, with a breakeven stop on the rest. Otherwise closes everything now. |
+
+- **Side:** each one first runs `ExitPrepare`, which sends nothing. `$MONTAGE1.Pos` is always positive, so it reads the account position's `Share`, which is negative for a short. That fills in a moment after an entry, so for 10 seconds after `DynamicEntry`, or while DAS shows 0, it uses `$PosSide` if it's for this symbol. A short is bought back.
+- **Side not known:** says "Side unknown. Close it by hand.", sends nothing and leaves the open orders alone. This also applies to the Failsafe.
+- **`ExitPrepare` missing from the hotkey file:** the exits do nothing, and the stop stays.
+- **Close now price:** $0.10 or 0.1% of the price past the bid or ask, whichever is more. The breakeven stop's limit offset is the same as `DynamicEntry`'s.
+- **Partials** are in whole shares and always leave at least 1 share protected (3 shares: 2 and 1). One share is closed completely.
+- **Flat:** `Sell @ Bid` and `Sell @ Ask` cancel the open orders; the partials do nothing.
+- SmallCap's other DAS keys (`Rebuild Stop`, `Rebuild Stop at Breakeven`, and the 1/2 and 1/4 sells) always sell, so don't copy them into the LargeCap file: on a short they would add to the position.
+
+### TestOpeningVolume
+
+Runs every second, after `TestVolume`. Sets `$OPENRVOL`: the volume of today's 9:30 bar on `Chart5` divided by the average of the same bar on the last 4 trading days (0 = no data). It looks back 100 bars a second, so a new symbol takes about 10 seconds, and it looks again a minute later if a day is missing. From 9:30 to 9:40 it follows today's bar live.
+
+It needs a Chart1 button named `btn_openvol`, which shows the days found: "Open Vol: 1.5x (4d)". Green from 2x, orange from 1x (or any lower value before 9:35), red under 1x, gray with no data.
+
+### TestStop and SetupDisarmed
+
+`TestStop` (1 sec) previews the `DynamicEntry` calculation for either side, so the two must be changed together. The stop button shows the side before arming ("Long Stop: 199 (1.00)"). With no preview the risk button says why: "Price not Set", "Stop in Spread", "Wrong Side" (armed the other way) or "No Shares" (too wide for one share). While armed it draws `R1` (1R target) and `S1` (stop), and looks for the lines on each update, so they come back after a re-arm.
+
+`SetupDisarmed` works as in SmallCap and also clears `$ArmedSide` and `$ArmedStrategy`.
+
+### Shared tests and dispatchers
+
+The dispatchers run the same scripts in the same order as SmallCap, without `TestFloat`, `TestETB` and `Test_Pattern`, and with `TestOpeningVolume` added. These differ from SmallCap; the rest are copies:
+
+| Script | LargeCap |
+|---|---|
+| TestPrice | Red at $20 or under, green above |
+| TestGap | Green from 2% up or down, orange under that; one decimal |
+| TestVolume | Red under 1M, green from 1M |
+| TestSpread | % of price: green to 0.1%, orange to 0.2%, red above |
+| TestRVOL | Green from 2x, orange from 1x or with no data, red under 1x. Display only. |
+| TestExtended | Measures both ways from the 9 EMA: orange from 2 average candles, red from 4. Candle size is shown but never blocks or disarms; no spike code. Risk per candle uses the planned shares, "N/A" without a plan. |
+| Speak_Price_Action | Speaks while in any position, long or short |
+| RunTests_Dispatch | `btn_armed` shows "LargeCap" with the company, "LargeCap: Long Armed." / "Short Armed.", or a warning in orange if another strategy armed |
+
+`Test_Dip` and `Test_Curl` are copies, so they only judge longs. The button and event scripts are part of the DAS layout and call hotkeys by name, so SmallCap's are used for both.
 
 ### Opening range buttons
 

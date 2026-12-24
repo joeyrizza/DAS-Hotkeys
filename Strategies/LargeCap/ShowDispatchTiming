@@ -1,0 +1,11 @@
+//Show the RunTests_Dispatch timing check (diagnostic).
+//Runs on: hotkey, by hand after a "scripts running too long" message.
+//Longest run: in whole seconds; 0 means every run took under a second.
+//Unfinished runs: runs that never reached the end (DAS disabled the
+//dispatcher, or a second run started while one was still going).
+//Slow runs: runs of 2s or more. The last two are shown with the symbol,
+//bar, second of the minute it started at, and the seconds spent in each
+//part: the 1-second group (with each test that took 1s or more), the
+//loss check, the btn_armed update and the 1-minute group.
+//Chart update: the longest run of RunTests_ChartUpdate.
+MsgBox("Longest run: " + $DISPATCH_MAXDUR + "s at " + $DISPATCH_MAXAT + " | Chart update longest: " + $CHARTUPD_MAXDUR + "s at " + $CHARTUPD_MAXAT + " | Unfinished runs: " + $DISPATCH_UNFINISHED + ", last at " + $DISPATCH_UNFINISHEDAT + " | Slow runs: " + $DISPATCH_SLOW + " | Last: " + $DISPATCH_SLOWLAST + " | Before: " + $DISPATCH_SLOWPREV);

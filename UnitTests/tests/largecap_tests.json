@@ -1,0 +1,674 @@
+{
+  "description": "LargeCap's own versions of the shared tests: button colours at each threshold, the armed bar, and speech while short.",
+  "strategy": "LargeCap",
+  "fixture": "JAGX_20261124_1359",
+  "tests": [
+    {
+      "preset": false,
+      "name": "Price: exactly $20 is red",
+      "run": [
+        "TestPrice"
+      ],
+      "vars": {
+        "MPRICE": 20
+      },
+      "expect": {
+        "buttons": {
+          "CHART1.btn_price": {
+            "text": "Price: 20.00",
+            "bkcolor": "red"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "preset": false,
+      "name": "Price: over $20 is green",
+      "run": [
+        "TestPrice"
+      ],
+      "vars": {
+        "MPRICE": 20.01
+      },
+      "expect": {
+        "buttons": {
+          "CHART1.btn_price": {
+            "text": "Price: 20.01",
+            "bkcolor": "green"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "preset": false,
+      "name": "Price: halted",
+      "run": [
+        "TestPrice"
+      ],
+      "vars": {
+        "MPRICE": 50
+      },
+      "quote": {
+        "Halted": 1,
+        "Last": 50
+      },
+      "expect": {
+        "buttons": {
+          "CHART1.btn_price": {
+            "text": "HALTED: 50.00",
+            "bkcolor": "orange"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "preset": false,
+      "name": "Gap: 2% up is green",
+      "run": [
+        "TestGap"
+      ],
+      "vars": {
+        "MPRICE": 102
+      },
+      "quote": {
+        "yClose": 100
+      },
+      "expect": {
+        "buttons": {
+          "CHART1.btn_gap": {
+            "text": "Gap: 2%",
+            "bkcolor": "green"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "preset": false,
+      "name": "Gap: 2% down is green",
+      "run": [
+        "TestGap"
+      ],
+      "vars": {
+        "MPRICE": 98
+      },
+      "quote": {
+        "yClose": 100
+      },
+      "expect": {
+        "buttons": {
+          "CHART1.btn_gap": {
+            "text": "Gap: -2%",
+            "bkcolor": "green"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "preset": false,
+      "name": "Gap: 1.9% down is orange",
+      "run": [
+        "TestGap"
+      ],
+      "vars": {
+        "MPRICE": 98.1
+      },
+      "quote": {
+        "yClose": 100
+      },
+      "expect": {
+        "buttons": {
+          "CHART1.btn_gap": {
+            "text": "Gap: -1.9%",
+            "bkcolor": "orange"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "preset": false,
+      "name": "Gap: no previous close",
+      "run": [
+        "TestGap"
+      ],
+      "vars": {
+        "MPRICE": 50
+      },
+      "quote": {
+        "yClose": 0
+      },
+      "expect": {
+        "buttons": {
+          "CHART1.btn_gap": {
+            "text": "Gap: N/A",
+            "bkcolor": "orange"
+          }
+        },
+        "vars": {
+          "GAP": 0
+        },
+        "orders": 0
+      }
+    },
+    {
+      "preset": false,
+      "name": "Volume: under 1M is red",
+      "run": [
+        "TestVolume"
+      ],
+      "quote": {
+        "Volume": 999999
+      },
+      "expect": {
+        "buttons": {
+          "CHART1.btn_vol": {
+            "bkcolor": "red"
+          }
+        },
+        "vars": {
+          "VOL": 999999
+        },
+        "orders": 0
+      }
+    },
+    {
+      "preset": false,
+      "name": "Volume: 1M is green",
+      "run": [
+        "TestVolume"
+      ],
+      "quote": {
+        "Volume": 1000000
+      },
+      "expect": {
+        "buttons": {
+          "CHART1.btn_vol": {
+            "text": "Volume: 1M",
+            "bkcolor": "green"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "preset": false,
+      "name": "Spread: 0.05% is green",
+      "run": [
+        "TestSpread"
+      ],
+      "vars": {
+        "MPRICE": 100
+      },
+      "montage": {
+        "Bid": 100,
+        "Ask": 100.05
+      },
+      "expect": {
+        "buttons": {
+          "CHART1.btn_spread": {
+            "text": "Spread: $0.05 (0.05%)",
+            "bkcolor": "green"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "preset": false,
+      "name": "Spread: 0.15% is orange",
+      "run": [
+        "TestSpread"
+      ],
+      "vars": {
+        "MPRICE": 100
+      },
+      "montage": {
+        "Bid": 100,
+        "Ask": 100.15
+      },
+      "expect": {
+        "buttons": {
+          "CHART1.btn_spread": {
+            "text": "Spread: $0.15 (0.15%)",
+            "bkcolor": "orange"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "preset": false,
+      "name": "Spread: 0.25% is red",
+      "run": [
+        "TestSpread"
+      ],
+      "vars": {
+        "MPRICE": 100
+      },
+      "montage": {
+        "Bid": 100,
+        "Ask": 100.25
+      },
+      "expect": {
+        "buttons": {
+          "CHART1.btn_spread": {
+            "text": "Spread: $0.25 (0.25%)",
+            "bkcolor": "red"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "preset": false,
+      "name": "RVOL: 2x is green",
+      "run": [
+        "TestRVOL"
+      ],
+      "quote": {
+        "Volume": 0,
+        "RVOL": 2
+      },
+      "expect": {
+        "buttons": {
+          "CHART1.btn_rvol": {
+            "bkcolor": "green"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "preset": false,
+      "name": "RVOL: 1x is orange",
+      "run": [
+        "TestRVOL"
+      ],
+      "quote": {
+        "Volume": 0,
+        "RVOL": 1
+      },
+      "expect": {
+        "buttons": {
+          "CHART1.btn_rvol": {
+            "bkcolor": "orange"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "preset": false,
+      "name": "RVOL: under 1x is red",
+      "run": [
+        "TestRVOL"
+      ],
+      "quote": {
+        "Volume": 0,
+        "RVOL": 0.9
+      },
+      "expect": {
+        "buttons": {
+          "CHART1.btn_rvol": {
+            "bkcolor": "red"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "preset": false,
+      "name": "RVOL: no data is orange",
+      "run": [
+        "TestRVOL"
+      ],
+      "quote": {
+        "Volume": 0,
+        "RVOL": 0
+      },
+      "expect": {
+        "buttons": {
+          "CHART1.btn_rvol": {
+            "bkcolor": "orange"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "preset": false,
+      "name": "Extended: 4 candles above the 9 EMA",
+      "run": [
+        "TestExtended"
+      ],
+      "vars": {
+        "MPRICE": 13.3
+      },
+      "expect": {
+        "buttons": {
+          "CHART1.btn_extended": {
+            "bkcolor": "red"
+          }
+        },
+        "vars": {
+          "EXTENDED": 1
+        },
+        "orders": 0
+      }
+    },
+    {
+      "preset": false,
+      "name": "Extended: 4 candles below the 9 EMA",
+      "run": [
+        "TestExtended"
+      ],
+      "vars": {
+        "MPRICE": 10.1
+      },
+      "expect": {
+        "buttons": {
+          "CHART1.btn_extended": {
+            "bkcolor": "red"
+          }
+        },
+        "vars": {
+          "EXTENDED": 1
+        },
+        "orders": 0
+      }
+    },
+    {
+      "preset": false,
+      "name": "Extended: over 2 candles below is orange",
+      "run": [
+        "TestExtended"
+      ],
+      "vars": {
+        "MPRICE": 10.8
+      },
+      "expect": {
+        "buttons": {
+          "CHART1.btn_extended": {
+            "bkcolor": "orange"
+          }
+        },
+        "vars": {
+          "EXTENDED": 0
+        },
+        "orders": 0
+      }
+    },
+    {
+      "preset": false,
+      "name": "Extended: near the 9 EMA is gray",
+      "run": [
+        "TestExtended"
+      ],
+      "vars": {
+        "MPRICE": 11.7
+      },
+      "expect": {
+        "buttons": {
+          "CHART1.btn_extended": {
+            "bkcolor": "color(211,211,211)"
+          }
+        },
+        "vars": {
+          "EXTENDED": 0
+        },
+        "orders": 0
+      }
+    },
+    {
+      "preset": false,
+      "name": "Huge candles don't disarm",
+      "run": [
+        "TestExtended"
+      ],
+      "vars": {
+        "MPRICE": 0.5,
+        "SETUPARMED": 1,
+        "ARMEDSIDE": 1
+      },
+      "expect": {
+        "speech": [],
+        "vars": {
+          "SETUPARMED": 1
+        },
+        "buttons": {
+          "CHART1.btn_range": {
+            "bkcolor": "color(211,211,211)"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "preset": false,
+      "name": "Risk per candle uses the planned shares",
+      "run": [
+        "TestExtended"
+      ],
+      "vars": {
+        "MPRICE": 11.7,
+        "TESTPROBLEM": "",
+        "TESTSHARECOUNT": 3,
+        "TESTMAXIMUMRISKPERTRADE": 3.75
+      },
+      "expect": {
+        "buttons": {
+          "CHART1.btn_risk": {
+            "text": "Risk per candle: 0.31R"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "preset": false,
+      "name": "Risk per candle with no plan",
+      "run": [
+        "TestExtended"
+      ],
+      "vars": {
+        "MPRICE": 11.7,
+        "TESTPROBLEM": "Price not Set",
+        "TESTSHARECOUNT": 3
+      },
+      "expect": {
+        "buttons": {
+          "CHART1.btn_risk": {
+            "text": "Risk per candle: N/A"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "preset": false,
+      "name": "Bar: armed long",
+      "run": [
+        "RunTests_Dispatch"
+      ],
+      "second": 36000,
+      "vars": {
+        "RUNTESTSENABLED": 1,
+        "SELECTEDSYMBOL": "JAGX",
+        "WONTODAY": 1,
+        "SETUPARMED": 1,
+        "ARMEDSIDE": 1,
+        "ARMEDSTRATEGY": "LargeCap"
+      },
+      "expect": {
+        "buttons": {
+          "CHART1.btn_armed": {
+            "text": "LargeCap: Long Armed.",
+            "bkcolor": "red"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "preset": false,
+      "name": "Bar: armed short",
+      "run": [
+        "RunTests_Dispatch"
+      ],
+      "second": 36000,
+      "vars": {
+        "RUNTESTSENABLED": 1,
+        "SELECTEDSYMBOL": "JAGX",
+        "WONTODAY": 1,
+        "SETUPARMED": 1,
+        "ARMEDSIDE": -1,
+        "ARMEDSTRATEGY": "LargeCap"
+      },
+      "expect": {
+        "buttons": {
+          "CHART1.btn_armed": {
+            "text": "LargeCap: Short Armed.",
+            "bkcolor": "red"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "preset": false,
+      "name": "Bar: armed by SmallCap",
+      "run": [
+        "RunTests_Dispatch"
+      ],
+      "second": 36000,
+      "vars": {
+        "RUNTESTSENABLED": 1,
+        "SELECTEDSYMBOL": "JAGX",
+        "WONTODAY": 1,
+        "SETUPARMED": 1
+      },
+      "expect": {
+        "buttons": {
+          "CHART1.btn_armed": {
+            "text": "LargeCap: armed by another strategy. Arm again.",
+            "bkcolor": "orange"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "preset": false,
+      "name": "Symbol change disarms and clears the side",
+      "run": [
+        "RunTests_Dispatch"
+      ],
+      "second": 36000,
+      "vars": {
+        "RUNTESTSENABLED": 1,
+        "SELECTEDSYMBOL": "XYZ",
+        "WONTODAY": 1,
+        "SETUPARMED": 1,
+        "ARMEDSIDE": -1,
+        "ARMEDSTRATEGY": "LargeCap"
+      },
+      "expect": {
+        "speech": [
+          "Setup disarmed."
+        ],
+        "vars": {
+          "SETUPARMED": 0,
+          "ARMEDSIDE": 0,
+          "SELECTEDSYMBOL": "JAGX"
+        },
+        "orders": 0
+      }
+    },
+    {
+      "preset": false,
+      "name": "The whole chain feeds the arming rules",
+      "run": [
+        "RunTests_Dispatch"
+      ],
+      "second": 36000,
+      "vars": {
+        "RUNTESTSENABLED": 1,
+        "SELECTEDSYMBOL": "JAGX",
+        "WONTODAY": 1
+      },
+      "expect": {
+        "vars": {
+          "MPRICE": 11.8049,
+          "VOL": 10089109,
+          "EMA_TREND_STATE": 1,
+          "MACDSTATE": 1,
+          "EMA9": 11.6889
+        },
+        "orders": 0
+      }
+    },
+    {
+      "preset": false,
+      "name": "Price action is spoken while holding (Pos 5)",
+      "run": [
+        "Speak_Price_Action"
+      ],
+      "montage": {
+        "Pos": 5
+      },
+      "vars": {
+        "ST_RVOL10": 2,
+        "PRICECHANGE": 0.5
+      },
+      "expect": {
+        "speech": [
+          "Strong Buying"
+        ],
+        "orders": 0
+      }
+    },
+    {
+      "preset": false,
+      "name": "Price action is spoken while holding (Pos -5)",
+      "run": [
+        "Speak_Price_Action"
+      ],
+      "montage": {
+        "Pos": -5
+      },
+      "vars": {
+        "ST_RVOL10": 2,
+        "PRICECHANGE": 0.5
+      },
+      "expect": {
+        "speech": [
+          "Strong Buying"
+        ],
+        "orders": 0
+      }
+    },
+    {
+      "preset": false,
+      "name": "Price action is silent when flat and not armed",
+      "run": [
+        "Speak_Price_Action"
+      ],
+      "montage": {
+        "Pos": 0
+      },
+      "vars": {
+        "ST_RVOL10": 2,
+        "PRICECHANGE": 0.5
+      },
+      "expect": {
+        "speech": [],
+        "orders": 0
+      }
+    }
+  ]
+}

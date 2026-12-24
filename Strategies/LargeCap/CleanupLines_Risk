@@ -1,0 +1,3 @@
+//Risk Levels
+$C="R1";$L=$CHART1.GetTrendLine($C);if (isobj($L)){$L.delete();}
+$C="S1";$L=$CHART1.GetTrendLine($C);if (isobj($L)){$L.delete();}

@@ -1,0 +1,28 @@
+//Gap (LargeCap): green from 2% up or down, orange under that (Setup Armed warns).
+//Sets $GAP, which the arming rules read.
+//Runs on: chartupdate
+
+if($gapsymbol != $CHART1.SYMBOL){
+  $YCLOSE=getquoteobj($CHART1.SYMBOL).yClose;
+  $gapsymbol = $CHART1.SYMBOL;
+}
+
+// Reset every run so a symbol with no previous close (likely an IPO)
+// never shows the previous symbol's gap.
+$Gap=0;
+$GAPPER=0;
+
+if($YCLOSE > 0){
+  $Gap=($MPRICE-$YCLOSE)/$YCLOSE*100;
+  $CHART1.GetCustButObj("btn_gap").text ="Gap: " + Round($Gap,1) + "%";
+  if($Gap >= 2 || $Gap <= -2){
+    $CHART1.GetCustButObj("btn_gap").bkcolor=green;
+    $GAPPER=1;
+  } else {
+    $CHART1.GetCustButObj("btn_gap").bkcolor=orange;
+  }
+} else {
+  // No previous close: gap is unknown
+  $CHART1.GetCustButObj("btn_gap").text ="Gap: N/A";
+  $CHART1.GetCustButObj("btn_gap").bkcolor=orange;
+}

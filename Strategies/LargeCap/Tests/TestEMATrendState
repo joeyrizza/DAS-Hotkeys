@@ -1,0 +1,183 @@
+// ============================================================
+// EMA TREND CLASSIFICATION
+//
+// Classifies the 9 EMA and 20 EMA as:
+//   UPTREND   = Both EMAs rising meaningfully
+//   DOWNTREND = Both EMAs falling meaningfully
+//   SIDEWAYS  = Everything else, including mixed directions
+//
+// Run on: New 1-minute candle
+// Button: CHART1 - btn_ematrend
+// ============================================================
+
+
+// ============================================================
+// CONFIGURATION
+// Thresholds are percentage changes, not dollar amounts.
+// These are starting values to test, not validated thresholds.
+// ============================================================
+
+$EMA_TREND_UP5 = 0.05;
+$EMA_TREND_UP10 = 0.10;
+
+
+// ============================================================
+// RETRIEVE HISTORICAL EMA VALUES
+//
+// -1  = Most recent bar offset
+// -6  = Five bars earlier
+// -11 = Ten bars earlier
+// ============================================================
+
+$EMA9Info1 = $CHART1.GetStudyVal("Study9EMA", ByBarNum, -1);
+$EMA9Info6 = $CHART1.GetStudyVal("Study9EMA", ByBarNum, -6);
+$EMA9Info11 = $CHART1.GetStudyVal("Study9EMA", ByBarNum, -11);
+
+$EMA20Info1 = $CHART1.GetStudyVal("Study20EMA", ByBarNum, -1);
+$EMA20Info6 = $CHART1.GetStudyVal("Study20EMA", ByBarNum, -6);
+$EMA20Info11 = $CHART1.GetStudyVal("Study20EMA", ByBarNum, -11);
+
+// Three bars earlier, for when the chart's history is too short
+$EMA9Info4 = $CHART1.GetStudyVal("Study9EMA", ByBarNum, -4);
+$EMA20Info4 = $CHART1.GetStudyVal("Study20EMA", ByBarNum, -4);
+
+
+// ============================================================
+// EXTRACT NUMERIC EMA VALUES
+// Example study string: "AVG:3.751"
+// ============================================================
+
+$EMA9_1 = Round(SubString($EMA9Info1, 5, StrLen($EMA9Info1)-1), 4);
+$EMA9_6 = Round(SubString($EMA9Info6, 5, StrLen($EMA9Info6)-1), 4);
+$EMA9_11 = Round(SubString($EMA9Info11, 5, StrLen($EMA9Info11)-1), 4);
+
+$EMA20_1 = Round(SubString($EMA20Info1, 5, StrLen($EMA20Info1)-1), 4);
+$EMA20_6 = Round(SubString($EMA20Info6, 5, StrLen($EMA20Info6)-1), 4);
+$EMA20_11 = Round(SubString($EMA20Info11, 5, StrLen($EMA20Info11)-1), 4);
+
+$EMA9_4 = Round(SubString($EMA9Info4, 5, StrLen($EMA9Info4)-1), 4);
+$EMA20_4 = Round(SubString($EMA20Info4, 5, StrLen($EMA20Info4)-1), 4);
+
+
+// ============================================================
+// LOOKBACK BASE VALUES
+//
+// Bars before the chart's first bar read "0" (e.g. a chart that
+// starts at 08:02 has no bar 10 back until 08:13). Instead of
+// calling that SIDEWAYS, compare with a shorter lookback:
+//   9 EMA:  5 bars back -> 3
+//   20 EMA: 10 bars back -> 5 -> 3
+// If even 3 bars back is missing, the trend is NO DATA (state 0).
+// ============================================================
+
+$EMA9_BASE = $EMA9_6;
+if ($EMA9_BASE <= 0) {
+    $EMA9_BASE = $EMA9_4;
+}
+
+$EMA20_BASE = $EMA20_11;
+if ($EMA20_BASE <= 0) {
+    $EMA20_BASE = $EMA20_6;
+}
+if ($EMA20_BASE <= 0) {
+    $EMA20_BASE = $EMA20_4;
+}
+
+
+// ============================================================
+// CALCULATE EMA PERCENTAGE CHANGES
+// ============================================================
+
+// A missing EMA value (0) leaves its change at 0, which classifies as SIDEWAYS.
+$EMA9_CHANGE5 = 0;
+$EMA9_CHANGE10 = 0;
+$EMA20_CHANGE5 = 0;
+$EMA20_CHANGE10 = 0;
+
+// 9 EMA: change over approximately 5 bars (3 on a short chart)
+if ($EMA9_BASE > 0) {
+    $EMA9_CHANGE5 = (($EMA9_1 - $EMA9_BASE) / $EMA9_BASE) * 100;
+}
+
+// 9 EMA: change over approximately 10 bars
+if ($EMA9_11 > 0) {
+    $EMA9_CHANGE10 = (($EMA9_1 - $EMA9_11) / $EMA9_11) * 100;
+}
+
+// 20 EMA: change over approximately 5 bars
+if ($EMA20_6 > 0) {
+    $EMA20_CHANGE5 = (($EMA20_1 - $EMA20_6) / $EMA20_6) * 100;
+}
+
+// 20 EMA: change over approximately 10 bars (5 or 3 on a short chart)
+if ($EMA20_BASE > 0) {
+    $EMA20_CHANGE10 = (($EMA20_1 - $EMA20_BASE) / $EMA20_BASE) * 100;
+}
+
+
+// ============================================================
+// CLASSIFY EMA TREND
+//
+// 0 = NO DATA (fewer than 3 bars on the chart)
+// 1 = UPTREND
+// 2 = SIDEWAYS
+// 3 = DOWNTREND
+//
+// Default to SIDEWAYS unless both averages confirm direction.
+// ============================================================
+
+$EMA_TREND_STATE = 2;
+$EMA_TREND_TEXT = "EMA: SIDEWAYS";
+
+
+// UPTREND: 9 EMA rising over 5 bars AND 20 EMA rising over 10 bars
+if ($EMA9_CHANGE5 > $EMA_TREND_UP5 &&
+    $EMA20_CHANGE10 > $EMA_TREND_UP10)
+{
+    $EMA_TREND_STATE = 1;
+    $EMA_TREND_TEXT = "EMA: UPTREND";
+}
+
+// DOWNTREND: 9 EMA falling over 5 bars AND 20 EMA falling over 10 bars
+else if ($EMA9_CHANGE5 < -$EMA_TREND_UP5 &&
+         $EMA20_CHANGE10 < -$EMA_TREND_UP10)
+{
+    $EMA_TREND_STATE = 3;
+    $EMA_TREND_TEXT = "EMA: DOWNTREND";
+}
+
+// NO DATA: not even 3 bars to compare with. Setup Armed says nothing
+// for state 0, and Test_Curl still blocks a curl (it needs state 1).
+if ($EMA9_1 <= 0 || $EMA9_BASE <= 0 || $EMA20_BASE <= 0)
+{
+    $EMA_TREND_STATE = 0;
+    $EMA_TREND_TEXT = "EMA: NO DATA";
+}
+
+
+// ============================================================
+// BUTTON
+// Written only when the text changes: rewriting it every second
+// (default first, then the real value) made the button flash.
+// $EMA_TREND_SHOWN starts unset (0), so the first run always draws.
+// ============================================================
+
+if ($EMA_TREND_TEXT != $EMA_TREND_SHOWN)
+{
+    $CHART1.GetCustButObj("btn_ematrend").text = $EMA_TREND_TEXT;
+
+    if ($EMA_TREND_STATE == 1) {
+        $CHART1.GetCustButObj("btn_ematrend").bkcolor = green;
+    }
+    if ($EMA_TREND_STATE == 2) {
+        $CHART1.GetCustButObj("btn_ematrend").bkcolor = orange;
+    }
+    if ($EMA_TREND_STATE == 3) {
+        $CHART1.GetCustButObj("btn_ematrend").bkcolor = red;
+    }
+    if ($EMA_TREND_STATE == 0) {
+        $CHART1.GetCustButObj("btn_ematrend").bkcolor = color(211,211,211);
+    }
+
+    $EMA_TREND_SHOWN = $EMA_TREND_TEXT;
+}

@@ -1,0 +1,11 @@
+//Run Tests new candle
+if($RunTestsEnabled==1 && $RunningTests1==0)
+{
+  $RunningTests1=1;
+  exechotkey("Test_MarketHours");
+  exechotkey("TestDaily");
+  exechotkey("TestMACD");
+  exechotkey("TestEMAAlignment");
+  exechotkey("TestEmaTrendState");
+  $RunningTests1=0;
+}

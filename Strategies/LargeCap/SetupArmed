@@ -3,7 +3,10 @@
 //The stop decides the side: below the bid is a long, above the ask is a short.
 //Set the stop before pressing. DynamicEntry only trades the side stored here.
 
-//Start disarmed, so a press that ends in a block never leaves an old arm on
+//Start disarmed, so a press that ends in a block never leaves an old arm on, or its lines
+if($SetupArmed==1){
+  exechotkey("CleanupLines_Risk");
+}
 $SetupArmed=0;
 $SpikeArmed=0;
 $ArmedSide=0;

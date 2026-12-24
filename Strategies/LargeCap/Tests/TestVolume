@@ -1,0 +1,16 @@
+//Volume (LargeCap): red under 1M, where Setup Armed blocks; green from 1M.
+//Sets $VOL, which the arming rules read.
+//Runs on: 1s
+$VOL=getquoteobj($CHART1.SYMBOL).Volume;
+
+if($VOL>=1000000){
+  $VOLDISP=Round($VOL/1000000,1)+"M";
+  $CHART1.GetCustButObj("btn_vol").bkcolor=green;
+} else {
+  $CHART1.GetCustButObj("btn_vol").bkcolor=red;
+  $VOLDISP=$VOL;
+  if($VOL>=1000){
+    $VOLDISP=Round($VOL/1000,1)+"K";
+  }
+}
+$CHART1.GetCustButObj("btn_vol").text="Volume: " + $VOLDISP;

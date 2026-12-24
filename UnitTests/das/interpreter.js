@@ -27,6 +27,9 @@
 //              sent: "Create trigger order failed: No QTY defined!"
 //              (simdas.js only reads the unquoted form, so a quoted
 //              one shows up in the tests as a missing stop).
+//   confirmed: MONTAGE1.Pos is always positive, also for a short;
+//              the account's GetPosition(symbol).Share is negative.
+//              Both read 0 for a moment after an entry order is sent.
 //   confirmed: DAS rejects a 0-share order with "Invalid Shares!"
 //              (simdas.js still records it as sent, e.g. "SELL 0 ...")
 //   confirmed: Speak() returns at once and the speech plays on its

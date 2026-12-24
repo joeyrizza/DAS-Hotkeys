@@ -1,0 +1,375 @@
+{
+  "description": "LargeCap TestStop and Setup Disarmed: the share preview for both sides, the 1R and stop lines, and what disarming clears.",
+  "strategy": "LargeCap",
+  "fixture": "JAGX_20261124_1359",
+  "tests": [
+    {
+      "preset": false,
+      "name": "Long preview",
+      "run": [
+        "TestStop"
+      ],
+      "second": 36000,
+      "montage": {
+        "Bid": 199.95,
+        "Ask": 200,
+        "Price": 199,
+        "Pos": 0
+      },
+      "vars": {
+        "WONTODAY": 1
+      },
+      "expect": {
+        "buttons": {
+          "CHART1.btn_stop": {
+            "text": "Long Stop: 199 (1.00)"
+          },
+          "CHART1.btn_riskpershare": {
+            "text": "Risk/Share: 1.20"
+          },
+          "CHART1.btn_shares": {
+            "text": "Shares: 3"
+          },
+          "CHART1.btn_plannedrisk": {
+            "text": "Risk: 0.96R"
+          }
+        },
+        "orders": 0,
+        "lines": {}
+      }
+    },
+    {
+      "preset": false,
+      "name": "Short preview",
+      "run": [
+        "TestStop"
+      ],
+      "second": 36000,
+      "montage": {
+        "Bid": 200,
+        "Ask": 200.05,
+        "Price": 201,
+        "Pos": 0
+      },
+      "vars": {
+        "WONTODAY": 1
+      },
+      "expect": {
+        "buttons": {
+          "CHART1.btn_stop": {
+            "text": "Short Stop: 201 (1.00)"
+          },
+          "CHART1.btn_riskpershare": {
+            "text": "Risk/Share: 1.20"
+          },
+          "CHART1.btn_shares": {
+            "text": "Shares: 3"
+          },
+          "CHART1.btn_plannedrisk": {
+            "text": "Risk: 0.96R"
+          }
+        },
+        "orders": 0,
+        "lines": {}
+      }
+    },
+    {
+      "preset": false,
+      "name": "Half size is marked",
+      "run": [
+        "TestStop"
+      ],
+      "second": 36000,
+      "montage": {
+        "Bid": 200,
+        "Ask": 200.05,
+        "Price": 201,
+        "Pos": 0
+      },
+      "vars": {
+        "WONTODAY": 0
+      },
+      "expect": {
+        "buttons": {
+          "CHART1.btn_shares": {
+            "text": "Shares: 1 (half)"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "preset": false,
+      "name": "No stop",
+      "run": [
+        "TestStop"
+      ],
+      "second": 36000,
+      "montage": {
+        "Bid": 199.95,
+        "Ask": 200,
+        "Price": 0,
+        "Pos": 0
+      },
+      "vars": {
+        "WONTODAY": 1
+      },
+      "expect": {
+        "buttons": {
+          "CHART1.btn_stop": {
+            "text": "Stop: N/A"
+          },
+          "CHART1.btn_riskpershare": {
+            "text": "Risk/Share: N/A"
+          },
+          "CHART1.btn_shares": {
+            "text": "Shares: N/A"
+          },
+          "CHART1.btn_plannedrisk": {
+            "text": "Risk: Price not Set"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "preset": false,
+      "name": "Stop inside the spread",
+      "run": [
+        "TestStop"
+      ],
+      "second": 36000,
+      "montage": {
+        "Bid": 199.95,
+        "Ask": 200,
+        "Price": 199.97,
+        "Pos": 0
+      },
+      "vars": {
+        "WONTODAY": 1
+      },
+      "expect": {
+        "buttons": {
+          "CHART1.btn_plannedrisk": {
+            "text": "Risk: Stop in Spread"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "preset": false,
+      "name": "Armed short, stop now below: wrong side, no lines",
+      "run": [
+        "TestStop"
+      ],
+      "second": 36000,
+      "montage": {
+        "Bid": 199.95,
+        "Ask": 200,
+        "Price": 199,
+        "Pos": 0
+      },
+      "vars": {
+        "SETUPARMED": 1,
+        "ARMEDSIDE": -1,
+        "ARMEDSTRATEGY": "LargeCap",
+        "WONTODAY": 1
+      },
+      "expect": {
+        "buttons": {
+          "CHART1.btn_plannedrisk": {
+            "text": "Risk: Wrong Side"
+          }
+        },
+        "orders": 0,
+        "lines": {}
+      }
+    },
+    {
+      "preset": false,
+      "name": "Too wide for one share",
+      "run": [
+        "TestStop"
+      ],
+      "second": 36000,
+      "montage": {
+        "Bid": 199.95,
+        "Ask": 200,
+        "Price": 195,
+        "Pos": 0
+      },
+      "vars": {
+        "WONTODAY": 1
+      },
+      "expect": {
+        "buttons": {
+          "CHART1.btn_shares": {
+            "text": "Shares: N/A"
+          },
+          "CHART1.btn_plannedrisk": {
+            "text": "Risk: No Shares"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "preset": false,
+      "name": "Armed long: 1R above, stop below",
+      "run": [
+        "TestStop"
+      ],
+      "second": 36000,
+      "montage": {
+        "Bid": 199.95,
+        "Ask": 200,
+        "Price": 199,
+        "Pos": 0
+      },
+      "vars": {
+        "SETUPARMED": 1,
+        "ARMEDSIDE": 1,
+        "ARMEDSTRATEGY": "LargeCap",
+        "WONTODAY": 1
+      },
+      "expect": {
+        "buttons": {},
+        "orders": 0,
+        "lines": {
+          "R1": 201,
+          "S1": 199
+        }
+      }
+    },
+    {
+      "preset": false,
+      "name": "Armed short: 1R below, stop above",
+      "run": [
+        "TestStop"
+      ],
+      "second": 36000,
+      "montage": {
+        "Bid": 200,
+        "Ask": 200.05,
+        "Price": 201,
+        "Pos": 0
+      },
+      "vars": {
+        "SETUPARMED": 1,
+        "ARMEDSIDE": -1,
+        "ARMEDSTRATEGY": "LargeCap",
+        "WONTODAY": 1
+      },
+      "expect": {
+        "buttons": {},
+        "orders": 0,
+        "lines": {
+          "R1": 199,
+          "S1": 201
+        }
+      }
+    },
+    {
+      "preset": false,
+      "name": "Disarm: lines, side and strategy cleared",
+      "run": [
+        "TestStop",
+        "Setup Disarmed"
+      ],
+      "second": 36000,
+      "montage": {
+        "Bid": 200,
+        "Ask": 200.05,
+        "Price": 201,
+        "Pos": 0
+      },
+      "vars": {
+        "SETUPARMED": 1,
+        "ARMEDSIDE": -1,
+        "ARMEDSTRATEGY": "LargeCap",
+        "WONTODAY": 1
+      },
+      "expect": {
+        "buttons": {
+          "CHART1.btn_arm": {
+            "text": "Arm Setup",
+            "bkcolor": "color(211,211,211)"
+          }
+        },
+        "orders": 0,
+        "lines": {},
+        "speech": [
+          "Setup disarmed."
+        ],
+        "vars": {
+          "SETUPARMED": 0,
+          "ARMEDSIDE": 0,
+          "ARMEDSTRATEGY": ""
+        }
+      }
+    },
+    {
+      "preset": false,
+      "name": "Disarm when not armed says nothing",
+      "run": [
+        "Setup Disarmed"
+      ],
+      "second": 36000,
+      "montage": {
+        "Bid": 199.95,
+        "Ask": 200,
+        "Price": 199,
+        "Pos": 0
+      },
+      "vars": {
+        "WONTODAY": 1
+      },
+      "expect": {
+        "buttons": {},
+        "orders": 0,
+        "lines": {},
+        "speech": []
+      }
+    },
+    {
+      "preset": false,
+      "name": "Blocked re-press disarms and removes the lines",
+      "run": [
+        "TestStop",
+        "Setup Armed"
+      ],
+      "second": 36000,
+      "montage": {
+        "Bid": 199.95,
+        "Ask": 200,
+        "Price": 199,
+        "Pos": 0
+      },
+      "vars": {
+        "SETUPARMED": 1,
+        "ARMEDSIDE": 1,
+        "ARMEDSTRATEGY": "LargeCap",
+        "WONTODAY": 1
+      },
+      "expect": {
+        "buttons": {
+          "CHART1.btn_arm": {
+            "text": "Arm Setup",
+            "bkcolor": "color(211,211,211)"
+          }
+        },
+        "orders": 0,
+        "lines": {},
+        "speech": [
+          "Price is too low for large cap.",
+          "Non-Negotiable."
+        ],
+        "vars": {
+          "SETUPARMED": 0,
+          "ARMEDSIDE": 0
+        }
+      }
+    }
+  ]
+}

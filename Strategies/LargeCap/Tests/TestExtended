@@ -1,0 +1,96 @@
+//Test for Extended Candle (LargeCap): measures both ways from the 9 EMA
+//Also does Avg Candle Size
+//Runs: every 1 second
+
+$EXTENDED=0;
+$ExtensionWarningMultiplier=2;
+$ExtensionMultiplier=4;
+
+$EMA9=getstudyval("Study9EMA");
+
+$bar0=$CHART1.GetBar(0);
+$bar1=$CHART1.GetBar(-1);
+$bar2=$CHART1.GetBar(-2);
+$bar3=$CHART1.GetBar(-3);
+$bar4=$CHART1.GetBar(-4);
+$bar5=$CHART1.GetBar(-5);
+$bar6=$CHART1.GetBar(-6);
+$bar7=$CHART1.GetBar(-7);
+$bar8=$CHART1.GetBar(-8);
+$bar9=$CHART1.GetBar(-9);
+
+$Range0=$bar0.Hi-$bar0.Lo;
+$Range1=$bar1.Hi-$bar1.Lo;
+$Range2=$bar2.Hi-$bar2.Lo;
+$Range3=$bar3.Hi-$bar3.Lo;
+$Range4=$bar4.Hi-$bar4.Lo;
+$Range5=$bar5.Hi-$bar5.Lo;
+$Range6=$bar6.Hi-$bar6.Lo;
+$Range7=$bar7.Hi-$bar7.Lo;
+$Range8=$bar8.Hi-$bar8.Lo;
+$Range9=$bar9.Hi-$bar9.Lo;
+
+$AverageRange10=(
+    $Range0+
+    $Range1+
+    $Range2+
+    $Range3+
+    $Range4+
+    $Range5+
+    $Range6+
+    $Range7+
+    $Range8+
+    $Range9
+)/10;
+
+$AverageRange4=(
+    $Range0+
+    $Range1+
+    $Range2+
+    $Range3
+)/4;
+
+$ExtensionAmount=$MPRICE-$EMA9;
+$ExtensionPercent=0;
+$ExtensionRangeMultiple=0;
+
+if($EMA9>0){
+    $ExtensionPercent=($ExtensionAmount/$EMA9)*100;
+}
+
+if($AverageRange10>0){
+    $ExtensionRangeMultiple=$ExtensionAmount/$AverageRange10;
+}
+
+//How far from the 9 EMA in average candles, whichever side the price is on
+$ExtensionDistance=$ExtensionRangeMultiple;
+if($ExtensionDistance<0){ $ExtensionDistance=0-$ExtensionDistance; }
+
+$CHART1.GetCustButObj("btn_extended").text="9 Extension: "+Round($ExtensionRangeMultiple,2)+"x (" + Round($ExtensionPercent,2) + "%)";
+if($ExtensionDistance>=$ExtensionMultiplier){
+    $EXTENDED=1;
+    $CHART1.GetCustButObj("btn_extended").bkcolor=red;
+} else if($ExtensionDistance>=$ExtensionWarningMultiplier){
+    $CHART1.GetCustButObj("btn_extended").bkcolor=orange;
+} else {
+    $CHART1.GetCustButObj("btn_extended").bkcolor=color(211,211,211);
+}
+
+//Average candle size: shown only. LargeCap has no candle size limits, so nothing here disarms.
+$Rng4Pct=0;
+if($MPRICE>0){
+    $Rng4Pct=$AverageRange4/$MPRICE*100;
+}
+$CHART1.GetCustButObj("btn_range").text ="Rng4: $" + Round($AverageRange4,103) + " (" + Round($Rng4Pct,2) + "%)";
+$CHART1.GetCustButObj("btn_range").bkcolor=color(211,211,211);
+
+//Risk Per Candle: what one average candle (Rng10) is worth in R at the planned shares.
+//SmallCap assumes the full share count; here the stop usually gives far fewer. The
+//planned shares come from TestStop, which runs just after this, so they're a second old.
+$rpc=0;
+if($TestProblem=="" && $TestShareCount>=1){
+    $rpc=$AverageRange10*$TestShareCount/$TestMaximumRiskPerTrade;
+    $CHART1.GetCustButObj("btn_risk").text ="Risk per candle: " + Round($rpc,2) + "R";
+} else {
+    $CHART1.GetCustButObj("btn_risk").text ="Risk per candle: N/A";
+}

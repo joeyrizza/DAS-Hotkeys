@@ -1,0 +1,123 @@
+//Test Stop (LargeCap): previews the DynamicEntry calculation on the buttons, long or
+//short, and draws the 1R target (R1) and stop (S1) while armed. Sends nothing.
+//Must match DynamicEntry: change both together.
+//Runs on: 1 sec
+$TSBTNSTOP=$CHART1.GetCustButObj("btn_stop");
+$TSBTNRPS=$CHART1.GetCustButObj("btn_riskpershare");
+$TSBTNSHARES=$CHART1.GetCustButObj("btn_shares");
+$TSBTNRISK=$CHART1.GetCustButObj("btn_plannedrisk");
+
+$TestStopPrice=$MONTAGE1.Price;
+$TestMaxShares=25;
+$TestHalf="";
+if($WonToday!=1){
+    $TestMaxShares=12;
+    $TestHalf=" (half)";
+}
+$TestMaximumRiskPerTrade=($TestMaxShares*.15);
+
+//The side: from the stop, as Setup Armed works it out
+$TestSide=0;
+$TestSideText="";
+if($TestStopPrice>0 && $TestStopPrice<$MONTAGE1.Bid){
+    $TestSide=1;
+    $TestSideText="Long ";
+}
+if($TestStopPrice>$MONTAGE1.Ask){
+    $TestSide=-1;
+    $TestSideText="Short ";
+}
+
+//No preview: no stop, stop inside the spread, or not on the side that was armed
+$TestProblem="";
+if($TestStopPrice<=0){
+    $TestProblem="Price not Set";
+} else if($TestSide==0){
+    $TestProblem="Stop in Spread";
+} else if($SetupArmed==1 && $TestSide!=$ArmedSide){
+    $TestProblem="Wrong Side";
+}
+if($TestProblem!=""){
+    $TSBTNSTOP.text="Stop: N/A";
+    if($TestStopPrice>0){
+        $TSBTNSTOP.text="Stop: " + $TestStopPrice;
+    }
+    $TSBTNRPS.text="Risk/Share: N/A";
+    $TSBTNSHARES.text="Shares: N/A";
+    $TSBTNRISK.text="Risk: " + $TestProblem;
+    return;
+}
+
+$TestPrice=$MONTAGE1.Ask;
+if($TestSide==-1){
+    $TestPrice=$MONTAGE1.Bid;
+}
+$TestDistance=($TestPrice-$TestStopPrice)*$TestSide;
+$TestOffset=Round($TestPrice*.001,2);
+if($TestOffset<.05){
+    $TestOffset=.05;
+}
+$TestRiskPerShare=$TestDistance+$TestOffset;
+$TestShareCount=Round($TestMaximumRiskPerTrade/$TestRiskPerShare);
+if($TestShareCount>$TestMaxShares){
+    $TestShareCount=$TestMaxShares;
+}
+if($TestPrice*$TestShareCount>2000){
+    $TestShareCount=Round(2000/$TestPrice);
+}
+
+$TSBTNSTOP.text=$TestSideText + "Stop: " + $TestStopPrice + " (" + Round($TestDistance,103) + ")";
+$TSBTNRPS.text="Risk/Share: " + Round($TestRiskPerShare,103);
+if($TestShareCount<1){
+    $TSBTNSHARES.text="Shares: N/A";
+    $TSBTNRISK.text="Risk: No Shares";
+} else {
+    $TSBTNSHARES.text="Shares: " + $TestShareCount + $TestHalf;
+    $TSBTNRISK.text="Risk: " + Round($TestShareCount*$TestRiskPerShare/$TestMaximumRiskPerTrade,2) + "R";
+}
+
+//R1 and S1, at most every 2 seconds
+if($SetupArmed!=1 || GetSecond()-$LAST_R_LINE_UPDATE<2){
+    return;
+}
+$LAST_R_LINE_UPDATE=GetSecond();
+$TSK=1;
+while($TSK<=2)
+{
+    $TSNAME="R1";
+    $TSPRICE=$TestPrice+$TestDistance*$TestSide;
+    $TSCOLOR=color(0,200,0);
+    if($TSK==2){
+        $TSNAME="S1";
+        $TSPRICE=$TestStopPrice;
+        $TSCOLOR=color(200,0,0);
+    }
+    //On the same symbol, move the line if it's there. After a symbol change the
+    //line found may still be on the old symbol, so delete it and draw a new one.
+    //Looking for the line each time means it comes back after a disarm and re-arm.
+    $TSDRAW=1;
+    $L=$CHART1.GetTrendLine($TSNAME);
+    if(isobj($L)){
+        if($CHART1.Symbol==$TSLINESYMBOL){
+            $TSDRAW=0;
+            if($L.Price!=$TSPRICE){ $L.Price=$TSPRICE; }
+        } else {
+            $L.delete();
+        }
+    }
+    if($TSDRAW==1){
+        $TL=$CHART1.CreateTrendline("HorizLine");
+        $TL.Name=$TSNAME;
+        $TL.Price=$TSPRICE;
+        $TL.Color=$TSCOLOR;
+        $TL.LineStyle=2;
+        $TL.LineWidth=2;
+        $TL.time=$CHART1.GetBar(0).Time;
+        $TL.time1=$CHART1.GetBar(0).Time;
+        $TL.LabelTextColor=color(0,0,0);
+        $TL.LabelBgColor=$TSCOLOR;
+        GlobalTrendLineToLocal($TL);
+    }
+    $TSK=$TSK+1;
+}
+$TSLINESYMBOL=$CHART1.Symbol;

@@ -1,0 +1,24 @@
+//Sell @ Ask (LargeCap): closes the whole position. In profit it waits for the better price
+//(ask for a long, bid for a short), otherwise it closes now.
+//Runs on: hotkey "Sell @ Ask"
+//If ExitPrepare is missing from the hotkey file, these make the script do nothing
+$XSIDE=0;
+$XPOS=1;
+exechotkey("ExitPrepare");
+if($XSIDE==0){
+    if($XPOS<=0){ $MONTAGE1.CXL ALLSYMB; }
+    return;
+}
+$MONTAGE1.CXL ALLSYMB;
+$MONTAGE1.ROUTE="ARCA1L";
+$MONTAGE1.Price=$XREST;
+if($XPROFIT!=1){
+    Speak("Trade is not profitable, closing now");
+    $MONTAGE1.Price=$XOUT;
+}
+$MONTAGE1.Share=$XPOS;
+if($XSIDE==1){
+    $MONTAGE1.SELL=Send;
+} else {
+    $MONTAGE1.BUY=Send;
+}

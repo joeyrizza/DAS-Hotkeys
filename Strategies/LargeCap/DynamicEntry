@@ -73,6 +73,7 @@ if($EntryPrice*$FinalShareCount > $MaxPositionVal){
 //One entry per arm. $PosSide tells the exits which side is held.
 $PosSide=$ArmedSide;
 $PosSideSymbol=$MONTAGE1.Symbol;
+$PosSideTime=GetSecond();
 $SetupArmed=0;
 $ArmedSide=0;
 $ArmedStrategy="";

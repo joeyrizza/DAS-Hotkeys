@@ -1,0 +1,780 @@
+{
+  "description": "LargeCap's exits: the exact orders for longs and shorts, whole-share partials, and how the side is found.",
+  "strategy": "LargeCap",
+  "fixture": "JAGX_20261124_1359",
+  "tests": [
+    {
+      "preset": false,
+      "name": "Sell @ Bid: long",
+      "run": [
+        "Sell @ Bid"
+      ],
+      "second": 36000,
+      "montage": {
+        "Pos": 3,
+        "AvgCost": 199,
+        "Bid": 200,
+        "Ask": 200.1,
+        "TIF": "DAY+"
+      },
+      "account": {
+        "PositionShare": 3
+      },
+      "vars": {},
+      "expect": {
+        "activity": [
+          "CXL ALLSYMB",
+          "SELL 3 ARCA1L @ 199.8 DAY+"
+        ],
+        "speech": []
+      }
+    },
+    {
+      "preset": false,
+      "name": "Sell @ Bid: a short is bought back",
+      "run": [
+        "Sell @ Bid"
+      ],
+      "second": 36000,
+      "montage": {
+        "Pos": 3,
+        "AvgCost": 201,
+        "Bid": 200,
+        "Ask": 200.1,
+        "TIF": "DAY+"
+      },
+      "account": {
+        "PositionShare": -3
+      },
+      "vars": {},
+      "expect": {
+        "activity": [
+          "CXL ALLSYMB",
+          "BUY 3 ARCA1L @ 200.3 DAY+"
+        ],
+        "speech": []
+      }
+    },
+    {
+      "preset": false,
+      "name": "Sell @ Ask: long in profit waits at the ask",
+      "run": [
+        "Sell @ Ask"
+      ],
+      "second": 36000,
+      "montage": {
+        "Pos": 3,
+        "AvgCost": 199,
+        "Bid": 200,
+        "Ask": 200.1,
+        "TIF": "DAY+"
+      },
+      "account": {
+        "PositionShare": 3
+      },
+      "vars": {},
+      "expect": {
+        "activity": [
+          "CXL ALLSYMB",
+          "SELL 3 ARCA1L @ 200.1 DAY+"
+        ],
+        "speech": []
+      }
+    },
+    {
+      "preset": false,
+      "name": "Sell @ Ask: short in profit waits at the bid",
+      "run": [
+        "Sell @ Ask"
+      ],
+      "second": 36000,
+      "montage": {
+        "Pos": 3,
+        "AvgCost": 201,
+        "Bid": 200,
+        "Ask": 200.1,
+        "TIF": "DAY+"
+      },
+      "account": {
+        "PositionShare": -3
+      },
+      "vars": {},
+      "expect": {
+        "activity": [
+          "CXL ALLSYMB",
+          "BUY 3 ARCA1L @ 200 DAY+"
+        ],
+        "speech": []
+      }
+    },
+    {
+      "preset": false,
+      "name": "Sell @ Ask: long at a loss closes now",
+      "run": [
+        "Sell @ Ask"
+      ],
+      "second": 36000,
+      "montage": {
+        "Pos": 3,
+        "AvgCost": 201,
+        "Bid": 200,
+        "Ask": 200.1,
+        "TIF": "DAY+"
+      },
+      "account": {
+        "PositionShare": 3
+      },
+      "vars": {},
+      "expect": {
+        "activity": [
+          "CXL ALLSYMB",
+          "SELL 3 ARCA1L @ 199.8 DAY+"
+        ],
+        "speech": [
+          "Trade is not profitable, closing now"
+        ]
+      }
+    },
+    {
+      "preset": false,
+      "name": "Sell @ Ask: short at a loss closes now",
+      "run": [
+        "Sell @ Ask"
+      ],
+      "second": 36000,
+      "montage": {
+        "Pos": 3,
+        "AvgCost": 199,
+        "Bid": 200,
+        "Ask": 200.1,
+        "TIF": "DAY+"
+      },
+      "account": {
+        "PositionShare": -3
+      },
+      "vars": {},
+      "expect": {
+        "activity": [
+          "CXL ALLSYMB",
+          "BUY 3 ARCA1L @ 200.3 DAY+"
+        ],
+        "speech": [
+          "Trade is not profitable, closing now"
+        ]
+      }
+    },
+    {
+      "preset": false,
+      "name": "SellPortion: long 8, 6 now and 2 at breakeven",
+      "run": [
+        "SellPortion"
+      ],
+      "second": 36000,
+      "montage": {
+        "Pos": 8,
+        "AvgCost": 199,
+        "Bid": 200,
+        "Ask": 200.1,
+        "TIF": "DAY+"
+      },
+      "account": {
+        "PositionShare": 8
+      },
+      "vars": {},
+      "expect": {
+        "activity": [
+          "CXL ALLSYMB",
+          "SELL 6 ARCA1L @ 199.8 DAY+",
+          "SELL 2 STOP LimitP stop 199 @ 198.8 DAY+"
+        ],
+        "speech": []
+      }
+    },
+    {
+      "preset": false,
+      "name": "SellPortion: short 8",
+      "run": [
+        "SellPortion"
+      ],
+      "second": 36000,
+      "montage": {
+        "Pos": 8,
+        "AvgCost": 201,
+        "Bid": 200,
+        "Ask": 200.1,
+        "TIF": "DAY+"
+      },
+      "account": {
+        "PositionShare": -8
+      },
+      "vars": {},
+      "expect": {
+        "activity": [
+          "CXL ALLSYMB",
+          "BUY 6 ARCA1L @ 200.3 DAY+",
+          "BUY 2 STOP LimitP stop 201 @ 201.2 DAY+"
+        ],
+        "speech": []
+      }
+    },
+    {
+      "preset": false,
+      "name": "SellPortionAsk: long in profit",
+      "run": [
+        "SellPortionAsk"
+      ],
+      "second": 36000,
+      "montage": {
+        "Pos": 3,
+        "AvgCost": 199,
+        "Bid": 200,
+        "Ask": 200.1,
+        "TIF": "DAY+"
+      },
+      "account": {
+        "PositionShare": 3
+      },
+      "vars": {},
+      "expect": {
+        "activity": [
+          "CXL ALLSYMB",
+          "SELL 2 ARCA1L @ 200.1 DAY+",
+          "SELL 1 STOP LimitP stop 199 @ 198.8 DAY+"
+        ],
+        "speech": []
+      }
+    },
+    {
+      "preset": false,
+      "name": "SellPortionAsk: short in profit",
+      "run": [
+        "SellPortionAsk"
+      ],
+      "second": 36000,
+      "montage": {
+        "Pos": 3,
+        "AvgCost": 201,
+        "Bid": 200,
+        "Ask": 200.1,
+        "TIF": "DAY+"
+      },
+      "account": {
+        "PositionShare": -3
+      },
+      "vars": {},
+      "expect": {
+        "activity": [
+          "CXL ALLSYMB",
+          "BUY 2 ARCA1L @ 200 DAY+",
+          "BUY 1 STOP LimitP stop 201 @ 201.2 DAY+"
+        ],
+        "speech": []
+      }
+    },
+    {
+      "preset": false,
+      "name": "SellPortionAsk: long at a loss closes everything",
+      "run": [
+        "SellPortionAsk"
+      ],
+      "second": 36000,
+      "montage": {
+        "Pos": 3,
+        "AvgCost": 201,
+        "Bid": 200,
+        "Ask": 200.1,
+        "TIF": "DAY+"
+      },
+      "account": {
+        "PositionShare": 3
+      },
+      "vars": {},
+      "expect": {
+        "activity": [
+          "CXL ALLSYMB",
+          "SELL 3 ARCA1L @ 199.8 DAY+"
+        ],
+        "speech": [
+          "Trade is not profitable, closing now"
+        ]
+      }
+    },
+    {
+      "preset": false,
+      "name": "SellPortionAsk: short at a loss closes everything",
+      "run": [
+        "SellPortionAsk"
+      ],
+      "second": 36000,
+      "montage": {
+        "Pos": 3,
+        "AvgCost": 199,
+        "Bid": 200,
+        "Ask": 200.1,
+        "TIF": "DAY+"
+      },
+      "account": {
+        "PositionShare": -3
+      },
+      "vars": {},
+      "expect": {
+        "activity": [
+          "CXL ALLSYMB",
+          "BUY 3 ARCA1L @ 200.3 DAY+"
+        ],
+        "speech": [
+          "Trade is not profitable, closing now"
+        ]
+      }
+    },
+    {
+      "preset": false,
+      "name": "SellPortion: 1 share closes it all",
+      "run": [
+        "SellPortion"
+      ],
+      "second": 36000,
+      "montage": {
+        "Pos": 1,
+        "AvgCost": 201,
+        "Bid": 200,
+        "Ask": 200.1,
+        "TIF": "DAY+"
+      },
+      "account": {
+        "PositionShare": -1
+      },
+      "vars": {},
+      "expect": {
+        "activity": [
+          "CXL ALLSYMB",
+          "BUY 1 ARCA1L @ 200.3 DAY+"
+        ],
+        "speech": []
+      }
+    },
+    {
+      "preset": false,
+      "name": "SellPortion: 2 shares, 1 and 1",
+      "run": [
+        "SellPortion"
+      ],
+      "second": 36000,
+      "montage": {
+        "Pos": 2,
+        "AvgCost": 201,
+        "Bid": 200,
+        "Ask": 200.1,
+        "TIF": "DAY+"
+      },
+      "account": {
+        "PositionShare": -2
+      },
+      "vars": {},
+      "expect": {
+        "activity": [
+          "CXL ALLSYMB",
+          "BUY 1 ARCA1L @ 200.3 DAY+",
+          "BUY 1 STOP LimitP stop 201 @ 201.2 DAY+"
+        ],
+        "speech": []
+      }
+    },
+    {
+      "preset": false,
+      "name": "SellPortion: 25 shares leaves none unprotected",
+      "run": [
+        "SellPortion"
+      ],
+      "second": 36000,
+      "montage": {
+        "Pos": 25,
+        "AvgCost": 199,
+        "Bid": 200,
+        "Ask": 200.1,
+        "TIF": "DAY+"
+      },
+      "account": {
+        "PositionShare": 25
+      },
+      "vars": {},
+      "expect": {
+        "activity": [
+          "CXL ALLSYMB",
+          "SELL 18 ARCA1L @ 199.8 DAY+",
+          "SELL 7 STOP LimitP stop 199 @ 198.8 DAY+"
+        ],
+        "speech": []
+      }
+    },
+    {
+      "preset": false,
+      "name": "$30 stock: 10 cent and 5 cent minimums",
+      "run": [
+        "SellPortion"
+      ],
+      "second": 36000,
+      "montage": {
+        "Pos": 8,
+        "AvgCost": 30.5,
+        "Bid": 30,
+        "Ask": 30.02,
+        "TIF": "DAY+"
+      },
+      "account": {
+        "PositionShare": -8
+      },
+      "vars": {},
+      "expect": {
+        "activity": [
+          "CXL ALLSYMB",
+          "BUY 6 ARCA1L @ 30.12 DAY+",
+          "BUY 2 STOP LimitP stop 30.5 @ 30.55 DAY+"
+        ],
+        "speech": []
+      }
+    },
+    {
+      "preset": false,
+      "name": "Sell @ Bid: flat only cancels",
+      "run": [
+        "Sell @ Bid"
+      ],
+      "second": 36000,
+      "montage": {
+        "Pos": 0,
+        "AvgCost": 0,
+        "Bid": 200,
+        "Ask": 200.1,
+        "TIF": "DAY+"
+      },
+      "account": {
+        "PositionShare": 0
+      },
+      "vars": {},
+      "expect": {
+        "activity": [
+          "CXL ALLSYMB"
+        ],
+        "speech": []
+      }
+    },
+    {
+      "preset": false,
+      "name": "Sell @ Ask: flat only cancels",
+      "run": [
+        "Sell @ Ask"
+      ],
+      "second": 36000,
+      "montage": {
+        "Pos": 0,
+        "AvgCost": 0,
+        "Bid": 200,
+        "Ask": 200.1,
+        "TIF": "DAY+"
+      },
+      "account": {
+        "PositionShare": 0
+      },
+      "vars": {},
+      "expect": {
+        "activity": [
+          "CXL ALLSYMB"
+        ],
+        "speech": []
+      }
+    },
+    {
+      "preset": false,
+      "name": "SellPortion: flat does nothing",
+      "run": [
+        "SellPortion"
+      ],
+      "second": 36000,
+      "montage": {
+        "Pos": 0,
+        "AvgCost": 0,
+        "Bid": 200,
+        "Ask": 200.1,
+        "TIF": "DAY+"
+      },
+      "account": {
+        "PositionShare": 0
+      },
+      "vars": {},
+      "expect": {
+        "activity": [],
+        "speech": []
+      }
+    },
+    {
+      "preset": false,
+      "name": "SellPortionAsk: flat does nothing",
+      "run": [
+        "SellPortionAsk"
+      ],
+      "second": 36000,
+      "montage": {
+        "Pos": 0,
+        "AvgCost": 0,
+        "Bid": 200,
+        "Ask": 200.1,
+        "TIF": "DAY+"
+      },
+      "account": {
+        "PositionShare": 0
+      },
+      "vars": {},
+      "expect": {
+        "activity": [],
+        "speech": []
+      }
+    },
+    {
+      "preset": false,
+      "name": "DAS shows no side yet: uses the entry's side",
+      "run": [
+        "Sell @ Bid"
+      ],
+      "second": 36000,
+      "montage": {
+        "Pos": 3,
+        "AvgCost": 201,
+        "Bid": 200,
+        "Ask": 200.1,
+        "TIF": "DAY+"
+      },
+      "account": {
+        "PositionShare": 0
+      },
+      "vars": {
+        "POSSIDE": -1,
+        "POSSIDETIME": 35900,
+        "POSSIDESYMBOL": "JAGX"
+      },
+      "expect": {
+        "activity": [
+          "CXL ALLSYMB",
+          "BUY 3 ARCA1L @ 200.3 DAY+"
+        ],
+        "speech": []
+      }
+    },
+    {
+      "preset": false,
+      "name": "5 seconds after a short, DAS still shows a long: uses the entry's side",
+      "run": [
+        "Sell @ Bid"
+      ],
+      "second": 36000,
+      "montage": {
+        "Pos": 3,
+        "AvgCost": 201,
+        "Bid": 200,
+        "Ask": 200.1,
+        "TIF": "DAY+"
+      },
+      "account": {
+        "PositionShare": 3
+      },
+      "vars": {
+        "POSSIDE": -1,
+        "POSSIDETIME": 35995,
+        "POSSIDESYMBOL": "JAGX"
+      },
+      "expect": {
+        "activity": [
+          "CXL ALLSYMB",
+          "BUY 3 ARCA1L @ 200.3 DAY+"
+        ],
+        "speech": []
+      }
+    },
+    {
+      "preset": false,
+      "name": "Later DAS wins over the last entry's side",
+      "run": [
+        "Sell @ Bid"
+      ],
+      "second": 36000,
+      "montage": {
+        "Pos": 3,
+        "AvgCost": 199,
+        "Bid": 200,
+        "Ask": 200.1,
+        "TIF": "DAY+"
+      },
+      "account": {
+        "PositionShare": 3
+      },
+      "vars": {
+        "POSSIDE": -1,
+        "POSSIDETIME": 35000,
+        "POSSIDESYMBOL": "JAGX"
+      },
+      "expect": {
+        "activity": [
+          "CXL ALLSYMB",
+          "SELL 3 ARCA1L @ 199.8 DAY+"
+        ],
+        "speech": []
+      }
+    },
+    {
+      "preset": false,
+      "name": "Sell @ Bid: side unknown sends and cancels nothing",
+      "run": [
+        "Sell @ Bid"
+      ],
+      "second": 36000,
+      "montage": {
+        "Pos": 3,
+        "AvgCost": 201,
+        "Bid": 200,
+        "Ask": 200.1,
+        "TIF": "DAY+"
+      },
+      "account": {
+        "PositionShare": 0
+      },
+      "vars": {},
+      "expect": {
+        "activity": [],
+        "speech": [
+          "Side unknown. Close it by hand."
+        ]
+      }
+    },
+    {
+      "preset": false,
+      "name": "Sell @ Ask: side unknown sends and cancels nothing",
+      "run": [
+        "Sell @ Ask"
+      ],
+      "second": 36000,
+      "montage": {
+        "Pos": 3,
+        "AvgCost": 201,
+        "Bid": 200,
+        "Ask": 200.1,
+        "TIF": "DAY+"
+      },
+      "account": {
+        "PositionShare": 0
+      },
+      "vars": {},
+      "expect": {
+        "activity": [],
+        "speech": [
+          "Side unknown. Close it by hand."
+        ]
+      }
+    },
+    {
+      "preset": false,
+      "name": "SellPortion: side unknown sends and cancels nothing",
+      "run": [
+        "SellPortion"
+      ],
+      "second": 36000,
+      "montage": {
+        "Pos": 3,
+        "AvgCost": 201,
+        "Bid": 200,
+        "Ask": 200.1,
+        "TIF": "DAY+"
+      },
+      "account": {
+        "PositionShare": 0
+      },
+      "vars": {},
+      "expect": {
+        "activity": [],
+        "speech": [
+          "Side unknown. Close it by hand."
+        ]
+      }
+    },
+    {
+      "preset": false,
+      "name": "SellPortionAsk: side unknown sends and cancels nothing",
+      "run": [
+        "SellPortionAsk"
+      ],
+      "second": 36000,
+      "montage": {
+        "Pos": 3,
+        "AvgCost": 201,
+        "Bid": 200,
+        "Ask": 200.1,
+        "TIF": "DAY+"
+      },
+      "account": {
+        "PositionShare": 0
+      },
+      "vars": {},
+      "expect": {
+        "activity": [],
+        "speech": [
+          "Side unknown. Close it by hand."
+        ]
+      }
+    },
+    {
+      "preset": false,
+      "name": "Another symbol's entry isn't used",
+      "run": [
+        "Sell @ Bid"
+      ],
+      "second": 36000,
+      "montage": {
+        "Pos": 3,
+        "AvgCost": 201,
+        "Bid": 200,
+        "Ask": 200.1,
+        "TIF": "DAY+"
+      },
+      "account": {
+        "PositionShare": 0
+      },
+      "vars": {
+        "POSSIDE": -1,
+        "POSSIDETIME": 35995,
+        "POSSIDESYMBOL": "XYZ"
+      },
+      "expect": {
+        "activity": [],
+        "speech": [
+          "Side unknown. Close it by hand."
+        ]
+      }
+    },
+    {
+      "preset": false,
+      "name": "DynamicEntry records the side and the second",
+      "run": [
+        "DynamicEntry"
+      ],
+      "second": 36000,
+      "montage": {
+        "Pos": 0,
+        "Bid": 200,
+        "Ask": 200.05,
+        "Price": 201
+      },
+      "vars": {
+        "SETUPARMED": 1,
+        "ARMEDSIDE": -1,
+        "ARMEDSTRATEGY": "LargeCap",
+        "WONTODAY": 1
+      },
+      "expect": {
+        "vars": {
+          "POSSIDE": -1,
+          "POSSIDESYMBOL": "JAGX",
+          "POSSIDETIME": 36000
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+//Test Daily
+//Checks for daily resistance levels.
+//Runs on: new 1 minute candle.
+
+
+if($dailystudysymbol != $CHART1.SYMBOL){
+    $D200SMA=$CHARTD.getstudyval("StudyD200SMA");
+    $D200EMA=$CHARTD.getstudyval("StudyD200EMA");
+    $D9EMA=$CHARTD.getstudyval("StudyD9EMA");
+    $D20EMA=$CHARTD.getstudyval("StudyD20EMA");
+    $dailystudysymbol = $CHART1.SYMBOL;
+}
+
+//Below 200 EMA+SMA
+$Near200Percent=.20;
+$PlentyRoom200Percent=.50;
+
+if ($MPRICE < $D200SMA && $MPRICE < $D200EMA)
+{
+    if ($D200SMA < $D200EMA)
+    {
+        if ($MPRICE >= $D200SMA * (1 - $Near200Percent))
+        {
+            $CHART1.GetCustButObj("btn_dailyavgs").text="Near 200: " + Round($D200SMA,103);
+            $CHART1.GetCustButObj("btn_dailyavgs").bkcolor=Red;
+        }
+        else if ($MPRICE < $D200SMA * (1 - $PlentyRoom200Percent))
+        {
+            $CHART1.GetCustButObj("btn_dailyavgs").text="200 Far: " + Round($D200SMA,103);
+            $CHART1.GetCustButObj("btn_dailyavgs").bkcolor=Green;
+        }
+        else
+        {
+            $CHART1.GetCustButObj("btn_dailyavgs").text="Below 200: " + Round($D200SMA,103);
+            $CHART1.GetCustButObj("btn_dailyavgs").bkcolor=Orange;
+        }
+    }
+    else
+    {
+        if ($MPRICE >= $D200EMA * (1 - $Near200Percent))
+        {
+            $CHART1.GetCustButObj("btn_dailyavgs").text="Near 200: " + Round($D200EMA,103);
+            $CHART1.GetCustButObj("btn_dailyavgs").bkcolor=Red;
+        }
+        else if ($MPRICE < $D200EMA * (1 - $PlentyRoom200Percent))
+        {
+            $CHART1.GetCustButObj("btn_dailyavgs").text="200 Far: " + Round($D200EMA,103);
+            $CHART1.GetCustButObj("btn_dailyavgs").bkcolor=Green;
+        }
+        else
+        {
+            $CHART1.GetCustButObj("btn_dailyavgs").text="Below 200: " + Round($D200EMA,103);
+            $CHART1.GetCustButObj("btn_dailyavgs").bkcolor=Orange;
+        }
+    }
+
+    return;
+}
+
+if ($MPRICE < $D200SMA)
+{
+    if ($MPRICE >= $D200SMA * (1 - $Near200Percent))
+    {
+        $CHART1.GetCustButObj("btn_dailyavgs").text="Near 200: " + Round($D200SMA,103);
+        $CHART1.GetCustButObj("btn_dailyavgs").bkcolor=Red;
+    }
+    else if ($MPRICE < $D200SMA * (1 - $PlentyRoom200Percent))
+    {
+        $CHART1.GetCustButObj("btn_dailyavgs").text="200 Far " + Round($D200SMA,103);
+        $CHART1.GetCustButObj("btn_dailyavgs").bkcolor=Green;
+    }
+    else
+    {
+        $CHART1.GetCustButObj("btn_dailyavgs").text="Below 200: " + Round($D200SMA,103);
+        $CHART1.GetCustButObj("btn_dailyavgs").bkcolor=Orange;
+    }
+
+    return;
+}
+
+if ($MPRICE < $D200EMA)
+{
+    if ($MPRICE >= $D200EMA * (1 - $Near200Percent))
+    {
+        $CHART1.GetCustButObj("btn_dailyavgs").text="Near 200: " + Round($D200EMA,103);
+        $CHART1.GetCustButObj("btn_dailyavgs").bkcolor=Red;
+    }
+    else if ($MPRICE < $D200EMA * (1 - $PlentyRoom200Percent))
+    {
+        $CHART1.GetCustButObj("btn_dailyavgs").text="200 Fr: " + Round($D200EMA,103);
+        $CHART1.GetCustButObj("btn_dailyavgs").bkcolor=Green;
+    }
+    else
+    {
+        $CHART1.GetCustButObj("btn_dailyavgs").text="Below 200: " + Round($D200EMA,103);
+        $CHART1.GetCustButObj("btn_dailyavgs").bkcolor=Orange;
+    }
+
+    return;
+}
+
+//Above both 200s: 9 and 20 EMA
+//Write the button once per run. Setting it green first and then red made it flash every second.
+if (
+    $MPRICE > $D9EMA ||
+    $MPRICE > $D20EMA
+)
+{
+  $CHART1.GetCustButObj("btn_dailyavgs").text ="Above Daily Avgs";
+  $CHART1.GetCustButObj("btn_dailyavgs").bkcolor=green;
+} else {
+  //price is at or below both the 9 and the 20
+  $CHART1.GetCustButObj("btn_dailyavgs").text ="Above 200, Below 9/20";
+  $CHART1.GetCustButObj("btn_dailyavgs").bkcolor=red;
+}
+

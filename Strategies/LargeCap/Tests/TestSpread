@@ -1,0 +1,15 @@
+//Spread (LargeCap), as % of price: green to 0.1%, orange to 0.2% ("moderate"), red over that ("wide").
+//Sets $Spread, which the arming rules read.
+//Runs on: chartupdate.
+
+$Spread=$MONTAGE1.Ask-$MONTAGE1.Bid;
+$SPREADPCT=$Spread/$MPRICE*100;
+$CHART1.GetCustButObj("btn_spread").text ="Spread: $" + Round($Spread,103) + " (" + Round($SPREADPCT,2) + "%)";
+
+if($SPREADPCT>.2){
+  $CHART1.GetCustButObj("btn_spread").bkcolor=red;
+} else if($SPREADPCT>.1){
+  $CHART1.GetCustButObj("btn_spread").bkcolor=orange;
+} else {
+  $CHART1.GetCustButObj("btn_spread").bkcolor=green;
+}

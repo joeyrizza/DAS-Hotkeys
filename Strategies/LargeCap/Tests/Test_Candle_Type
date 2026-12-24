@@ -1,0 +1,597 @@
+// =========================================================
+// CANDLE PATTERN + SHORT-TERM TREND + CANDLE BIAS
+// =========================================================
+//Runs on: variable
+//TODO: Can run once after 30 seconds, then run every 1 second after that. This will allow for more accurate candle type detection and confirmation.
+
+// ---------------------------------------------------------
+// Get current and previous candles
+// ---------------------------------------------------------
+
+$THEBAR0 = $CHART1.getbar(0);
+$THEBAR1 = $CHART1.getbar(-1);
+$THEBAR2 = $CHART1.getbar(-2);
+$THEBAR3 = $CHART1.getbar(-3);
+
+// =========================================================
+// PREVIOUS CANDLE TYPE INFORMATION
+// =========================================================
+
+if ($THEBAR0.Time != $PREV_CANDLE_TIME)
+{
+    // New candle has started.
+    $PREV_CANDLE_TYPE = $CANDLE_TYPE;
+    $PREV_CANDLE_BIAS = $CANDLE_BIAS;
+    $PREV_CANDLE_TIME = $THEBAR0.Time;
+}
+
+// ---------------------------------------------------------
+// Current candle measurements
+// ---------------------------------------------------------
+
+$THEBAR_BODY = ABS($THEBAR0.CLOSE - $THEBAR0.OPEN);
+$THEBAR_USHADOW = $THEBAR0.HI - MAX($THEBAR0.CLOSE, $THEBAR0.OPEN);
+$THEBAR_LSHADOW = MIN($THEBAR0.CLOSE, $THEBAR0.OPEN) - $THEBAR0.LO;
+$THEBAR_RANGE = $THEBAR0.HI - $THEBAR0.LO;
+
+
+// ---------------------------------------------------------
+// Candle thresholds
+// ---------------------------------------------------------
+
+$negligible_shadow = $THEBAR_RANGE * 0.13;
+$doji_threshold = $THEBAR_RANGE * 0.13;
+
+// Large tail threshold = 2x body
+$LARGE_TAIL_THRESHOLD = $THEBAR_BODY * 1.5;
+
+// Mostly full bodied = body occupies at least 70% of range
+$mostly_full_threshold = $THEBAR_RANGE * 0.70;
+
+
+// ---------------------------------------------------------
+// Determine current candle color
+// ---------------------------------------------------------
+
+$THEBAR_COLOR = "NO COLOR";
+
+if ($THEBAR0.OPEN > $THEBAR0.CLOSE)
+{
+    $THEBAR_COLOR = "RED";
+}
+
+if ($THEBAR0.OPEN < $THEBAR0.CLOSE)
+{
+    $THEBAR_COLOR = "GREEN";
+}
+
+
+// ---------------------------------------------------------
+// Determine short-term trend
+//
+// UPTREND:
+// Higher highs + higher lows
+//
+// DOWNTREND:
+// Lower highs + lower lows
+//
+// Otherwise:
+// SIDEWAYS
+// ---------------------------------------------------------
+
+$SHORT_TERM_TREND = "SIDEWAYS";
+
+if ($THEBAR1.HI > $THEBAR2.HI)
+{
+    if ($THEBAR2.HI > $THEBAR3.HI)
+    {
+        if ($THEBAR1.LO > $THEBAR2.LO)
+        {
+            if ($THEBAR2.LO > $THEBAR3.LO)
+            {
+                $SHORT_TERM_TREND = "UPTREND";
+            }
+        }
+    }
+}
+
+if ($THEBAR1.HI < $THEBAR2.HI)
+{
+    if ($THEBAR2.HI < $THEBAR3.HI)
+    {
+        if ($THEBAR1.LO < $THEBAR2.LO)
+        {
+            if ($THEBAR2.LO < $THEBAR3.LO)
+            {
+                $SHORT_TERM_TREND = "DOWNTREND";
+            }
+        }
+    }
+}
+
+
+// ---------------------------------------------------------
+// Remove negligible shadows
+// ---------------------------------------------------------
+
+if ($THEBAR_USHADOW < $negligible_shadow)
+{
+    $THEBAR_USHADOW = 0;
+}
+
+if ($THEBAR_LSHADOW < $negligible_shadow)
+{
+    $THEBAR_LSHADOW = 0;
+}
+
+
+// ---------------------------------------------------------
+// Default candle type
+// ---------------------------------------------------------
+
+$CANDLE_TYPE = "Normal Candle";
+
+
+// ---------------------------------------------------------
+// Basic candle structures
+// ---------------------------------------------------------
+
+// DOJI
+
+if ($THEBAR_BODY <= $doji_threshold)
+{
+    if ($THEBAR_USHADOW > 0)
+    {
+        if ($THEBAR_LSHADOW > 0)
+        {
+            $CANDLE_TYPE = "Doji";
+        }
+    }
+}
+
+
+// ---------------------------------------------------------
+// TOPPING TAIL
+//
+// Meaningful upper wick:
+// - Upper wick >= body
+// - Upper wick > lower wick
+// ---------------------------------------------------------
+
+if ($THEBAR_USHADOW >= $THEBAR_BODY)
+{
+    if ($THEBAR_USHADOW > $THEBAR_LSHADOW)
+    {
+        $CANDLE_TYPE = "Topping Tail";
+    }
+}
+
+// ---------------------------------------------------------
+// BOTTOMING TAIL
+//
+// Meaningful lower wick:
+// - Lower wick >= body
+// - Lower wick > upper wick
+// ---------------------------------------------------------
+
+if ($THEBAR_LSHADOW >= $THEBAR_BODY)
+{
+    if ($THEBAR_LSHADOW > $THEBAR_USHADOW)
+    {
+        $CANDLE_TYPE = "Bottoming Tail";
+    }
+}
+
+
+// ---------------------------------------------------------
+// MOSTLY FULL BODIED
+//
+// Body occupies at least 70% of the candle range.
+// Small wicks are allowed.
+//
+// Examples:
+// Large green body = bullish pressure
+// Large red body   = bearish pressure
+// ---------------------------------------------------------
+
+if ($THEBAR_BODY >= $mostly_full_threshold)
+{
+    $CANDLE_TYPE = "Mostly Full Bodied";
+}
+
+
+// ---------------------------------------------------------
+// HAMMER / HANGING MAN
+//
+// Long lower wick
+// Little or no upper wick
+//
+// Downtrend = Hammer
+// Uptrend   = Hanging Man
+// ---------------------------------------------------------
+
+if ($THEBAR_LSHADOW >= $THEBAR_BODY * 1.5)
+{
+    if ($THEBAR_USHADOW <= $negligible_shadow)
+    {
+        if ($SHORT_TERM_TREND == "DOWNTREND")
+        {
+            $CANDLE_TYPE = "Hammer";
+        }
+
+        if ($SHORT_TERM_TREND == "UPTREND")
+        {
+            $CANDLE_TYPE = "Hanging Man";
+        }
+    }
+}
+
+
+// ---------------------------------------------------------
+// INVERTED HAMMER / SHOOTING STAR
+//
+// Long upper wick
+// Little or no lower wick
+//
+// Downtrend = Hammer
+// Uptrend   = Hanging Man
+// ---------------------------------------------------------
+
+if ($THEBAR_USHADOW >= $THEBAR_BODY * 1.5)
+{
+    if ($THEBAR_LSHADOW <= $negligible_shadow)
+    {
+        if ($SHORT_TERM_TREND == "DOWNTREND")
+        {
+            $CANDLE_TYPE = "Inverted Hammer";
+        }
+
+        if ($SHORT_TERM_TREND == "UPTREND")
+        {
+            $CANDLE_TYPE = "Shooting Star";
+        }
+    }
+}
+
+
+// ---------------------------------------------------------
+// SPINNING TOP
+//
+// Small body
+// Both wicks present
+// Both wicks >= body
+// Body reasonably close to center of range
+// ---------------------------------------------------------
+
+$BODY_CENTER = ($THEBAR0.OPEN + $THEBAR0.CLOSE) / 2;
+$RANGE_CENTER = ($THEBAR0.HI + $THEBAR0.LO) / 2;
+$CENTER_DISTANCE = ABS($BODY_CENTER - $RANGE_CENTER);
+
+if ($THEBAR_BODY <= $THEBAR_RANGE * 0.25)
+{
+    if ($THEBAR_USHADOW >= $THEBAR_BODY)
+    {
+        if ($THEBAR_LSHADOW >= $THEBAR_BODY)
+        {
+            if ($CENTER_DISTANCE <= $THEBAR_RANGE * 0.25)
+            {
+                $CANDLE_TYPE = "Spinning Top";
+            }
+        }
+    }
+}
+
+
+// ---------------------------------------------------------
+// DRAGONFLY DOJI
+//
+// Open, close and high approximately equal
+// Long lower wick
+// ---------------------------------------------------------
+
+$DOJI_TOLERANCE = $THEBAR_RANGE * 0.05;
+
+if (ABS($THEBAR0.OPEN - $THEBAR0.HI) <= $DOJI_TOLERANCE)
+{
+    if (ABS($THEBAR0.CLOSE - $THEBAR0.HI) <= $DOJI_TOLERANCE)
+    {
+        if ($THEBAR_LSHADOW > $THEBAR_RANGE * 0.5)
+        {
+            $CANDLE_TYPE = "Dragonfly Doji";
+        }
+    }
+}
+
+
+// ---------------------------------------------------------
+// GRAVESTONE DOJI
+//
+// Open, close and low approximately equal
+// Long upper wick
+// ---------------------------------------------------------
+
+if (ABS($THEBAR0.OPEN - $THEBAR0.LO) <= $DOJI_TOLERANCE)
+{
+    if (ABS($THEBAR0.CLOSE - $THEBAR0.LO) <= $DOJI_TOLERANCE)
+    {
+        if ($THEBAR_USHADOW > $THEBAR_RANGE * 0.5)
+        {
+            $CANDLE_TYPE = "Gravestone Doji";
+        }
+    }
+}
+
+
+// ---------------------------------------------------------
+// BULLISH ENGULFING
+//
+// Previous = RED
+// Current  = GREEN
+// Current high >= previous high
+// Current low  <= previous low
+//
+// Requires DOWNTREND context
+// ---------------------------------------------------------
+
+if ($THEBAR1.OPEN > $THEBAR1.CLOSE)
+{
+    if ($THEBAR0.OPEN < $THEBAR0.CLOSE)
+    {
+        if ($THEBAR0.HI >= $THEBAR1.HI)
+        {
+            if ($THEBAR0.LO <= $THEBAR1.LO)
+            {
+                if ($SHORT_TERM_TREND == "DOWNTREND")
+                {
+                    $CANDLE_TYPE = "Bullish Engulfing";
+                }
+            }
+        }
+    }
+}
+
+
+// ---------------------------------------------------------
+// BEARISH ENGULFING
+//
+// Previous = GREEN
+// Current  = RED
+// Current high >= previous high
+// Current low  <= previous low
+//
+// Requires UPTREND context
+// ---------------------------------------------------------
+
+if ($THEBAR1.OPEN < $THEBAR1.CLOSE)
+{
+    if ($THEBAR0.OPEN > $THEBAR0.CLOSE)
+    {
+        if ($THEBAR0.HI >= $THEBAR1.HI)
+        {
+            if ($THEBAR0.LO <= $THEBAR1.LO)
+            {
+                if ($SHORT_TERM_TREND == "UPTREND")
+                {
+                    $CANDLE_TYPE = "Bearish Engulfing";
+                }
+            }
+        }
+    }
+}
+
+
+// =========================================================
+// ONE CANDLE AND TWO CANDLE PATTERN BIAS
+// =========================================================
+//
+// BULLISH = buying pressure / bullish reversal
+// BEARISH = selling pressure / bearish reversal
+// INDECISION = indecision / neutral
+// =========================================================
+
+$CANDLE_BIAS = "Indecision";
+
+if ($CANDLE_TYPE == "Bullish Engulfing")
+{
+    $CANDLE_BIAS = "BULLISH";
+}
+
+if ($CANDLE_TYPE == "Hammer")
+{
+    $CANDLE_BIAS = "BULLISH";
+}
+
+if ($CANDLE_TYPE == "Dragonfly Doji")
+{
+    if ($SHORT_TERM_TREND == "DOWNTREND")
+    {
+        $CANDLE_BIAS = "BULLISH";
+    }
+}
+
+if ($CANDLE_TYPE == "Mostly Full Bodied")
+{
+    if ($THEBAR_COLOR == "GREEN")
+    {
+        $CANDLE_BIAS = "BULLISH";
+    }
+
+    if ($THEBAR_COLOR == "RED")
+    {
+        $CANDLE_BIAS = "BEARISH";
+    }
+}
+
+if ($CANDLE_TYPE == "Bearish Engulfing")
+{
+    $CANDLE_BIAS = "BEARISH";
+}
+
+if ($CANDLE_TYPE == "Hanging Man")
+{
+    $CANDLE_BIAS = "BEARISH";
+}
+
+if ($CANDLE_TYPE == "Shooting Star")
+{
+    $CANDLE_BIAS = "BEARISH";
+}
+
+if ($CANDLE_TYPE == "Gravestone Doji")
+{
+    if ($SHORT_TERM_TREND == "UPTREND")
+    {
+        $CANDLE_BIAS = "BEARISH";
+    }
+}
+if ($CANDLE_TYPE == "Topping Tail")
+{
+    if ($SHORT_TERM_TREND == "UPTREND")
+    {
+            $CANDLE_BIAS = "BEARISH";
+    }
+}
+if ($CANDLE_TYPE == "Bottoming Tail")
+{
+    if ($SHORT_TERM_TREND == "DOWNTREND")
+    {
+            $CANDLE_BIAS = "BULLISH";
+    }
+}
+if ($CANDLE_TYPE == "Doji")
+{
+    if ($SHORT_TERM_TREND != "SIDEWAYS")
+    {
+        $CANDLE_BIAS = "Indecision";
+    }
+}
+
+if ($CANDLE_TYPE == "Spinning Top")
+{    
+    if ($SHORT_TERM_TREND != "SIDEWAYS")
+    {
+        $CANDLE_BIAS = "Indecision";
+    }
+}
+
+// =========================================================
+// BUTTON TEXT
+// =========================================================
+
+$CHART1.GetCustButObj("btn_candle_type").text = $CANDLE_TYPE + " / " + $CANDLE_BIAS;
+
+if($CANDLE_CONFIRMATION == "No Confirmation")
+{
+    $CHART1.GetCustButObj("btn_candle_confirmation").text = $CANDLE_CONFIRMATION;
+}
+else
+{
+    $CHART1.GetCustButObj("btn_candle_confirmation").text = $PREV_CANDLE_TYPE + " " + $CANDLE_CONFIRMATION;
+}
+
+// =========================================================
+// BUTTON COLOR
+// =========================================================
+
+// Only change button color when less than 30 seconds remain
+
+$SECONDS_IN_MINUTE = getsecond() % 60;
+
+if ($SECONDS_IN_MINUTE > 30)
+{
+    if ($CANDLE_BIAS == "BULLISH")
+    {
+        $CHART1.GetCustButObj("btn_candle_type").bkcolor = green;
+    }
+
+    if ($CANDLE_BIAS == "BEARISH")
+    {
+        $CHART1.GetCustButObj("btn_candle_type").bkcolor = red;
+    }
+
+    if ($CANDLE_BIAS == "Indecision" && $SHORT_TERM_TREND == "UPTREND")
+    {
+        $CHART1.GetCustButObj("btn_candle_type").bkcolor = orange;
+    }
+    if( $CANDLE_TYPE == "Normal Candle")
+    {
+    $CHART1.GetCustButObj("btn_candle_type").bkcolor = color(211,211,211);
+    }
+
+    if(($PREV_CANDLE_BIAS == "BULLISH" && $CANDLE_CONFIRMATION == "Confirmed") || ($PREV_CANDLE_BIAS == "BEARISH" && $CANDLE_CONFIRMATION == "Rejected"))
+    {
+        $CHART1.GetCustButObj("btn_candle_confirmation").bkcolor = green;
+    }    
+    if(($PREV_CANDLE_BIAS == "BULLISH" && $CANDLE_CONFIRMATION == "Rejected") || ($PREV_CANDLE_BIAS == "BEARISH" && $CANDLE_CONFIRMATION == "Confirmed"))
+    {
+        $CHART1.GetCustButObj("btn_candle_confirmation").bkcolor = red;
+    }
+}
+else
+{
+    $CHART1.GetCustButObj("btn_candle_type").bkcolor = color(211,211,211);
+    $CHART1.GetCustButObj("btn_candle_confirmation").bkcolor = color(211,211,211);
+}
+
+
+// =========================================================
+// TWO-CANDLE PATTERN CONFIRMATION
+// =========================================================
+
+$CANDLE_CONFIRMATION = "No Confirmation";
+
+if ($PREV_CANDLE_BIAS == "BEARISH")
+{
+    if ($THEBAR0.CLOSE < $THEBAR1.LO)
+    {
+        $CANDLE_CONFIRMATION = "Confirmed";
+    }
+
+    if ($THEBAR0.CLOSE > $THEBAR1.HI)
+    {
+        $CANDLE_CONFIRMATION = "Rejected";
+    }
+}
+
+if ($PREV_CANDLE_BIAS == "BULLISH")
+{
+    if ($THEBAR0.CLOSE > $THEBAR1.HI)
+    {
+        $CANDLE_CONFIRMATION = "Confirmed";
+    }
+
+    if ($THEBAR0.CLOSE < $THEBAR1.LO)
+    {
+        $CANDLE_CONFIRMATION = "Rejected";
+    }
+}
+
+// ---------------------------------------------------------
+// Special Check for Pronunciation
+// ---------------------------------------------------------
+
+$CANDLE_TYPE_SP = $CANDLE_TYPE;
+
+if ($CANDLE_TYPE == "Doji")
+{
+    $CANDLE_TYPE_SP = "Doh-gee";
+}
+if ($CANDLE_TYPE == "Gravestone Doji")
+{
+    $CANDLE_TYPE_SP = "Gravestone Doh-gee";
+}
+if ($CANDLE_TYPE == "Dragonfly Doji")
+{
+    $CANDLE_TYPE_SP = "Dragonfly Doh-gee";
+}
+
+// =========================================================
+// SAVE CURRENT CANDLE INFORMATION
+// =========================================================
+
+if ($PREV_CANDLE_TIME != $THEBAR0.Time)
+{
+    setvar("CANDLE_BIAS_"+$CHART1.SYMBOL, $CANDLE_BIAS);
+    setvar("CANDLE_TYPE_"+$CHART1.SYMBOL, $CANDLE_TYPE);
+    setvar("CANDLE_TIME_"+$CHART1.SYMBOL, $THEBAR0.Time);
+}

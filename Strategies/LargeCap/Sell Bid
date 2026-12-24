@@ -1,0 +1,20 @@
+//Sell @ Bid (LargeCap): closes the whole position now, long or short. A short is bought back.
+//Runs on: hotkey "Sell @ Bid", and the Max Loss Failsafe alert.
+//If ExitPrepare is missing from the hotkey file, these make the script do nothing
+$XSIDE=0;
+$XPOS=1;
+exechotkey("ExitPrepare");
+if($XSIDE==0){
+    //Flat: cancel an entry that hasn't filled
+    if($XPOS<=0){ $MONTAGE1.CXL ALLSYMB; }
+    return;
+}
+$MONTAGE1.CXL ALLSYMB;
+$MONTAGE1.ROUTE="ARCA1L";
+$MONTAGE1.Price=$XOUT;
+$MONTAGE1.Share=$XPOS;
+if($XSIDE==1){
+    $MONTAGE1.SELL=Send;
+} else {
+    $MONTAGE1.BUY=Send;
+}

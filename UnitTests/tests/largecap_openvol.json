@@ -1,0 +1,278 @@
+{
+  "description": "LargeCap's opening volume test: today's 9:30 bar against the average of the last 4 trading days (2M here).",
+  "strategy": "LargeCap",
+  "fixture": "JAGX_20261124_1359",
+  "tests": [
+    {
+      "preset": false,
+      "name": "1.5x is orange",
+      "run": [
+        "TestOpeningVolume"
+      ],
+      "repeat": 20,
+      "second": 36000,
+      "chart5Opens": {
+        "20261218": 1000000,
+        "20261221": 2000000,
+        "20261222": 3000000,
+        "20261223": 2000000,
+        "20261224": 3000000
+      },
+      "expect": {
+        "buttons": {
+          "CHART1.btn_openvol": {
+            "text": "Open Vol: 1.5x (4d)",
+            "bkcolor": "orange"
+          }
+        },
+        "vars": {
+          "OPENRVOL": 1.5
+        },
+        "orders": 0
+      }
+    },
+    {
+      "preset": false,
+      "name": "2x is green",
+      "run": [
+        "TestOpeningVolume"
+      ],
+      "repeat": 20,
+      "second": 36000,
+      "chart5Opens": {
+        "20261218": 1000000,
+        "20261221": 2000000,
+        "20261222": 3000000,
+        "20261223": 2000000,
+        "20261224": 4000000
+      },
+      "expect": {
+        "buttons": {
+          "CHART1.btn_openvol": {
+            "text": "Open Vol: 2x (4d)",
+            "bkcolor": "green"
+          }
+        },
+        "vars": {
+          "OPENRVOL": 2
+        },
+        "orders": 0
+      }
+    },
+    {
+      "preset": false,
+      "name": "Under 1x is red",
+      "run": [
+        "TestOpeningVolume"
+      ],
+      "repeat": 20,
+      "second": 36000,
+      "chart5Opens": {
+        "20261218": 1000000,
+        "20261221": 2000000,
+        "20261222": 3000000,
+        "20261223": 2000000,
+        "20261224": 1000000
+      },
+      "expect": {
+        "buttons": {
+          "CHART1.btn_openvol": {
+            "text": "Open Vol: 0.5x (4d)",
+            "bkcolor": "red"
+          }
+        },
+        "vars": {
+          "OPENRVOL": 0.5
+        },
+        "orders": 0
+      }
+    },
+    {
+      "preset": false,
+      "name": "Under 1x before 9:35 is only orange",
+      "run": [
+        "TestOpeningVolume"
+      ],
+      "repeat": 20,
+      "second": 34300,
+      "chart5Opens": {
+        "20261218": 1000000,
+        "20261221": 2000000,
+        "20261222": 3000000,
+        "20261223": 2000000,
+        "20261224": 1000000
+      },
+      "expect": {
+        "buttons": {
+          "CHART1.btn_openvol": {
+            "text": "Open Vol: 0.5x (4d)",
+            "bkcolor": "orange"
+          }
+        },
+        "vars": {
+          "OPENRVOL": 0.5
+        },
+        "orders": 0
+      }
+    },
+    {
+      "preset": false,
+      "name": "A 5th day back isn't used",
+      "run": [
+        "TestOpeningVolume"
+      ],
+      "repeat": 20,
+      "second": 36000,
+      "chart5Opens": {
+        "20261217": 9000000,
+        "20261218": 1000000,
+        "20261221": 2000000,
+        "20261222": 3000000,
+        "20261223": 2000000,
+        "20261224": 3000000
+      },
+      "expect": {
+        "buttons": {
+          "CHART1.btn_openvol": {
+            "text": "Open Vol: 1.5x (4d)",
+            "bkcolor": "orange"
+          }
+        },
+        "vars": {
+          "OPENRVOL": 1.5
+        },
+        "orders": 0
+      }
+    },
+    {
+      "preset": false,
+      "name": "Only 2 days loaded",
+      "run": [
+        "TestOpeningVolume"
+      ],
+      "repeat": 20,
+      "second": 36000,
+      "chart5Opens": {
+        "20261222": 3000000,
+        "20261223": 1000000,
+        "20261224": 3000000
+      },
+      "expect": {
+        "buttons": {
+          "CHART1.btn_openvol": {
+            "text": "Open Vol: 1.5x (2d)",
+            "bkcolor": "orange"
+          }
+        },
+        "vars": {
+          "OPENRVOL": 1.5
+        },
+        "orders": 0
+      }
+    },
+    {
+      "preset": false,
+      "name": "Premarket",
+      "run": [
+        "TestOpeningVolume"
+      ],
+      "repeat": 20,
+      "second": 33000,
+      "chart5Opens": {
+        "20261218": 1000000,
+        "20261221": 2000000,
+        "20261222": 3000000,
+        "20261223": 2000000,
+        "20261224": 0
+      },
+      "expect": {
+        "buttons": {
+          "CHART1.btn_openvol": {
+            "text": "Open Vol: waiting for 9:30",
+            "bkcolor": "color(211,211,211)"
+          }
+        },
+        "vars": {
+          "OPENRVOL": 0
+        },
+        "orders": 0
+      }
+    },
+    {
+      "preset": false,
+      "name": "No history",
+      "run": [
+        "TestOpeningVolume"
+      ],
+      "repeat": 20,
+      "second": 36000,
+      "chart5Opens": {
+        "20261224": 3000000
+      },
+      "expect": {
+        "buttons": {
+          "CHART1.btn_openvol": {
+            "text": "Open Vol: N/A",
+            "bkcolor": "color(211,211,211)"
+          }
+        },
+        "vars": {
+          "OPENRVOL": 0
+        },
+        "orders": 0
+      }
+    },
+    {
+      "preset": false,
+      "name": "Nothing yet on the first run",
+      "run": [
+        "TestOpeningVolume"
+      ],
+      "repeat": 1,
+      "second": 36000,
+      "chart5Opens": {
+        "20261218": 1000000,
+        "20261221": 2000000,
+        "20261222": 3000000,
+        "20261223": 2000000,
+        "20261224": 3000000
+      },
+      "expect": {
+        "buttons": {
+          "CHART1.btn_openvol": {
+            "text": "Open Vol: N/A",
+            "bkcolor": "color(211,211,211)"
+          }
+        },
+        "vars": {
+          "OPENRVOL": 0
+        },
+        "orders": 0
+      }
+    },
+    {
+      "preset": false,
+      "name": "RunTests_1sec runs it",
+      "run": [
+        "RunTests_1sec"
+      ],
+      "repeat": 20,
+      "second": 36000,
+      "chart5Opens": {
+        "20261218": 1000000,
+        "20261221": 2000000,
+        "20261222": 3000000,
+        "20261223": 2000000,
+        "20261224": 3000000
+      },
+      "vars": {
+        "RUNTESTSENABLED": 1
+      },
+      "expect": {
+        "vars": {
+          "OPENRVOL": 1.5
+        }
+      }
+    }
+  ]
+}

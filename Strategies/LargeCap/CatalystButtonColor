@@ -1,0 +1,20 @@
+//Colours the news button from the catalyst state saved for this symbol
+$STATE=getvar("news_"+$CHART1.SYMBOL);
+
+if($STATE==1) {
+  // Good news -> Green
+  $CHART1.GetCustButObj("btn_news").bkcolor="green";
+} else {
+  if($STATE==2) {
+    // Poor quality or old news -> Orange
+    $CHART1.GetCustButObj("btn_news").bkcolor="orange";
+  } else {
+    if($STATE==3) {
+    // No news -> Red
+    $CHART1.GetCustButObj("btn_news").bkcolor="red";
+    } else {
+    // Not set -> Gray
+    $CHART1.GetCustButObj("btn_news").bkcolor=color(211,211,211);
+    }
+  }
+}

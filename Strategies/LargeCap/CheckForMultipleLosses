@@ -1,0 +1,36 @@
+// Check for multiple losses
+// Run every 1sec, and checks if the total realized loss has increased. If the loss counter reaches 2 or more, it locks the montage and prompts the user to take a break.
+// A loss on a half-size entry ($LastEntryHalf, set by DynamicEntry) counts as half, so 4 half-size losers lock the montage, the same as 2 full-size ones.
+// A win sets $WonToday, which ends half size for the day.
+
+if (GetAccountObj($MONTAGE1.Account).Realized == $TEMPTOTAL)
+{
+    return;
+}
+else if (GetAccountObj($MONTAGE1.Account).Realized > $TEMPTOTAL)
+{
+    $TEMPTOTAL=GetAccountObj($MONTAGE1.Account).Realized;
+    $Losses = 0;
+    $WonToday=1;
+}
+else
+{
+    if ($MONTAGE1.Pos == 0)
+    {
+        $TEMPTOTAL=GetAccountObj($MONTAGE1.Account).Realized;
+        if ($LastEntryHalf == 1)
+        {
+            $Losses=$Losses+0.5;
+        }
+        else
+        {
+            $Losses=$Losses+1;
+        }
+
+        if ($Losses >= 2)
+        {
+            $MONTAGE1.LockAllMontage Lock;
+            Speak("You'd rather take a break!");
+        }
+    }
+}

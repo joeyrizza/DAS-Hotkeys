@@ -1,0 +1,107 @@
+//Opening volume (LargeCap): today's 9:30-9:35 volume against the average of the same
+//5 minutes on the last 4 trading days. Sets $OPENRVOL, which the arming rules read
+//(0 = no data yet). Button: btn_openvol, with the number of days found, e.g. "(4d)".
+//Runs on: 1 sec. Reads Chart5, whose history just reaches 4 trading days back.
+//Looking back takes hundreds of bars, so it's done 100 bars a second, once per symbol
+//and day, and again a minute later if anything was missing.
+
+$OVBTN=$CHART1.GetCustButObj("btn_openvol");
+$OVNOW=GetSecond();
+$OVBAR=$CHART5.GetBar(0);
+$OVDATE=SubString($OVBAR.Time,0,8);
+
+//New symbol or day: forget everything, and give Chart5 2 seconds to load
+$OVKEY=$CHART1.Symbol+" "+$OVDATE;
+if($OVKEY!=$OVLASTKEY){
+    $OVLASTKEY=$OVKEY;
+    $OPENRVOL=0;
+    $OVAVG=0;
+    $OVDAYS=0;
+    $OVTODAY=0;
+    $OVFINAL=0;
+    $OVSCAN=1;
+    $OVSTART=$OVNOW+2;
+    $OVI=0; $OVSUM=0; $OVCOUNT=0; $OVPREV="";
+}
+if($CHART5.Symbol!=$CHART1.Symbol || $OVBAR.Time==""){
+    $OPENRVOL=0;
+    $OVBTN.text="Open Vol: loading";
+    $OVBTN.bkcolor=color(211,211,211);
+    return;
+}
+
+//Look back for the 9:30 bars. $OVPREV stops a day being counted twice if a new bar
+//arrives between two runs and moves every bar along by one.
+if($OVSCAN==1 && $OVNOW>=$OVSTART){
+    $OVN=0;
+    while($OVN<100 && $OVSCAN==1){
+        $OVB=$CHART5.GetBar(0-$OVI);
+        $OVT=$OVB.Time;
+        if($OVT=="" || $OVI>=1500){
+            $OVSCAN=0;
+        } else {
+            if(SubString($OVT,9,17)=="09:30:00"){
+                $OVD=SubString($OVT,0,8);
+                if($OVD==$OVDATE){
+                    $OVTODAY=$OVB.Volume;
+                    if($OVNOW>=34500){ $OVFINAL=1; }
+                } else if($OVD!=$OVPREV){
+                    $OVPREV=$OVD;
+                    $OVSUM=$OVSUM+$OVB.Volume;
+                    $OVCOUNT=$OVCOUNT+1;
+                    if($OVCOUNT>=4){ $OVSCAN=0; }
+                }
+            }
+            $OVI=$OVI+1;
+        }
+        $OVN=$OVN+1;
+    }
+    if($OVSCAN==0){
+        $OVDAYS=$OVCOUNT;
+        $OVAVG=0;
+        if($OVCOUNT>0){ $OVAVG=$OVSUM/$OVCOUNT; }
+        $OVRETRY=$OVNOW+60;
+    }
+}
+
+//From 9:30 to 9:40 follow today's opening bar live: it's the newest bar or the one before
+if($OVNOW>=34200 && $OVNOW<34800){
+    $OVI2=0;
+    while($OVI2<=1){
+        $OVB=$CHART5.GetBar(0-$OVI2);
+        if($OVB.Time==$OVDATE+" 09:30:00"){
+            $OVTODAY=$OVB.Volume;
+            if($OVNOW>=34500){ $OVFINAL=1; }
+        }
+        $OVI2=$OVI2+1;
+    }
+}
+
+//Something missing: look again a minute after the last look
+if($OVSCAN==0 && $OVNOW>=$OVRETRY){
+    if($OVDAYS<4 || ($OVNOW>=34500 && $OVFINAL==0)){
+        $OVSCAN=1;
+        $OVI=0; $OVSUM=0; $OVCOUNT=0; $OVPREV="";
+    }
+}
+
+$OPENRVOL=0;
+if($OVAVG>0 && $OVTODAY>0){
+    $OPENRVOL=$OVTODAY/$OVAVG;
+}
+
+//Button: the same limits as Setup Armed
+if($OPENRVOL>0){
+    $OVBTN.text="Open Vol: "+Round($OPENRVOL,1)+"x ("+$OVDAYS+"d)";
+    if($OPENRVOL>=2){
+        $OVBTN.bkcolor=green;
+    } else if($OPENRVOL>=1 || $OVNOW<34500){
+        $OVBTN.bkcolor=orange;
+    } else {
+        $OVBTN.bkcolor=red;
+    }
+} else {
+    $OVBTN.text="Open Vol: N/A";
+    if($OVNOW<34200){ $OVBTN.text="Open Vol: waiting for 9:30"; }
+    $OVBTN.bkcolor=color(211,211,211);
+}

@@ -284,6 +284,26 @@ class Montage extends Window
 }
 
 
+// The account. GetPosition(symbol) returns the position DAS holds: Share is
+// negative for a short (confirmed; Pos is always positive). It fills in a
+// moment after the entry, so a test can make it differ from Pos with
+// "account": { "PositionShare": -3 }. By default it is Pos, a long.
+class Account extends DasObject
+{
+    constructor(sim, props)
+    {
+        super("account", props);
+        this.sim = sim;
+    }
+    call(name, args)
+    {
+        if (name.toLowerCase() !== "getposition") return super.call(name, args);
+        const share = "POSITIONSHARE" in this.props ? this.props.POSITIONSHARE : this.sim.windows.MONTAGE1.get("Pos");
+        return new DasObject("position", { Symbol: args[0], Share: share, AvgCost: this.sim.windows.MONTAGE1.get("AvgCost") });
+    }
+}
+
+
 // One line per order for the activity log, e.g.
 //   "SELL 15 LIMIT @ 11.63"
 //   "SELL 5 STOP LimitP stop 11.5 @ 11.45"
@@ -354,7 +374,7 @@ class SimDas
         // Realized P&L defaults to what CheckForMultipleLosses last saw,
         // so it does nothing unless a test changes it
         const realized = vars.TEMPTOTAL !== undefined ? vars.TEMPTOTAL : 0;
-        this.account = new DasObject("account", { Realized: realized, ...(fixture.account || {}) });
+        this.account = new Account(this, { Realized: realized, ...(fixture.account || {}) });
 
         this.interp = new Interpreter(this, options);
 

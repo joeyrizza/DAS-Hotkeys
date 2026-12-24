@@ -1,0 +1,12 @@
+//Setup Disarmed (LargeCap): clears the arm and its side, and removes the R1/S1 lines.
+//Runs on: the disarm hotkey (DAS hotkey name "Setup Disarmed"), the Arm button, and a symbol change.
+if($SetupArmed==1){
+    Speak("Setup disarmed.");
+    exechotkey("CleanupLines_Risk");
+    $CHART1.GetCustButObj("btn_arm").Text="Arm Setup";
+    $CHART1.GetCustButObj("btn_arm").bkcolor=color(211,211,211);
+}
+$SetupArmed=0;
+$SpikeArmed=0;
+$ArmedSide=0;
+$ArmedStrategy="";

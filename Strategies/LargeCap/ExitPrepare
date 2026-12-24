@@ -1,0 +1,53 @@
+//ExitPrepare (LargeCap): works out the side held and the exit prices. Sends nothing.
+//Runs on: called first by Sell @ Bid, Sell @ Ask, SellPortion and SellPortionAsk.
+//Sets $XSIDE (1 long, -1 short, 0 flat or not known), $XPOS (shares held), $XOUT (price
+//that fills right away), $XREST (price that waits for a better fill), $XPROFIT (1 in
+//profit), $XSTOP and $XSTOPLIMIT (breakeven stop).
+
+$XPOS=$MONTAGE1.Pos;
+$XSIDE=0;
+if($XPOS<=0){
+    return;
+}
+
+//Pos is always positive. The account's position is negative for a short, but it fills in
+//a moment after the entry. So for 10 seconds after DynamicEntry, or while DAS has
+//nothing yet, use the side DynamicEntry sent.
+$XP=GetAccountObj($MONTAGE1.Account).GetPosition($MONTAGE1.Symbol);
+$XSHARE=$XP.Share;
+if($XSHARE>0){ $XSIDE=1; }
+if($XSHARE<0){ $XSIDE=-1; }
+$XOURS=0;
+if($PosSideSymbol==$MONTAGE1.Symbol && ($PosSide==1 || $PosSide==-1)){ $XOURS=1; }
+if($XOURS==1 && ($XSIDE==0 || GetSecond()-$PosSideTime<10)){
+    $XSIDE=$PosSide;
+}
+//Not known: send nothing and leave the stop alone. The wrong side would double the position.
+if($XSIDE==0){
+    Speak("Side unknown. Close it by hand.");
+    return;
+}
+
+//10 cents or 0.1% of the price past the quote, whichever is more, so it fills right away
+$XOFF=Round($MONTAGE1.Bid*.001,2);
+if($XOFF<.1){ $XOFF=.1; }
+//Breakeven stop limit: the same offset as DynamicEntry
+$XSTOPOFF=Round($MONTAGE1.Bid*.001,2);
+if($XSTOPOFF<.05){ $XSTOPOFF=.05; }
+
+$XPROFIT=0;
+if($XSIDE==1){
+    $XOUT=Round($MONTAGE1.Bid-$XOFF,2);
+    $XREST=$MONTAGE1.Ask;
+    if($MONTAGE1.Bid>$MONTAGE1.AvgCost){ $XPROFIT=1; }
+} else {
+    $XOUT=Round($MONTAGE1.Ask+$XOFF,2);
+    $XREST=$MONTAGE1.Bid;
+    if($MONTAGE1.Ask<$MONTAGE1.AvgCost){ $XPROFIT=1; }
+}
+$XSTOP=Round($MONTAGE1.AvgCost,2);
+$XSTOPLIMIT=Round($XSTOP-$XSTOPOFF*$XSIDE,2);
+
+//75% in whole shares, always leaving at least 1 share to protect. 1 share: all of it.
+$XQTY=Round($XPOS*.75);
+if($XQTY<1){ $XQTY=$XPOS; }

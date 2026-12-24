@@ -223,6 +223,25 @@ function runScenario(fixture, sc)
         const bar = { ...b0, ...sc.bar0, studies: { ...(b0.studies || {}), ...(sc.bar0.studies || {}) } };
         f.charts = { ...(f.charts || fixture.charts), Chart1: { ...c1, bars: [bar, ...c1.bars.slice(1)] } };
     }
+    // "chart5Opens": { "20261223": 2000000, ... } replaces Chart5's bars with whole
+    // 5-minute days, 04:00 to 20:00 (the last day up to "second"), with these
+    // 09:30 volumes. Every other bar has a volume of 5000.
+    if (sc.chart5Opens)
+    {
+        const days = Object.keys(sc.chart5Opens).sort();
+        const bars = [];
+        for (const day of days)
+        {
+            for (let t = 14400; t < 72000; t += 300)
+            {
+                if (day === days[days.length - 1] && t > sc.second) break;
+                const time = [t / 3600, (t / 60) % 60].map(x => String(Math.floor(x)).padStart(2, "0")).join(":") + ":00";
+                bars.unshift({ Time: day + " " + time, Open: 200, Hi: 201, Lo: 199, Close: 200, Volume: t === 34200 ? sc.chart5Opens[day] : 5000 });
+            }
+        }
+        const charts = f.charts || fixture.charts;
+        f.charts = { ...charts, Chart5: { ...charts.Chart5, bars } };
+    }
     const sim = new SimDas(f, {
         repoRoot: scriptsRoot(sc.strategy),
         presetVariables: sc.preset !== false,
@@ -232,7 +251,12 @@ function runScenario(fixture, sc)
     let error = null;
     try
     {
-        for (const h of sc.run) sim.run(h);
+        // "repeat": 15 runs the list 15 times, a second apart, like the timer
+        for (let i = 0; i < (sc.repeat || 1); i++)
+        {
+            if (i > 0) sim.second++;
+            for (const h of sc.run) sim.run(h);
+        }
     }
     catch (e)
     {
