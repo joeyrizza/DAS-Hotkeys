@@ -137,7 +137,7 @@ Things to know:
    - If a non-negotiable rule fails, it speaks the reason, then "Non-Negotiable.", and stays disarmed.
    - Otherwise it reads out any warnings and arms: `$SetupArmed=1`, the button turns orange and you hear "Setup armed."
    - While armed, `TestStop` draws a green 1R target line (`R1`) and a red stop line (`S1`) on Chart1.
-6. **Enter.** `DynamicEntry` or `StaticEntry` refuses to trade unless the setup is armed. Entering uses up the arm (`$SetupArmed=0`), so every trade needs a new arm. Until the day's first win, `DynamicEntry` uses half size (see [DynamicEntry](#dynamicentry-risk-based-size)).
+6. **Enter.** `DynamicEntry`, `LimitEntry` or `StaticEntry` refuses to trade unless the setup is armed. Entering uses up the arm (`$SetupArmed=0`), so every trade needs a new arm. Until the day's first win, `DynamicEntry` uses half size (see [DynamicEntry](#dynamicentry-risk-based-size)).
 7. **Manage the trade.** While armed or in a position, `Speak_Price_Action` reads out volume events and candle closes. Use `SellPortionAsk` or `SellPortion` to take partials and move the stop to breakeven.
 8. **Discipline.** `CheckForMultipleLosses` locks the montage after two losing trades in a row. A half-size loser counts as half, so it takes four half-size losers before the first win.
 
@@ -169,7 +169,7 @@ For the front side of a news spike, which the spike rule otherwise blocks. Added
 | Volume | `$VOL < 750,000` | TestVolume |
 | Near the high | Price within $0.10 of the montage high | MONTAGE1 |
 | MACD fading ("Macdee is fading.") | Histogram (MACD minus signal) above 0 and down 3 finished bars in a row (`$MACDState` 2) | TestMACD |
-| MACD closed ("Macdee is closed.") | Histogram at or below 0 and not yet rising 2 finished bars in a row (`$MACDState` 3) | TestMACD |
+| MACD closed ("Macdee is closed.") | Histogram at or below 0 and not yet rising 2 bars in a row (`$MACDState` 3). The forming bar can count as the second rising bar (`$MACDLiveCurl` 1), which arms with a warning instead | TestMACD |
 | 9 EMA under the 20 EMA ("Nine is below the twenty.") | `$EMA9 < $EMA20` on the 1-minute chart, live values including the forming candle. Not checked when either reads 0 (no data). Added 2026-12-17: in the backtest and in the Sep–Dec 2026 live trades, these entries lost about 4× as much per trade (−0.41R against −0.11R) | TestEMAAlignment |
 | Below VWAP with no confirmation | Below VWAP and the curl check is blocked or cautious | TestVWAP, Test_Curl |
 
@@ -179,7 +179,7 @@ A symbol with no previous close (usually an IPO) shows a gap of 0, so it fails t
 
 **Spike arm.** `Setup Armed Spike` lifts the candle range, spike, near-the-high and MACD rules and needs 1M volume instead; see [Spike arm](#spike-arm-setup-armed-spike).
 
-**MACD.** The two MACD rules read the last 4 **finished** bars, so they only change when a bar closes. A closed MACD stays blocked while the histogram is still falling, and arms with a warning once it has risen 2 bars in a row. From second 40 of the minute, `TestMACD` also works out the same state with the forming bar as the newest bar (`$MACDLiveState`). That can **add** a block (the forming bar is about to close fading or closed) but never lift one: when the finished bars block and the forming bar wouldn't, Setup Armed still blocks and adds "Macdee may turn at the close.", so you know to press again after the close. Nothing is said while MACD has no data (`$MACDState` 0). The rules came from 32 trades between 2026-11-25 and 2026-12-01: the backside losers were entered while MACD was still open but fading, and on several the MACD crossed down during the entry bar. Setup Armed is only checked when pressed, so a MACD that turns after you arm doesn't disarm you.
+**MACD.** The two MACD rules read the last 4 **finished** bars. A closed MACD stays blocked while the histogram is still falling, and arms with a warning once it has risen 2 bars in a row. The second of those can be the forming bar: when the last finished bar rose and the forming bar is above it, `TestMACD` sets `$MACDLiveCurl` to 1 (at any second of the minute), the button shows orange "MACD Curling", and Setup Armed arms with "Macdee is closed but curling up. Candle not finished." This can come and go as price moves, and a first uptick alone stays blocked. Added 2026-12-24: waiting for the close could cost up to a minute, and in the 2019-2025 backtest these entries did about as well as the ones that already armed (−0.15R and −0.14R in the two periods, against −0.17R and −0.13R with MACD open). From second 40 of the minute, `TestMACD` also works out the same state with the forming bar as the newest bar (`$MACDLiveState`). That can **add** a block (the forming bar is about to close fading or closed) but never lift one: when the finished bars still block (fading, or closed without `$MACDLiveCurl`) and the forming bar wouldn't, Setup Armed blocks and adds "Macdee may turn at the close.", so you know to press again after the close. Nothing is said while MACD has no data (`$MACDState` 0). The rules came from 32 trades between 2026-11-25 and 2026-12-01: the backside losers were entered while MACD was still open but fading, and on several the MACD crossed down during the entry bar. Setup Armed is only checked when pressed, so a MACD that turns after you arm doesn't disarm you.
 
 ### Warnings (spoken, don't block)
 
@@ -189,7 +189,7 @@ A symbol with no previous close (usually an IPO) shows a gap of 0, so it fails t
 - Float of 20M up to 50M (`20 <= $Float < 50`): "High float."
 - Float marked as wrong with the Float button (`floatok_<SYM>` 1, float above 0): "Float override." in place of "High float."
 - Below VWAP
-- MACD closed but curling up (histogram rising 2 finished bars in a row, `$MACDState` 4): "Macdee is closed but curling up."
+- MACD closed but curling up (histogram rising 2 finished bars in a row, `$MACDState` 4): "Macdee is closed but curling up." When the second rising bar is still forming (`$MACDLiveCurl` 1): "Macdee is closed but curling up. Candle not finished."
 - Within 5% under the daily 200 EMA or SMA
 - Easy to borrow
 - 4-candle average range above 10% of price
@@ -248,6 +248,22 @@ It also cancels all open orders for the symbol first, and refuses to trade if yo
 
 Known limitation: DAS's script editor reports `missing ;` on the `TriggerOrder` line when you commit the hotkey. It still saves, and the stop is attached. Keep the line unquoted, as it is: a quoted version commits without the warning, but the order fails with "Create trigger order failed: No QTY defined!".
 
+### LimitEntry (limit buy at a clicked price)
+
+A resting limit buy with a fixed stop, for buying a dip to a price you pick. Arm, double-click the price on the chart (this fills in the montage price), then press the hotkey.
+
+- **Order:** 25 shares at the clicked price, rounded to the cent (`ARCA1L`, `DAY+`). The stop trigger is **$0.10** under it, with the stop-limit price $0.05 under that.
+- **Risk:** $0.15 a share including the offset, so 25 shares is always $3.75. Until the day's first win it buys 12 shares ($1.80) and stores `$LastEntryHalf=1`. The share counts are fixed, so change them if you change either distance.
+- **Refuses** when you hold a position, aren't armed, are spike-armed, have no price set, the price is above the ask (it would fill right away), or the stop would be at or above the bid.
+- It uses up the arm, cancels all open orders for the symbol first, and leaves the stop price in the montage price field, like `DynamicEntry`. To move the order, arm again, double-click the new price and press again.
+
+Known limitations:
+
+- The arming rules are checked when you arm, not when the order fills. Nothing cancels a resting order when conditions change, and `Setup Disarmed` doesn't cancel it.
+- Before you press the hotkey, `TestStop` treats the clicked price as a stop, so the stop and risk buttons and the R1/S1 lines don't show this order.
+- Not checked in DAS yet: whether the attached stop covers every share when the limit fills in pieces.
+- The editor reports `missing ;` on the `TriggerOrder` line, as for `DynamicEntry`.
+
 ### StaticEntry (fixed size)
 
 Buys a fixed 25 shares, with the stop-limit price $0.10 below the stop.
@@ -278,8 +294,8 @@ Buys 25 shares and creates a DAS alert named `StopTrigger` that runs the `Sell @
 | Control | Where | Behaviour |
 |---|---|---|
 | Arming required | `SetupArmed`, entry hotkeys | No entry without passing the non-negotiables. Each arm allows one entry. |
-| Fixed dollar risk | `DynamicEntry` | $3.75 planned risk, including the stop-limit offset |
-| Half size until the first win | `DynamicEntry`, `CheckForMultipleLosses` | $1.80 risk and 12 shares until the day's first rise in realized P&L (`$WonToday`). Setup Armed says "Half size until your first win." |
+| Fixed dollar risk | `DynamicEntry`, `LimitEntry` | $3.75 planned risk, including the stop-limit offset |
+| Half size until the first win | `DynamicEntry`, `LimitEntry`, `CheckForMultipleLosses` | $1.80 risk and 12 shares until the day's first rise in realized P&L (`$WonToday`). Setup Armed says "Half size until your first win." |
 | Position caps | Entry hotkeys | 25 shares and $2,000 |
 | Loss lockout | `CheckForMultipleLosses` | Each second, compares the account's realized P&L with the last value. A drop while flat counts as a loss (half a loss when the last entry was half size, `$LastEntryHalf`); any rise resets the count and sets `$WonToday`. At 2 losses it locks the montage and says "You'd rather take a break!": 2 full-size losers in a row, or 4 half-size losers before the first win. |
 | Spike arm at half risk | `SetupArmedSpike`, `DynamicEntry` | Only within 3 minutes of a spike and with 1M volume. Always $1.80 risk (12-share cap), the stop placed by the script 2c under a half dollar, 15c limit offset. |
@@ -337,7 +353,7 @@ All of these are in `Tests/`, except `Speak_Price_Action` and `Draw5MinEMA`, whi
 | `Speak_Price_Action` | 1s | — | Speech only |
 | `Test_MarketHours` | 1 min | `$MH` = `PM` (before 9:30), `MH`, `AH` (from 16:00) | — |
 | `TestDaily` | 1s, 1 min | `$D200SMA`, `$D200EMA`, `$D9EMA`, `$D20EMA` (cached per symbol) | `btn_dailyavgs` (red within 20% under the 200, orange below it, green ≥ 50% below it; above both 200s, green "Above Daily Avgs" when above the daily 9 or 20 EMA, red "Above 200, Below 9/20" when above neither) |
-| `TestMACD` | 1s, 1 min | `$MACDHist0`-`$MACDHist4` (histogram, MACD minus signal, for bars 0 to -4); `$MACD`, `$Signal` (last finished bar); `$MACDReady` (0 while any of the 4 finished bars reads exactly 0.000000 or is before the chart's first bar); `$MACDState` from the finished bars: 0 no data, 1 open, 2 fading (above 0 and down 3 bars in a row), 3 closed and not rising 2 bars, 4 closed and rising 2 bars; `$MACDLiveState`, the same with the forming bar as the newest, worked out only from second 40 of the minute (0 before that) | `btn_macd` shows the finished-bar state, or the forming bar's when that blocks and the finished bars don't: green "MACD Open", red "MACD Fading", red "MACD Closed", orange "MACD Curling", gray "MACD: No Data" |
+| `TestMACD` | 1s, 1 min | `$MACDHist0`-`$MACDHist4` (histogram, MACD minus signal, for bars 0 to -4); `$MACD`, `$Signal` (last finished bar); `$MACDReady` (0 while any of the 4 finished bars reads exactly 0.000000 or is before the chart's first bar); `$MACDState` from the finished bars: 0 no data, 1 open, 2 fading (above 0 and down 3 bars in a row), 3 closed and not rising 2 bars, 4 closed and rising 2 bars; `$MACDLiveState`, the same with the forming bar as the newest, worked out only from second 40 of the minute (0 before that); `$MACDLiveCurl`, 1 when `$MACDState` is 3 but the last finished bar rose and the forming bar is rising too (all minute) | `btn_macd` shows the finished-bar state, orange "MACD Curling" when `$MACDLiveCurl` is 1, or the forming bar's when that blocks and the finished bars don't: green "MACD Open", red "MACD Fading", red "MACD Closed", orange "MACD Curling", gray "MACD: No Data" |
 | `TestEMAAlignment` | 1s, 1 min | `$MOVINGAVGSALIGNED`, `$ABOVE9EMA`, `$EMA9`, `$EMA20` (Setup Armed blocks when the 9 is under the 20) | `btn_emas` (green when 9 > 20 > 200) |
 | `TestEMATrendState` | 1s, 1 min | `$EMA_TREND_STATE`: 1 up, 2 sideways, 3 down, 0 no data. Uptrend needs the 9 EMA up > 0.05% over 5 bars and the 20 EMA up > 0.10% over 10 bars. When the chart doesn't have that many bars yet (bars before its first bar read `"0"`), it compares with a shorter lookback: 9 EMA 5 -> 3 bars, 20 EMA 10 -> 5 -> 3 bars. With fewer than 3 bars it's 0 (no data). `$EMA_TREND_TEXT` is the button text; the button is written only when it differs from `$EMA_TREND_SHOWN`, so it doesn't flash every second. | `btn_ematrend` (green UPTREND, orange SIDEWAYS, red DOWNTREND, gray NO DATA) |
 | `TestFloat` | 1s | `$FLOAT` (millions) | `btn_float` (green under 20M, orange 20M to under 50M, red at 50M or more, orange "N/A" with no float data, orange "(OK'd)" when marked with the Float button). A float of 0 still passes the arming rule, with the spoken warning "No float data." |
@@ -431,8 +447,8 @@ DAS variables are global and not case-sensitive (`$SetupArmed` and `$SETUPARMED`
 | `$MH` | Test_MarketHours | `PM` / `MH` / `AH` |
 | `$CURRENT_BAR_TIME` | RunTests_Dispatch | Time of the current 1-minute bar |
 | `$Losses`, `$TEMPTOTAL` | CheckForMultipleLosses | Loss counter (a half-size loss adds 0.5) and last realized P&L |
-| `$WonToday` | CheckForMultipleLosses | 1 after the day's first rise in realized P&L; until then DynamicEntry and TestStop use half size |
-| `$LastEntryHalf` | DynamicEntry | 1 if the last entry sent was half size |
+| `$WonToday` | CheckForMultipleLosses | 1 after the day's first rise in realized P&L; until then DynamicEntry, LimitEntry and TestStop use half size |
+| `$LastEntryHalf` | DynamicEntry, LimitEntry | 1 if the last entry sent was half size |
 | `$SpikeArmed` | SetupArmedSpike (cleared by SetupArmed, SetupDisarmed, DynamicEntry) | 1 while armed with `Setup Armed Spike`; DynamicEntry and TestStop then use the spike entry |
 | `$SpikeMode` | SetupArmedSpike | 1 only while `Setup Armed Spike` runs `SpeakTestResults` |
 | `$selectedsymbol` | RunTests_Dispatch (also RunTests_Symb, on unpause) | The montage symbol last seen, used to detect a symbol change |
@@ -484,7 +500,7 @@ It then runs `SpeakTestResults`. If nothing blocks: `$SetupArmed=1`, `$ArmedSide
 | Price | $20 or under |
 | Volume | Under 1M today |
 | Opening volume | From 9:35: `$OPENRVOL` under 1 (9:30 to 9:35 against the last 4 days). No data (0) doesn't block. |
-| MACD | Fading or closed for the side being traded, with SmallCap's finished-bar and forming-bar rules |
+| MACD | Fading or closed for the side being traded, with SmallCap's finished-bar and forming-bar rules, except that the forming bar never lifts a block (no `$MACDLiveCurl`) |
 | 9 and 20 EMA | 9 under the 20 for a long, over it for a short |
 | VWAP | Wrong side of VWAP, unless the 9 is past the 20, the EMA trend goes the trade's way and `$ST_RVOL10` is at least 1 |
 

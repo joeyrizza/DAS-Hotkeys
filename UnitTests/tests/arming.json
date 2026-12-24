@@ -1354,6 +1354,72 @@
       }
     },
     {
+      "name": "Warns: MACD closed, last finished bar and forming bar rising (before :40)",
+      "run": [
+        "Setup Armed"
+      ],
+      "vars": {
+        "WONTODAY": 1,
+        "MPRICE": 8,
+        "AVERAGERANGE4": 0.1,
+        "AVERAGERANGE10": 0.2,
+        "SPREAD": 0.03,
+        "REVERSAL": 1,
+        "MACDSTATE": 3,
+        "MACDLIVESTATE": 0,
+        "MACDLIVECURL": 1
+      },
+      "expect": {
+        "speech": [
+          "Macdee is closed but curling up. Candle not finished.",
+          "Setup armed."
+        ],
+        "vars": {
+          "SETUPARMED": 1,
+          "OKTOARM": 1
+        },
+        "buttons": {
+          "CHART1.btn_arm": {
+            "text": "Disarm Setup",
+            "bkcolor": "orange"
+          }
+        }
+      }
+    },
+    {
+      "name": "Warns: MACD closed, last finished bar and forming bar rising (from :40, no heads-up line)",
+      "run": [
+        "Setup Armed"
+      ],
+      "vars": {
+        "WONTODAY": 1,
+        "MPRICE": 8,
+        "AVERAGERANGE4": 0.1,
+        "AVERAGERANGE10": 0.2,
+        "SPREAD": 0.03,
+        "REVERSAL": 1,
+        "MACDSTATE": 3,
+        "MACDLIVESTATE": 4,
+        "MACDLIVECURL": 1
+      },
+      "expect": {
+        "speech": [
+          "Macdee is closed but curling up. Candle not finished.",
+          "Setup armed."
+        ],
+        "vars": {
+          "SETUPARMED": 1,
+          "OKTOARM": 1
+        },
+        "buttons": {
+          "CHART1.btn_arm": {
+            "text": "Disarm Setup",
+            "bkcolor": "orange"
+          }
+        }
+      }
+    },
+    {
       "name": "MACD open arms without a MACD line",
       "run": [
         "Setup Armed"

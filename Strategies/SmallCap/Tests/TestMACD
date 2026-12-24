@@ -8,6 +8,9 @@
 //$MACDLiveState is the same with the forming bar as the newest bar
 //(bars 0 to -3). It's only worked out from second 40 of the bar, and
 //Setup Armed only uses it to add a block, never to lift one.
+//$MACDLiveCurl is 1 when the finished bars say closed (3) but the last
+//finished bar rose and the forming bar is rising too. Worked out all
+//minute; it lifts the closed block, with a warning.
 //The histogram is MACD minus signal. Round(x,6) keeps all 6 decimals
 //(DAS only shows 4 when a number is displayed).
 
@@ -114,9 +117,17 @@ if($MACDReady==1 && $MACDLiveReady==1 && GetSecond()%60>=40){
   }
 }
 
-// The button shows the stricter state: the forming bar's only when it
-// blocks and the finished bars don't
+// Closed, but the last finished bar rose and the forming bar is rising too
+$MACDLiveCurl=0;
+if($MACDState==3 && $MACDLiveReady==1 && $MACDHist0>$MACDHist1 && $MACDHist1>$MACDHist2){
+  $MACDLiveCurl=1;
+}
+
+// The button shows what Setup Armed would do: the finished bars' state,
+// curling when the forming bar lifts a closed block, or the forming bar's
+// state when it blocks and the finished bars don't
 $MACDShowState=$MACDState;
+if($MACDLiveCurl==1){ $MACDShowState=4; }
 if(($MACDState==1 || $MACDState==4) && ($MACDLiveState==2 || $MACDLiveState==3)){
   $MACDShowState=$MACDLiveState;
 }

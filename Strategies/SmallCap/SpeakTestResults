@@ -50,11 +50,12 @@ if($SpikeMode!=1 && $MONTAGE1.Hi-.10 <= $MPRICE){
   return;
 }
 //MACD (TestMACD sets $MACDState from the finished bars and, from second 40,
-//$MACDLiveState from the forming bar. The forming bar can add a block but
-//never lift one.) Not checked in spike mode: in the first candles of a spike
+//$MACDLiveState from the forming bar, which can add a block. $MACDLiveCurl
+//lifts the closed block when the last finished bar and the forming bar are
+//both rising.) Not checked in spike mode: in the first candles of a spike
 //MACD is worked out mostly from the bars before it.
 if($SpikeMode!=1){
-  if($MACDState==2 || $MACDState==3){
+  if($MACDState==2 || ($MACDState==3 && $MACDLiveCurl!=1)){
     if($MACDState==2){
       Speak("Macdee is fading.");
     } else {
@@ -120,6 +121,10 @@ Speak("Price is below veewap");
 //MACD closed but rising for 2 finished bars
 if($SpikeMode!=1 && $MACDState==4){
   Speak("Macdee is closed but curling up.");
+}
+//MACD closed, last finished bar rose and the forming bar is rising too
+if($SpikeMode!=1 && $MACDLiveCurl==1){
+  Speak("Macdee is closed but curling up. Candle not finished.");
 }
 
  // 200 EMA / SMA proximity warning

@@ -83,6 +83,7 @@ Create the custom buttons on Chart1 and LADDER1 with the names in the README, an
 | **Setup Armed Spike** | A stock is spiking on news and the normal arm is blocked | A special arm for the first 3 minutes after a spike: fewer rules, needs 1M volume, and the buy uses **half risk** with the stop set for you. While it's armed, the chart's armed bar reads "Spike Setup Armed." in hot pink instead of the red "Setup Armed.". See [Spike arm](README.md#spike-arm-setup-armed-spike). |
 | **Setup Disarmed** | You changed your mind | Cancels the arm and removes the target and stop lines. |
 | **DynamicEntry** | Armed, and it's time to buy | Buys at the ask with a size based on your stop, and attaches the stop order. Uses up the arm. |
+| **LimitEntry** | Armed, and you want to buy a dip at your own price | Double-click the price on the chart first. Places a limit buy there with a stop 10¢ under it. Uses up the arm. The order stays open until it fills or you cancel it. |
 | **SellPortionAsk** | In a trade, taking profit | In profit: sells 75% at the ask and moves the stop on the rest to breakeven. Not in profit: sells everything. |
 | **SellPortion** | Taking profit fast | Sells 75% right away (a little under the bid) and moves the stop on the rest to breakeven. |
 | **Sell @ Ask** | Getting out in profit | Sells everything at the ask (watch it fill: the stop is cancelled first). |
@@ -167,7 +168,7 @@ The full lists are under [Arming rules](README.md#arming-rules-speaktestresults)
 | "Scripts running too long" and the tests stop | DAS disabled the timer script. Re-enable it; the `ShowDispatchTiming` hotkey shows what ran long. |
 | "Invalid Shares!" on a buy | The stop is so wide the size rounds to 0 shares (the Risk button shows "No Shares"). Use a closer stop or skip the trade. |
 | Float says too high on a stock that just reverse-split | DAS sometimes has the wrong float. Click the Float button to mark it as wrong for that stock. |
-| DAS says `missing ;` when saving DynamicEntry | Expected. It still saves and the stop is still attached; don't "fix" the line. |
+| DAS says `missing ;` when saving DynamicEntry or LimitEntry | Expected. It still saves and the stop is still attached; don't "fix" the line. |
 | A single share left after a partial | DAS rounds share counts down. Sell it by hand. |
 
 ---

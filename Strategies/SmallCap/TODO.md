@@ -1,5 +1,9 @@
 # SmallCap: running list
 
+## Check in DAS
+
+- [ ] **LimitEntry: does the attached stop cover a partial fill?** (added 2026-12-24). In the simulator, place a limit that fills in pieces and check the stop order's share count after the first fill and after the last. Don't use it live until this is known.
+
 ## Fix later
 
 - [ ] **A blocked re-press leaves the setup armed** (found 2026-12-24, confirmed in the simulator). Press Setup Armed (Alt+O) while already armed, and if a rule now blocks, it says "Non-Negotiable." and the button goes back to "Arm Setup", but `$SetupArmed` stays 1 and `DynamicEntry` still buys. `SetupArmedSpike` has the same gap. The Arm button isn't affected (it disarms when armed). Fix: add `$SetupArmed=0;` to the blocked (`else`) part of `SetupArmed` and `SetupArmedSpike`, with a test in `UnitTests/tests/arming.json`. Until then: after hearing "Non-Negotiable." on a re-press, use Setup Disarmed.

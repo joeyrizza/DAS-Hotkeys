@@ -424,6 +424,76 @@
           "CHART1.btn_riskpershare": { "text": "Risk/Share: 0.57" }
         }
       }
+    },
+    {
+      "name": "LimitEntry: armed, 11.60 -> buys 25 at 11.60 with the stop 10c under",
+      "run": ["LimitEntry"],
+      "vars": {"SETUPARMED":1,"SPIKEARMED":0,"WONTODAY":1},
+      "montage": {"Pos":0,"Price":11.6},
+      "expect": {"activity":["CXL ALLSYMB","BUY 25 ARCA1L @ 11.6 DAY+","TRIGGER SELL Pos STOP LIMITP stop 11.5 @ 11.45 DAY+"],"speech":["Limit buy 11.6"],"vars":{"SETUPARMED":0,"LASTENTRYHALF":0}}
+    },
+    {
+      "name": "LimitEntry: before the first win of the day, 12 shares",
+      "run": ["LimitEntry"],
+      "vars": {"SETUPARMED":1,"SPIKEARMED":0,"WONTODAY":0},
+      "montage": {"Pos":0,"Price":11.6},
+      "expect": {"activity":["CXL ALLSYMB","BUY 12 ARCA1L @ 11.6 DAY+","TRIGGER SELL Pos STOP LIMITP stop 11.5 @ 11.45 DAY+"],"vars":{"SETUPARMED":0,"LASTENTRYHALF":1}}
+    },
+    {
+      "name": "LimitEntry: a clicked price with extra decimals is rounded to the cent",
+      "run": ["LimitEntry"],
+      "vars": {"SETUPARMED":1,"SPIKEARMED":0,"WONTODAY":1},
+      "montage": {"Pos":0,"Price":11.6037},
+      "expect": {"activity":["CXL ALLSYMB","BUY 25 ARCA1L @ 11.6 DAY+","TRIGGER SELL Pos STOP LIMITP stop 11.5 @ 11.45 DAY+"]}
+    },
+    {
+      "name": "LimitEntry: a price at the ask is allowed when the stop is under the bid",
+      "run": ["LimitEntry"],
+      "vars": {"SETUPARMED":1,"SPIKEARMED":0,"WONTODAY":1},
+      "montage": {"Pos":0,"Bid":11.8,"Price":11.85},
+      "expect": {"activity":["CXL ALLSYMB","BUY 25 ARCA1L @ 11.85 DAY+","TRIGGER SELL Pos STOP LIMITP stop 11.75 @ 11.7 DAY+"]}
+    },
+    {
+      "name": "LimitEntry: blocked above the ask",
+      "run": ["LimitEntry"],
+      "vars": {"SETUPARMED":1,"SPIKEARMED":0,"WONTODAY":1},
+      "montage": {"Pos":0,"Price":11.9},
+      "expect": {"activity":[],"speech":["Limit is above the ask."],"vars":{"SETUPARMED":1}}
+    },
+    {
+      "name": "LimitEntry: blocked when a wide spread puts the stop at or above the bid",
+      "run": ["LimitEntry"],
+      "vars": {"SETUPARMED":1,"SPIKEARMED":0,"WONTODAY":1},
+      "montage": {"Pos":0,"Price":11.84},
+      "expect": {"activity":[],"speech":["Stop is above Bid price"],"vars":{"SETUPARMED":1}}
+    },
+    {
+      "name": "LimitEntry: blocked with no price set",
+      "run": ["LimitEntry"],
+      "vars": {"SETUPARMED":1,"SPIKEARMED":0,"WONTODAY":1},
+      "montage": {"Pos":0,"Price":0},
+      "expect": {"activity":[],"speech":["No limit price set."],"vars":{"SETUPARMED":1}}
+    },
+    {
+      "name": "LimitEntry: blocked when not armed",
+      "run": ["LimitEntry"],
+      "vars": {"SETUPARMED":0,"SPIKEARMED":0,"WONTODAY":1},
+      "montage": {"Pos":0,"Price":11.6},
+      "expect": {"activity":[],"speech":["Setup is not armed."],"vars":{"SETUPARMED":0}}
+    },
+    {
+      "name": "LimitEntry: blocked when spike-armed",
+      "run": ["LimitEntry"],
+      "vars": {"SETUPARMED":1,"SPIKEARMED":1,"WONTODAY":1},
+      "montage": {"Pos":0,"Price":11.6},
+      "expect": {"activity":[],"speech":["Spike is armed. Use the spike entry."],"vars":{"SETUPARMED":1}}
+    },
+    {
+      "name": "LimitEntry: blocked when already in a position",
+      "run": ["LimitEntry"],
+      "vars": {"SETUPARMED":1,"SPIKEARMED":0,"WONTODAY":1},
+      "montage": {"Pos":10,"Price":11.6},
+      "expect": {"activity":[],"speech":["Position is not flat"],"vars":{"SETUPARMED":1}}
     }
   ]
 }

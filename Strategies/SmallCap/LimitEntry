@@ -1,0 +1,58 @@
+//LimitEntry: limit buy at the price double-clicked on the chart, stop a fixed 10c under it.
+//Runs on: its own hotkey. Arm first, double-click the price, press the key.
+//The arming rules are checked when you arm, not when the order fills.
+$LimitPrice=Round($MONTAGE1.Price,2);
+$LimitStopDistance=.10;
+$StopLimitPriceOffset=.05;
+//10c stop + 5c offset = 15c a share, so the full share count is always 1R.
+//If either distance changes, change the share counts too.
+//Half size until the first win of the day, as in DynamicEntry.
+$FinalShareCount=25;
+$HalfSize=0;
+if($WonToday!=1){
+    $FinalShareCount=12;
+    $HalfSize=1;
+}
+
+if($MONTAGE1.Pos > 0){
+    Speak("Position is not flat");
+    return;
+}
+if($SetupArmed==0){
+    Speak("Setup is not armed.");
+    return;
+}
+if($SpikeArmed==1){
+    Speak("Spike is armed. Use the spike entry.");
+    return;
+}
+if($LimitPrice <= 0){
+    Speak("No limit price set.");
+    return;
+}
+//Above the ask it would fill right away
+if($LimitPrice > $MONTAGE1.Ask){
+    Speak("Limit is above the ask.");
+    return;
+}
+$SelectedStopPrice=Round($LimitPrice-$LimitStopDistance,2);
+if($SelectedStopPrice >= $MONTAGE1.Bid){
+    Speak("Stop is above Bid price");
+    return;
+}
+
+$SetupArmed=0;
+$MONTAGE1.CXL ALLSYMB;
+$MONTAGE1.Share=$FinalShareCount;
+$MONTAGE1.ROUTE="ARCA1L";
+$MONTAGE1.Price=$LimitPrice;
+$MONTAGE1.TIF="DAY+";
+$MONTAGE1.BUY=Send;
+//For the loss lockout: a half-size loss counts as half a loss
+$LastEntryHalf=$HalfSize;
+
+//DAS's editor reports "missing ;" on this line, but saves it and it works (a quoted string fails: "No QTY defined!")
+$StopLimitPrice=Round($SelectedStopPrice-$StopLimitPriceOffset,2);
+$MONTAGE1.TriggerOrder=RT:STOP STOPTYPE:LIMITP PX:$StopLimitPrice ACT:SELL STOPPRICE:$SelectedStopPrice QTY:Pos TIF:DAY+;
+$MONTAGE1.Price=$SelectedStopPrice;
+Speak("Limit buy " + $LimitPrice);

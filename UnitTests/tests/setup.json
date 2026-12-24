@@ -102,7 +102,7 @@
       "second": 27685,
       "run": ["TestMACD"],
       "expect": {
-        "vars": { "MACDSTATE": 3, "MACDLIVESTATE": 0 },
+        "vars": { "MACDSTATE": 3, "MACDLIVESTATE": 0, "MACDLIVECURL": 0 },
         "buttons": { "CHART1.btn_macd": { "text": "MACD Closed", "bkcolor": "red" } }
       }
     },
@@ -140,14 +140,25 @@
       }
     },
     {
-      "name": "MACD: TRUG 09:27:50, finished bars closed and falling, forming bar curling: stays Closed (the forming bar never lifts a block)",
+      "name": "MACD: TRUG 09:27:50, finished bars closed, last finished bar and forming bar rising: Curling in orange",
       "fixture": "TRUG_20261201_0943",
       "until": "09:27",
       "second": 34070,
       "run": ["TestMACD"],
       "expect": {
-        "vars": { "MACDSTATE": 3, "MACDLIVESTATE": 4 },
-        "buttons": { "CHART1.btn_macd": { "text": "MACD Closed", "bkcolor": "red" } }
+        "vars": { "MACDSTATE": 3, "MACDLIVESTATE": 4, "MACDLIVECURL": 1 },
+        "buttons": { "CHART1.btn_macd": { "text": "MACD Curling", "bkcolor": "orange" } }
+      }
+    },
+    {
+      "name": "MACD: TRUG 09:27:10, the same before :40: Curling in orange",
+      "fixture": "TRUG_20261201_0943",
+      "until": "09:27",
+      "second": 34030,
+      "run": ["TestMACD"],
+      "expect": {
+        "vars": { "MACDSTATE": 3, "MACDLIVESTATE": 0, "MACDLIVECURL": 1 },
+        "buttons": { "CHART1.btn_macd": { "text": "MACD Curling", "bkcolor": "orange" } }
       }
     },
     {
