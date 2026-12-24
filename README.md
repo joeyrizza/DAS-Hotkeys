@@ -18,7 +18,7 @@ These are plain DAS script files with no file extension. They don't run from thi
 |---|---|---|
 | `Strategies/SmallCap/` | `Hotkey.htk` | Live. Everything in this README except [LargeCap](#largecap) and the legacy section describes these scripts, and script paths below are relative to this folder. |
 | `Strategies/DynamicSizingBeta/` | None | Not in use. See [Legacy: DynamicSizingBeta/](#legacy-dynamicsizingbeta). |
-| `Strategies/LargeCap/` | `Hotkey-largecap.htk` | Being built: opening range buttons and arming so far. See [LargeCap](#largecap). Not for trading yet. |
+| `Strategies/LargeCap/` | `Hotkey-largecap.htk` | Being built: opening range buttons, arming and the entry so far. See [LargeCap](#largecap). Not for trading yet. |
 
 ---
 
@@ -462,7 +462,7 @@ These hotkeys are called but aren't in this repo: `CatalystButtonColor` (from Ru
 
 ## LargeCap
 
-In `Strategies/LargeCap/`. Being built: there is no entry or exit script yet, and the tests that feed the arming rules haven't been brought over. The agreed rules and the open checks are in [Strategies/LargeCap/TODO.md](Strategies/LargeCap/TODO.md).
+In `Strategies/LargeCap/`. Being built: there are no exit scripts yet, and the tests that feed the arming rules haven't been brought over. The agreed rules and the open checks are in [Strategies/LargeCap/TODO.md](Strategies/LargeCap/TODO.md).
 
 ### Arming, long and short
 
@@ -491,6 +491,22 @@ It then runs `SpeakTestResults`. If nothing blocks: `$SetupArmed=1`, `$ArmedSide
 **Warnings,** in order: half size until the first win; after 10:30; opening volume missing, under 1x (before 9:35) or under 2x; gap under 2% either way; wrong side of VWAP; MACD closed but curling; a daily 200 within 5% in the way; extended (4 average candles or more from the 9 EMA, the trade's way); trend sideways or against the trade; spread over 0.1% ("moderate") or 0.2% ("wide") of price; catalyst orange (poor or old news) or red (no news).
 
 Not used: float, borrow/SSR, patterns and reversal, near the high, and candle size limits.
+
+### DynamicEntry, long and short
+
+One hotkey for both sides. The side is the one stored when arming (`$ArmedSide`), never worked out from this press.
+
+| | Long | Short |
+|---|---|---|
+| Entry | Limit buy at the ask | Limit sell at the bid |
+| Stop must be | Below the bid | Above the ask |
+| Attached stop | Sell stop-limit, limit under the stop | Buy stop-limit, limit over the stop |
+
+- **Limit offset:** 0.1% of the entry price, at least $0.05 (SmallCap uses a flat $0.05).
+- **Size:** risk per share is the stop distance plus the offset. Same limits as SmallCap: $3.75, 25 shares, $2,000, and half size (12 shares, $1.80) until the first win. Shares round down; a stop too wide for one share sends 0 shares, which DAS rejects.
+- **Refuses,** with a spoken reason and without using up the arm: any position in the symbol, not armed, armed by SmallCap, stop missing or on the wrong side, or 5 cents or less from the entry.
+- **After an entry:** the arm is used up, `$PosSide` (1 or -1) and `$PosSideSymbol` record what was entered, and `$LastEntryHalf` is set for the loss lockout. DAS forgets these on a restart.
+- **Not confirmed in DAS yet:** that the attached stop works for a short (`ACT:BUY` with `QTY:Pos`). See the to-do list.
 
 ### Opening range buttons
 

@@ -1,0 +1,96 @@
+//DynamicEntry (LargeCap): buys or shorts with fixed dollar risk, and attaches the stop.
+//Runs on: the entry hotkey.
+//The side comes from Setup Armed ($ArmedSide: 1 long, -1 short), never from this press:
+//if the stop has moved to the other side of the price, nothing is sent.
+$MaxShares=25;
+//Half size until the first win of the day (shared with SmallCap)
+$HalfSize=0;
+if($WonToday!=1){
+    $MaxShares=12;
+    $HalfSize=1;
+}
+$MaxPositionVal=2000;
+$MinimumAllowedStopDistance=.05;
+$MaximumRiskPerTrade=($MaxShares * .15);
+$SelectedStopPrice=$MONTAGE1.Price;
+$Route="ARCA1L";
+
+//Not flat: long or short, whichever sign DAS uses for a short
+if($MONTAGE1.Pos != 0){
+    Speak("Position is not flat");
+    return;
+}
+
+if($SetupArmed!=1){
+    Speak("You cannot trade just because you feel like trading. You must first explicitly declare that you have identified a setup.");
+    return;
+}
+
+if($ArmedStrategy!="LargeCap" || ($ArmedSide!=1 && $ArmedSide!=-1)){
+    Speak("Not armed for large cap. Arm again.");
+    return;
+}
+
+//The stop must still be on the side that was armed
+if($ArmedSide==1 && ($SelectedStopPrice<=0 || $SelectedStopPrice>=$MONTAGE1.Bid)){
+    Speak("Armed long, but the stop is not below the bid.");
+    return;
+}
+if($ArmedSide==-1 && $SelectedStopPrice<=$MONTAGE1.Ask){
+    Speak("Armed short, but the stop is not above the ask.");
+    return;
+}
+
+//A long buys at the ask, a short sells at the bid
+$EntryPrice=$MONTAGE1.Ask;
+if($ArmedSide==-1){
+    $EntryPrice=$MONTAGE1.Bid;
+}
+
+$TechnicalStopDistance=($EntryPrice-$SelectedStopPrice)*$ArmedSide;
+if($TechnicalStopDistance <= $MinimumAllowedStopDistance){
+    Speak("Stop is too close");
+    return;
+}
+
+//Stop-limit offset: 0.1% of the price, at least 5 cents
+$StopLimitPriceOffset=Round($EntryPrice*.001,2);
+if($StopLimitPriceOffset<.05){
+    $StopLimitPriceOffset=.05;
+}
+$StopLimitPrice=Round($SelectedStopPrice-$StopLimitPriceOffset*$ArmedSide,2);
+
+//Shares: Round() with no decimals drops the fraction
+$EffectiveRiskPerShare=$TechnicalStopDistance+$StopLimitPriceOffset;
+$FinalShareCount=Round($MaximumRiskPerTrade/$EffectiveRiskPerShare);
+if($FinalShareCount > $MaxShares){
+    $FinalShareCount=$MaxShares;
+}
+if($EntryPrice*$FinalShareCount > $MaxPositionVal){
+    $FinalShareCount=Round($MaxPositionVal/$EntryPrice);
+}
+
+//One entry per arm. $PosSide tells the exits which side is held.
+$PosSide=$ArmedSide;
+$PosSideSymbol=$MONTAGE1.Symbol;
+$SetupArmed=0;
+$ArmedSide=0;
+$ArmedStrategy="";
+
+$MONTAGE1.CXL ALLSYMB;
+$MONTAGE1.Share=$FinalShareCount;
+$MONTAGE1.ROUTE=$Route;
+$MONTAGE1.Price=$EntryPrice;
+$MONTAGE1.TIF="DAY+";
+//DAS's editor reports "missing ;" on the TriggerOrder lines, but saves them and they
+//work (a quoted string fails: "No QTY defined!")
+if($PosSide==1){
+    $MONTAGE1.BUY=Send;
+    $MONTAGE1.TriggerOrder=RT:STOP STOPTYPE:LIMITP PX:$StopLimitPrice ACT:SELL STOPPRICE:$SelectedStopPrice QTY:Pos TIF:DAY+;
+} else {
+    $MONTAGE1.SELL=Send;
+    $MONTAGE1.TriggerOrder=RT:STOP STOPTYPE:LIMITP PX:$StopLimitPrice ACT:BUY STOPPRICE:$SelectedStopPrice QTY:Pos TIF:DAY+;
+}
+//For the loss lockout: a half-size loss counts as half a loss
+$LastEntryHalf=$HalfSize;
+$MONTAGE1.Price=$SelectedStopPrice;

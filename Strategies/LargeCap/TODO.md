@@ -12,6 +12,7 @@ Started 2026-12-24. Being built; **don't trade with `Hotkey-largecap.htk` yet**:
 
   This decides how the exits tell a short from a long. If they can't, `Sell @ Bid` would add to a short instead of closing it.
 - [ ] **Does `$MONTAGE1.SELL=Send;` while flat open a short?** Send 1 share. Note any message about borrowing or SSR.
+- [ ] **Does a short entry get its stop attached?** With `DynamicEntry` pasted, short a small size and check that a buy stop-limit appears above the entry, for the right number of shares. It uses `ACT:BUY` and `QTY:Pos`, which has only been used for longs so far. Do this before any live short.
 - [ ] **How far back does the `Chart5` window go?** The opening volume rule needs today plus the last 4 trading days.
 - [ ] **Opening range buttons:** paste `DrawOpeningRange` and `CleanupLines_OpeningRange` as hotkeys and `DrawOR5` / `DrawOR15` / `DrawOR30` / `DrawOR60` into four Chart1 buttons. Check:
   - the prices against the chart, on a stock with overnight trades;
@@ -37,7 +38,7 @@ Started 2026-12-24. Being built; **don't trade with `Hotkey-largecap.htk` yet**:
 
 - **Setups:** opening range breaks, and pullbacks to the 9 EMA or VWAP.
 - **Direction:** the same `DynamicEntry` key buys or shorts. A stop above the price means short. The side is fixed when arming ("Armed. Long." / "Armed. Short."), and the entry refuses if the stop has moved to the other side.
-- **Risk:** as SmallCap: $3.75, 25 shares, $2,000. Half size until the first win and the two-loss lockout are shared by both strategies. A stop too wide for 1 share gives 0 shares, which DAS rejects; that's fine.
+- **Risk:** as SmallCap: $3.75, 25 shares, $2,000. The stop-limit offset is 0.1% of the price, at least $0.05. Half size until the first win and the two-loss lockout are shared by both strategies. A stop too wide for 1 share gives 0 shares, which DAS rejects; that's fine.
 - **Exits:** as SmallCap (75% partial, breakeven stop on the rest), in whole shares, and working for shorts too.
 
 ## Not built yet
@@ -45,7 +46,8 @@ Started 2026-12-24. Being built; **don't trade with `Hotkey-largecap.htk` yet**:
 - [ ] Leave the candle-size auto-disarm ("Candle size too large.") and the spike code out of LargeCap's `TestExtended`.
 - [ ] Opening volume test (`$OPENRVOL`), once the `Chart5` history is known.
 - [x] Arming: `SetupArmed` and `SpeakTestResults` (added 2026-12-24, tested in the simulator only).
-- [ ] `DynamicEntry`, `TestStop`, `SetupDisarmed` (it must also clear `$ArmedSide`) and the exits. To be proposed before they're added.
+- [x] `DynamicEntry` for longs and shorts (added 2026-12-24, tested in the simulator only). Sets `$PosSide` / `$PosSideSymbol` for the exits.
+- [ ] `TestStop`, `SetupDisarmed` (it must also clear `$ArmedSide`) and the exits. To be proposed before they're added.
 - [ ] Bring over the shared tests and dispatchers from SmallCap. Arming reads their results, so it blocks on volume until they run.
 - [ ] Show which strategy is loaded on `btn_armed`, and refuse to enter on an arm from the other strategy.
 - [ ] The Max Loss Failsafe alert runs `Sell @ Bid`, so that hotkey must cover shorts before any short is traded.
