@@ -1,0 +1,14 @@
+//Removes every line DrawOpeningRange draws, for all four range lengths.
+//Runs on: DrawOpeningRange, before drawing
+$C="PMH" + $CHART1.Symbol;$L=$CHART1.GetTrendLine($C);if (isobj($L)){$L.delete();}
+$C="PML" + $CHART1.Symbol;$L=$CHART1.GetTrendLine($C);if (isobj($L)){$L.delete();}
+$C="PDH" + $CHART1.Symbol;$L=$CHART1.GetTrendLine($C);if (isobj($L)){$L.delete();}
+$C="PDL" + $CHART1.Symbol;$L=$CHART1.GetTrendLine($C);if (isobj($L)){$L.delete();}
+$C="5m High" + $CHART1.Symbol;$L=$CHART1.GetTrendLine($C);if (isobj($L)){$L.delete();}
+$C="5m Low" + $CHART1.Symbol;$L=$CHART1.GetTrendLine($C);if (isobj($L)){$L.delete();}
+$C="15m High" + $CHART1.Symbol;$L=$CHART1.GetTrendLine($C);if (isobj($L)){$L.delete();}
+$C="15m Low" + $CHART1.Symbol;$L=$CHART1.GetTrendLine($C);if (isobj($L)){$L.delete();}
+$C="30m High" + $CHART1.Symbol;$L=$CHART1.GetTrendLine($C);if (isobj($L)){$L.delete();}
+$C="30m Low" + $CHART1.Symbol;$L=$CHART1.GetTrendLine($C);if (isobj($L)){$L.delete();}
+$C="60m High" + $CHART1.Symbol;$L=$CHART1.GetTrendLine($C);if (isobj($L)){$L.delete();}
+$C="60m Low" + $CHART1.Symbol;$L=$CHART1.GetTrendLine($C);if (isobj($L)){$L.delete();}

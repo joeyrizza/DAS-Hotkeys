@@ -1,0 +1,84 @@
+{
+  "strategy": "LargeCap",
+  "fixture": "XPON_20261214_1004",
+  "tests": [
+    {
+      "name": "5 minute button (XPON 10:04)",
+      "run": ["DrawOR5"],
+      "expect": {
+        "lines": { "PMHXPON": 4.43, "PMLXPON": 2.56, "PDHXPON": 2.52, "PDLXPON": 2.25, "5m HighXPON": 2.94, "5m LowXPON": 2.75 },
+        "speech": [],
+        "orders": 0
+      }
+    },
+    {
+      "name": "15 minute button (XPON 10:04)",
+      "run": ["DrawOR15"],
+      "expect": {
+        "lines": { "PMHXPON": 4.43, "PMLXPON": 2.56, "PDHXPON": 2.52, "PDLXPON": 2.25, "15m HighXPON": 2.94, "15m LowXPON": 2.56 },
+        "speech": []
+      }
+    },
+    {
+      "name": "30 minute button (XPON 10:04)",
+      "run": ["DrawOR30"],
+      "expect": {
+        "lines": { "PMHXPON": 4.43, "PMLXPON": 2.56, "PDHXPON": 2.52, "PDLXPON": 2.25, "30m HighXPON": 2.94, "30m LowXPON": 2.5 },
+        "speech": []
+      }
+    },
+    {
+      "name": "60 minute button before 10:30: draws the range so far, and says it isn't finished (XPON 10:04)",
+      "run": ["DrawOR60"],
+      "expect": {
+        "lines": { "PMHXPON": 4.43, "PMLXPON": 2.56, "PDHXPON": 2.52, "PDLXPON": 2.25, "60m HighXPON": 2.94, "60m LowXPON": 2.5 },
+        "speech": ["60 minute range is not finished."]
+      }
+    },
+    {
+      "name": "60 minute button after 10:30, with minutes that have no bar (WIMI 12:00)",
+      "fixture": "WIMI_20261217_1200",
+      "run": ["DrawOR60"],
+      "expect": {
+        "lines": { "PMHWIMI": 2.8, "PMLWIMI": 0.384, "PDHWIMI": 0.445, "PDLWIMI": 0.3375, "60m HighWIMI": 1.61, "60m LowWIMI": 1.1 },
+        "speech": []
+      }
+    },
+    {
+      "name": "Another button replaces the lines; the same one doesn't double them",
+      "run": ["DrawOR5", "DrawOR15", "DrawOR15"],
+      "expect": {
+        "lines": { "PMHXPON": 4.43, "PMLXPON": 2.56, "PDHXPON": 2.52, "PDLXPON": 2.25, "15m HighXPON": 2.94, "15m LowXPON": 2.56 }
+      }
+    },
+    {
+      "name": "Overnight bars before 4:00 aren't premarket (PPCB: overnight low 3.38, premarket low 3.55)",
+      "fixture": "PPCB_20261217_1200",
+      "run": ["DrawOR5"],
+      "expect": {
+        "lines": { "PMHPPCB": 5.7, "PMLPPCB": 3.55, "PDHPPCB": 4, "PDLPPCB": 3.12, "5m HighPPCB": 5.52, "5m LowPPCB": 4.68 }
+      }
+    },
+    {
+      "name": "Premarket: only premarket and prior day, the evening before isn't mixed in (ICCM 08:55)",
+      "fixture": "ICCM_20261210_0855",
+      "run": ["DrawOR5"],
+      "expect": {
+        "lines": { "PMHICCM": 1.6499, "PMLICCM": 0.9605, "PDHICCM": 1.1495, "PDLICCM": 0.97 },
+        "speech": ["5 minute range is not finished."]
+      }
+    },
+    {
+      "name": "09:34:59 is too early for the 5 minute range",
+      "run": ["DrawOR5"],
+      "second": 34499,
+      "expect": { "speech": ["5 minute range is not finished."] }
+    },
+    {
+      "name": "09:35:00 is not",
+      "run": ["DrawOR5"],
+      "second": 34500,
+      "expect": { "speech": [] }
+    }
+  ]
+}

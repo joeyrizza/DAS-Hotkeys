@@ -16,10 +16,9 @@ These are plain DAS script files with no file extension. They don't run from thi
 
 | Folder | DAS hotkey file | Status |
 |---|---|---|
-| `Strategies/SmallCap/` | `Hotkey.htk` | Live. Everything in this README describes these scripts, and script paths below are relative to this folder. |
+| `Strategies/SmallCap/` | `Hotkey.htk` | Live. Everything in this README except [LargeCap](#largecap) and the legacy section describes these scripts, and script paths below are relative to this folder. |
 | `Strategies/DynamicSizingBeta/` | None | Not in use. See [Legacy: DynamicSizingBeta/](#legacy-dynamicsizingbeta). |
-
-A LargeCap strategy is planned and has no scripts here yet.
+| `Strategies/LargeCap/` | `Hotkey-largecap.htk` | Being built: opening range buttons and arming so far. See [LargeCap](#largecap). Not for trading yet. |
 
 ---
 
@@ -37,6 +36,7 @@ A LargeCap strategy is planned and has no scripts here yet.
 - [Button scripts](#button-scripts)
 - [Shared global variables](#shared-global-variables)
 - [Hotkey names vs. filenames](#hotkey-names-vs-filenames)
+- [LargeCap](#largecap)
 - [Legacy: DynamicSizingBeta/](#legacy-dynamicsizingbeta)
 - [DAS behaviour to know](#das-behaviour-to-know)
 - [Deploying changes](#deploying-changes)
@@ -457,6 +457,64 @@ Most filenames match the DAS hotkey name that `exechotkey()` calls. These don't:
 | `Sell @ Ask` | `Sell Ask` |
 
 These hotkeys are called but aren't in this repo: `CatalystButtonColor` (from RunTests_1sec and RunTests_Symb).
+
+---
+
+## LargeCap
+
+In `Strategies/LargeCap/`. Being built: there is no entry or exit script yet, and the tests that feed the arming rules haven't been brought over. The agreed rules and the open checks are in [Strategies/LargeCap/TODO.md](Strategies/LargeCap/TODO.md).
+
+### Arming, long and short
+
+`SetupArmed` (hotkey `Setup Armed`) reads the stop in the montage price field to decide the side, so **set the stop before arming**:
+
+| Stop | Result |
+|---|---|
+| Below the bid | Long: `$TradeSide=1` |
+| Above the ask | Short: `$TradeSide=-1` |
+| Not set, or from the bid to the ask | "Set your stop first." or "Stop is inside the spread."; not armed |
+
+It then runs `SpeakTestResults`. If nothing blocks: `$SetupArmed=1`, `$ArmedSide` holds the side, `$ArmedStrategy="LargeCap"`, the button reads "Disarm Long" or "Disarm Short", and you hear "Armed. Long." or "Armed. Short." Every press starts by disarming, so a blocked press never leaves an old arm on.
+
+**Non-negotiables,** in order. The first one that fails is spoken, then "Non-Negotiable."
+
+| Rule | Blocks when |
+|---|---|
+| Time | Before 9:31 |
+| Price | $20 or under |
+| Volume | Under 1M today |
+| Opening volume | From 9:35: `$OPENRVOL` under 1 (9:30 to 9:35 against the last 4 days). No data (0) doesn't block. |
+| MACD | Fading or closed for the side being traded, with SmallCap's finished-bar and forming-bar rules |
+| 9 and 20 EMA | 9 under the 20 for a long, over it for a short |
+| VWAP | Wrong side of VWAP, unless the 9 is past the 20, the EMA trend goes the trade's way and `$ST_RVOL10` is at least 1 |
+
+**Warnings,** in order: half size until the first win; after 10:30; opening volume missing, under 1x (before 9:35) or under 2x; gap under 2% either way; wrong side of VWAP; MACD closed but curling; a daily 200 within 5% in the way; extended (4 average candles or more from the 9 EMA, the trade's way); trend sideways or against the trade; spread over 0.1% ("moderate") or 0.2% ("wide") of price; catalyst orange (poor or old news) or red (no news).
+
+Not used: float, borrow/SSR, patterns and reversal, near the high, and candle size limits.
+
+### Opening range buttons
+
+Four Chart1 buttons draw horizontal lines. Clicking one replaces the lines of the last one.
+
+| Button script (`ButtonClickScripts/`) | Range |
+|---|---|
+| `DrawOR5` | 9:30 to 9:35 |
+| `DrawOR15` | 9:30 to 9:45 |
+| `DrawOR30` | 9:30 to 10:00 |
+| `DrawOR60` | 9:30 to 10:30 |
+
+Each sets `$OR_MINUTES` and runs the `DrawOpeningRange` hotkey, which runs `CleanupLines_OpeningRange` and then draws:
+
+| Line | Level | Colour |
+|---|---|---|
+| `PMH`, `PML` | Premarket high and low, 4:00 to 9:30 (overnight trades before 4:00 don't count) | Blue |
+| `PDH`, `PDL` | Prior day's high and low, regular session, from the daily chart | Gold |
+| `5m High`, `5m Low` (or `15m`, `30m`, `60m`) | High and low of the range | Teal |
+
+- The lines don't move by themselves. A premarket click draws the premarket levels so far; click again for new ones.
+- Clicked before the range has finished, it draws the range's high and low so far and says "15 minute range is not finished." Those lines don't move, so click again once it has finished. Before 9:30 there is no range yet, so only the other four are drawn.
+- Lines are drawn however far they are from the price (no −20%/+50% limit as in SmallCap).
+- Line names end with the symbol, like the SmallCap level lines. A level with no data is skipped.
 
 ---
 

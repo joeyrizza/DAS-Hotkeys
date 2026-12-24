@@ -64,6 +64,7 @@
 //
 // A tests file (UnitTests/tests/*.json):
 //   { "fixture": "JAGX_20261124_1359",           default for its tests
+//     "strategy": "LargeCap",                      optional: which scripts (default SmallCap)
 //     "tests": [ {
 //       "name": "...",
 //       "fixture": "...",                             optional, per test
@@ -81,6 +82,7 @@
 //         "vars": { "DIPREASON": "Dip Trade OK" },
 //         "buttons": { "LADDER1.btn_dip": { "text": "DIP: OK", "bkcolor": "green" } },
 //         "speech": ["exact", "list"],  or  "speechIncludes": ["one line"],
+//         "lines": { "PMHJAGX": 9.35 },             Chart1's lines: exactly these
 //         "activity": ["CXL ALLSYMB", "SELL 15 LIMIT @ 11.63", ...],
 //                     every montage command and order, in the order sent
 //         "orders": 2 } } ] }
@@ -91,7 +93,7 @@
 const fs = require("fs");
 const path = require("path");
 const { SimDas, indexScripts, loadSources, REPO_ROOT, SCRIPTS_ROOT, HOTKEY_ALIASES, HOST_FUNCTIONS, UNSIMULATED_FUNCTIONS } = require("./simdas");
-const { parse, toNum, fmtNum, BUILTINS } = require("./interpreter");
+const { parse, toNum, toStr, fmtNum, BUILTINS } = require("./interpreter");
 const { replay } = require("./replay");
 const { parseSetting, checkParams } = require("./params");
 
@@ -99,6 +101,17 @@ const UNIT_DIR = path.join(__dirname, "..");
 const FIXTURE_DIR = path.join(UNIT_DIR, "fixtures");
 const TESTS_DIR = path.join(UNIT_DIR, "tests");
 const SNAPSHOT_DIR = path.join(UNIT_DIR, "snapshots");
+
+// Strategies with scripts. SmallCap is the default (SCRIPTS_ROOT) and the
+// only one with snapshots and replays; a tests file picks another one with
+// "strategy": "LargeCap".
+const STRATEGIES = ["SmallCap", "LargeCap"];
+function scriptsRoot(strategy)
+{
+    if (!strategy) return SCRIPTS_ROOT;
+    if (!STRATEGIES.includes(strategy)) throw new Error("No strategy " + strategy);
+    return path.join(REPO_ROOT, "Strategies", strategy);
+}
 
 // Called with exechotkey but not in this repo (see README.md)
 const KNOWN_MISSING_HOTKEYS = ["catalystbuttoncolor"];
@@ -211,6 +224,7 @@ function runScenario(fixture, sc)
         f.charts = { ...(f.charts || fixture.charts), Chart1: { ...c1, bars: [bar, ...c1.bars.slice(1)] } };
     }
     const sim = new SimDas(f, {
+        repoRoot: scriptsRoot(sc.strategy),
         presetVariables: sc.preset !== false,
         second: sc.second,
         vars: sc.vars || {},
@@ -264,6 +278,18 @@ function checkExpect(sim, r, exp)
     {
         failures.push("activity was:\n" + listOrNone(r.activity) + "\n       expected:\n" + listOrNone(exp.activity));
     }
+    if (exp.lines !== undefined)
+    {
+        // Chart1's lines, by name, with their prices: exactly these and no others
+        const got = {}, want = {};
+        for (const l of sim.windows.CHART1.lines.values()) got[toStr(l.get("Name"))] = toNum(l.get("Price"));
+        for (const k of Object.keys(exp.lines).sort()) want[k] = exp.lines[k];
+        const names = Object.keys(got).sort();
+        if (names.join("|") !== Object.keys(want).join("|") || names.some(k => !sameValue(got[k], want[k])))
+        {
+            failures.push("lines = " + JSON.stringify(got) + ", expected " + JSON.stringify(want));
+        }
+    }
     if (typeof exp.orders === "number" && r.orders.length !== exp.orders)
     {
         failures.push(r.orders.length + " orders sent, expected " + exp.orders);
@@ -291,9 +317,23 @@ const RAW_COMMANDS = [
     /^ConfigTrendLine\s+\S/i,
 ];
 
+// Each strategy on its own: a script can only call hotkeys in its own folder
 function lint()
 {
-    const scripts = indexScripts(SCRIPTS_ROOT);
+    const all = { count: 0, errors: [], warnings: [] };
+    for (const strategy of STRATEGIES)
+    {
+        const one = lintStrategy(strategy);
+        all.count += one.count;
+        all.errors.push(...one.errors);
+        all.warnings.push(...one.warnings);
+    }
+    return all;
+}
+
+function lintStrategy(strategy)
+{
+    const scripts = indexScripts(scriptsRoot(strategy));
     const files = [...new Set(scripts.values())].sort();
     const known = new Set([...Object.keys(BUILTINS), ...HOST_FUNCTIONS, ...UNSIMULATED_FUNCTIONS]);
     const errors = [], warnings = [];
@@ -359,8 +399,8 @@ function lint()
         })(ast);
     }
 
-    // The replay's adjustable thresholds must still match the scripts
-    for (const e of checkParams(n =>
+    // The replay's adjustable thresholds must still match the scripts (SmallCap only)
+    if (strategy === "SmallCap") for (const e of checkParams(n =>
     {
         const file = scripts.get(n.toLowerCase());
         return file ? fs.readFileSync(file, "utf8") : null;
@@ -848,7 +888,7 @@ function runTestFiles(files)
             try
             {
                 const fixture = loadFixture(test.fixture || suite.fixture);
-                const { sim, r, error } = runScenario(fixture, test);
+                const { sim, r, error } = runScenario(fixture, { strategy: suite.strategy, ...test });
                 const failures = error ? ["ERROR " + error] : checkExpect(sim, r, test.expect || {});
                 if (failures.length)
                 {

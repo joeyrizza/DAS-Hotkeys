@@ -1,0 +1,4230 @@
+{
+  "description": "LargeCap Setup Armed, long and short. Each test starts from a clean long or a clean short (price 100, stop 1.00 away, 9:50, the day's first win taken), then changes one thing. Checks the exact words, the side stored for the entry, the button, and that no order is sent.",
+  "strategy": "LargeCap",
+  "fixture": "JAGX_20261124_1359",
+  "tests": [
+    {
+      "name": "Clean long: stop below the bid",
+      "run": [
+        "Setup Armed"
+      ],
+      "preset": false,
+      "second": 35400,
+      "montage": {
+        "Bid": 99.95,
+        "Ask": 100,
+        "Price": 99
+      },
+      "vars": {
+        "MPRICE": 100,
+        "VWAP": 99,
+        "EMA9": 99.5,
+        "EMA20": 99,
+        "VOL": 5000000,
+        "OPENRVOL": 3,
+        "RNG4PCT": 0.5,
+        "SPIKEMULTIPLE": 1,
+        "SPIKEPCT": 1,
+        "MACDSTATE": 1,
+        "MACDLIVESTATE": 0,
+        "MACDHIST0": 0.5,
+        "MACDHIST1": 0.4,
+        "MACDHIST2": 0.3,
+        "MACDHIST3": 0.2,
+        "MACDHIST4": 0.1,
+        "EMA_TREND_STATE": 1,
+        "ST_RVOL10": 1.5,
+        "WONTODAY": 1,
+        "GAP": 4,
+        "D200EMA": 80,
+        "D200SMA": 80,
+        "AVERAGERANGE10": 0.5,
+        "SPREAD": 0.05,
+        "SETUPARMED": 0,
+        "news_JAGX": 1
+      },
+      "expect": {
+        "speech": [
+          "Armed. Long."
+        ],
+        "vars": {
+          "SETUPARMED": 1,
+          "ARMEDSIDE": 1
+        },
+        "buttons": {
+          "CHART1.btn_arm": {
+            "text": "Disarm Long",
+            "bkcolor": "orange"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "name": "Clean short: stop above the ask",
+      "run": [
+        "Setup Armed"
+      ],
+      "preset": false,
+      "second": 35400,
+      "montage": {
+        "Bid": 99.95,
+        "Ask": 100,
+        "Price": 101
+      },
+      "vars": {
+        "MPRICE": 100,
+        "VWAP": 101,
+        "EMA9": 100.5,
+        "EMA20": 101,
+        "VOL": 5000000,
+        "OPENRVOL": 3,
+        "RNG4PCT": 0.5,
+        "SPIKEMULTIPLE": 1,
+        "SPIKEPCT": 1,
+        "MACDSTATE": 3,
+        "MACDLIVESTATE": 0,
+        "MACDHIST0": -0.5,
+        "MACDHIST1": -0.4,
+        "MACDHIST2": -0.3,
+        "MACDHIST3": -0.2,
+        "MACDHIST4": -0.1,
+        "EMA_TREND_STATE": 3,
+        "ST_RVOL10": 1.5,
+        "WONTODAY": 1,
+        "GAP": -4,
+        "D200EMA": 120,
+        "D200SMA": 120,
+        "AVERAGERANGE10": 0.5,
+        "SPREAD": 0.05,
+        "SETUPARMED": 0,
+        "news_JAGX": 1
+      },
+      "expect": {
+        "speech": [
+          "Armed. Short."
+        ],
+        "vars": {
+          "SETUPARMED": 1,
+          "ARMEDSIDE": -1
+        },
+        "buttons": {
+          "CHART1.btn_arm": {
+            "text": "Disarm Short",
+            "bkcolor": "orange"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "name": "Blocks: no stop set",
+      "run": [
+        "Setup Armed"
+      ],
+      "preset": false,
+      "second": 35400,
+      "montage": {
+        "Bid": 99.95,
+        "Ask": 100,
+        "Price": 0
+      },
+      "vars": {
+        "MPRICE": 100,
+        "VWAP": 99,
+        "EMA9": 99.5,
+        "EMA20": 99,
+        "VOL": 5000000,
+        "OPENRVOL": 3,
+        "RNG4PCT": 0.5,
+        "SPIKEMULTIPLE": 1,
+        "SPIKEPCT": 1,
+        "MACDSTATE": 1,
+        "MACDLIVESTATE": 0,
+        "MACDHIST0": 0.5,
+        "MACDHIST1": 0.4,
+        "MACDHIST2": 0.3,
+        "MACDHIST3": 0.2,
+        "MACDHIST4": 0.1,
+        "EMA_TREND_STATE": 1,
+        "ST_RVOL10": 1.5,
+        "WONTODAY": 1,
+        "GAP": 4,
+        "D200EMA": 80,
+        "D200SMA": 80,
+        "AVERAGERANGE10": 0.5,
+        "SPREAD": 0.05,
+        "SETUPARMED": 0,
+        "news_JAGX": 1
+      },
+      "expect": {
+        "speech": [
+          "Set your stop first."
+        ],
+        "vars": {
+          "SETUPARMED": 0,
+          "ARMEDSIDE": 0
+        },
+        "buttons": {
+          "CHART1.btn_arm": {
+            "text": "Arm Setup",
+            "bkcolor": "color(211,211,211)"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "name": "Blocks: stop inside the spread",
+      "run": [
+        "Setup Armed"
+      ],
+      "preset": false,
+      "second": 35400,
+      "montage": {
+        "Bid": 99.95,
+        "Ask": 100,
+        "Price": 99.97
+      },
+      "vars": {
+        "MPRICE": 100,
+        "VWAP": 99,
+        "EMA9": 99.5,
+        "EMA20": 99,
+        "VOL": 5000000,
+        "OPENRVOL": 3,
+        "RNG4PCT": 0.5,
+        "SPIKEMULTIPLE": 1,
+        "SPIKEPCT": 1,
+        "MACDSTATE": 1,
+        "MACDLIVESTATE": 0,
+        "MACDHIST0": 0.5,
+        "MACDHIST1": 0.4,
+        "MACDHIST2": 0.3,
+        "MACDHIST3": 0.2,
+        "MACDHIST4": 0.1,
+        "EMA_TREND_STATE": 1,
+        "ST_RVOL10": 1.5,
+        "WONTODAY": 1,
+        "GAP": 4,
+        "D200EMA": 80,
+        "D200SMA": 80,
+        "AVERAGERANGE10": 0.5,
+        "SPREAD": 0.05,
+        "SETUPARMED": 0,
+        "news_JAGX": 1
+      },
+      "expect": {
+        "speech": [
+          "Stop is inside the spread."
+        ],
+        "vars": {
+          "SETUPARMED": 0,
+          "ARMEDSIDE": 0
+        },
+        "buttons": {
+          "CHART1.btn_arm": {
+            "text": "Arm Setup",
+            "bkcolor": "color(211,211,211)"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "name": "Edge: stop exactly at the bid is inside the spread",
+      "run": [
+        "Setup Armed"
+      ],
+      "preset": false,
+      "second": 35400,
+      "montage": {
+        "Bid": 99.95,
+        "Ask": 100,
+        "Price": 99.95
+      },
+      "vars": {
+        "MPRICE": 100,
+        "VWAP": 99,
+        "EMA9": 99.5,
+        "EMA20": 99,
+        "VOL": 5000000,
+        "OPENRVOL": 3,
+        "RNG4PCT": 0.5,
+        "SPIKEMULTIPLE": 1,
+        "SPIKEPCT": 1,
+        "MACDSTATE": 1,
+        "MACDLIVESTATE": 0,
+        "MACDHIST0": 0.5,
+        "MACDHIST1": 0.4,
+        "MACDHIST2": 0.3,
+        "MACDHIST3": 0.2,
+        "MACDHIST4": 0.1,
+        "EMA_TREND_STATE": 1,
+        "ST_RVOL10": 1.5,
+        "WONTODAY": 1,
+        "GAP": 4,
+        "D200EMA": 80,
+        "D200SMA": 80,
+        "AVERAGERANGE10": 0.5,
+        "SPREAD": 0.05,
+        "SETUPARMED": 0,
+        "news_JAGX": 1
+      },
+      "expect": {
+        "speech": [
+          "Stop is inside the spread."
+        ],
+        "vars": {
+          "SETUPARMED": 0,
+          "ARMEDSIDE": 0
+        },
+        "buttons": {
+          "CHART1.btn_arm": {
+            "text": "Arm Setup",
+            "bkcolor": "color(211,211,211)"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "name": "Long: blocks at 9:30:59",
+      "run": [
+        "Setup Armed"
+      ],
+      "preset": false,
+      "second": 34259,
+      "montage": {
+        "Bid": 99.95,
+        "Ask": 100,
+        "Price": 99
+      },
+      "vars": {
+        "MPRICE": 100,
+        "VWAP": 99,
+        "EMA9": 99.5,
+        "EMA20": 99,
+        "VOL": 5000000,
+        "OPENRVOL": 3,
+        "RNG4PCT": 0.5,
+        "SPIKEMULTIPLE": 1,
+        "SPIKEPCT": 1,
+        "MACDSTATE": 1,
+        "MACDLIVESTATE": 0,
+        "MACDHIST0": 0.5,
+        "MACDHIST1": 0.4,
+        "MACDHIST2": 0.3,
+        "MACDHIST3": 0.2,
+        "MACDHIST4": 0.1,
+        "EMA_TREND_STATE": 1,
+        "ST_RVOL10": 1.5,
+        "WONTODAY": 1,
+        "GAP": 4,
+        "D200EMA": 80,
+        "D200SMA": 80,
+        "AVERAGERANGE10": 0.5,
+        "SPREAD": 0.05,
+        "SETUPARMED": 0,
+        "news_JAGX": 1
+      },
+      "expect": {
+        "speech": [
+          "Too early. Wait for the first minute to close.",
+          "Non-Negotiable."
+        ],
+        "vars": {
+          "SETUPARMED": 0,
+          "ARMEDSIDE": 0
+        },
+        "buttons": {
+          "CHART1.btn_arm": {
+            "text": "Arm Setup",
+            "bkcolor": "color(211,211,211)"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "name": "Long: arms at 9:31:00",
+      "run": [
+        "Setup Armed"
+      ],
+      "preset": false,
+      "second": 34260,
+      "montage": {
+        "Bid": 99.95,
+        "Ask": 100,
+        "Price": 99
+      },
+      "vars": {
+        "MPRICE": 100,
+        "VWAP": 99,
+        "EMA9": 99.5,
+        "EMA20": 99,
+        "VOL": 5000000,
+        "OPENRVOL": 3,
+        "RNG4PCT": 0.5,
+        "SPIKEMULTIPLE": 1,
+        "SPIKEPCT": 1,
+        "MACDSTATE": 1,
+        "MACDLIVESTATE": 0,
+        "MACDHIST0": 0.5,
+        "MACDHIST1": 0.4,
+        "MACDHIST2": 0.3,
+        "MACDHIST3": 0.2,
+        "MACDHIST4": 0.1,
+        "EMA_TREND_STATE": 1,
+        "ST_RVOL10": 1.5,
+        "WONTODAY": 1,
+        "GAP": 4,
+        "D200EMA": 80,
+        "D200SMA": 80,
+        "AVERAGERANGE10": 0.5,
+        "SPREAD": 0.05,
+        "SETUPARMED": 0,
+        "news_JAGX": 1
+      },
+      "expect": {
+        "speech": [
+          "Armed. Long."
+        ],
+        "vars": {
+          "SETUPARMED": 1,
+          "ARMEDSIDE": 1
+        },
+        "buttons": {
+          "CHART1.btn_arm": {
+            "text": "Disarm Long",
+            "bkcolor": "orange"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "name": "Long: blocks under 1M volume",
+      "run": [
+        "Setup Armed"
+      ],
+      "preset": false,
+      "second": 35400,
+      "montage": {
+        "Bid": 99.95,
+        "Ask": 100,
+        "Price": 99
+      },
+      "vars": {
+        "MPRICE": 100,
+        "VWAP": 99,
+        "EMA9": 99.5,
+        "EMA20": 99,
+        "VOL": 999999,
+        "OPENRVOL": 3,
+        "RNG4PCT": 0.5,
+        "SPIKEMULTIPLE": 1,
+        "SPIKEPCT": 1,
+        "MACDSTATE": 1,
+        "MACDLIVESTATE": 0,
+        "MACDHIST0": 0.5,
+        "MACDHIST1": 0.4,
+        "MACDHIST2": 0.3,
+        "MACDHIST3": 0.2,
+        "MACDHIST4": 0.1,
+        "EMA_TREND_STATE": 1,
+        "ST_RVOL10": 1.5,
+        "WONTODAY": 1,
+        "GAP": 4,
+        "D200EMA": 80,
+        "D200SMA": 80,
+        "AVERAGERANGE10": 0.5,
+        "SPREAD": 0.05,
+        "SETUPARMED": 0,
+        "news_JAGX": 1
+      },
+      "expect": {
+        "speech": [
+          "Volume too low. Wait for stock to become obvious.",
+          "Non-Negotiable."
+        ],
+        "vars": {
+          "SETUPARMED": 0,
+          "ARMEDSIDE": 0
+        },
+        "buttons": {
+          "CHART1.btn_arm": {
+            "text": "Arm Setup",
+            "bkcolor": "color(211,211,211)"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "name": "Long: blocks at exactly $20",
+      "run": [
+        "Setup Armed"
+      ],
+      "preset": false,
+      "second": 35400,
+      "montage": {
+        "Bid": 99.95,
+        "Ask": 100,
+        "Price": 99
+      },
+      "vars": {
+        "MPRICE": 20,
+        "VWAP": 99,
+        "EMA9": 99.5,
+        "EMA20": 99,
+        "VOL": 5000000,
+        "OPENRVOL": 3,
+        "RNG4PCT": 0.5,
+        "SPIKEMULTIPLE": 1,
+        "SPIKEPCT": 1,
+        "MACDSTATE": 1,
+        "MACDLIVESTATE": 0,
+        "MACDHIST0": 0.5,
+        "MACDHIST1": 0.4,
+        "MACDHIST2": 0.3,
+        "MACDHIST3": 0.2,
+        "MACDHIST4": 0.1,
+        "EMA_TREND_STATE": 1,
+        "ST_RVOL10": 1.5,
+        "WONTODAY": 1,
+        "GAP": 4,
+        "D200EMA": 80,
+        "D200SMA": 80,
+        "AVERAGERANGE10": 0.5,
+        "SPREAD": 0.05,
+        "SETUPARMED": 0,
+        "news_JAGX": 1
+      },
+      "expect": {
+        "speech": [
+          "Price is too low for large cap.",
+          "Non-Negotiable."
+        ],
+        "vars": {
+          "SETUPARMED": 0,
+          "ARMEDSIDE": 0
+        },
+        "buttons": {
+          "CHART1.btn_arm": {
+            "text": "Arm Setup",
+            "bkcolor": "color(211,211,211)"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "name": "Long: blocks under 1x opening volume after 9:35",
+      "run": [
+        "Setup Armed"
+      ],
+      "preset": false,
+      "second": 35400,
+      "montage": {
+        "Bid": 99.95,
+        "Ask": 100,
+        "Price": 99
+      },
+      "vars": {
+        "MPRICE": 100,
+        "VWAP": 99,
+        "EMA9": 99.5,
+        "EMA20": 99,
+        "VOL": 5000000,
+        "OPENRVOL": 0.9,
+        "RNG4PCT": 0.5,
+        "SPIKEMULTIPLE": 1,
+        "SPIKEPCT": 1,
+        "MACDSTATE": 1,
+        "MACDLIVESTATE": 0,
+        "MACDHIST0": 0.5,
+        "MACDHIST1": 0.4,
+        "MACDHIST2": 0.3,
+        "MACDHIST3": 0.2,
+        "MACDHIST4": 0.1,
+        "EMA_TREND_STATE": 1,
+        "ST_RVOL10": 1.5,
+        "WONTODAY": 1,
+        "GAP": 4,
+        "D200EMA": 80,
+        "D200SMA": 80,
+        "AVERAGERANGE10": 0.5,
+        "SPREAD": 0.05,
+        "SETUPARMED": 0,
+        "news_JAGX": 1
+      },
+      "expect": {
+        "speech": [
+          "Opening volume is below average.",
+          "Non-Negotiable."
+        ],
+        "vars": {
+          "SETUPARMED": 0,
+          "ARMEDSIDE": 0
+        },
+        "buttons": {
+          "CHART1.btn_arm": {
+            "text": "Arm Setup",
+            "bkcolor": "color(211,211,211)"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "name": "Long: under 1x opening volume only warns at 9:34:59",
+      "run": [
+        "Setup Armed"
+      ],
+      "preset": false,
+      "second": 34499,
+      "montage": {
+        "Bid": 99.95,
+        "Ask": 100,
+        "Price": 99
+      },
+      "vars": {
+        "MPRICE": 100,
+        "VWAP": 99,
+        "EMA9": 99.5,
+        "EMA20": 99,
+        "VOL": 5000000,
+        "OPENRVOL": 0.9,
+        "RNG4PCT": 0.5,
+        "SPIKEMULTIPLE": 1,
+        "SPIKEPCT": 1,
+        "MACDSTATE": 1,
+        "MACDLIVESTATE": 0,
+        "MACDHIST0": 0.5,
+        "MACDHIST1": 0.4,
+        "MACDHIST2": 0.3,
+        "MACDHIST3": 0.2,
+        "MACDHIST4": 0.1,
+        "EMA_TREND_STATE": 1,
+        "ST_RVOL10": 1.5,
+        "WONTODAY": 1,
+        "GAP": 4,
+        "D200EMA": 80,
+        "D200SMA": 80,
+        "AVERAGERANGE10": 0.5,
+        "SPREAD": 0.05,
+        "SETUPARMED": 0,
+        "news_JAGX": 1
+      },
+      "expect": {
+        "speech": [
+          "Opening volume is still below average.",
+          "Armed. Long."
+        ],
+        "vars": {
+          "SETUPARMED": 1,
+          "ARMEDSIDE": 1
+        },
+        "buttons": {
+          "CHART1.btn_arm": {
+            "text": "Disarm Long",
+            "bkcolor": "orange"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "name": "Long: warns at 1x opening volume",
+      "run": [
+        "Setup Armed"
+      ],
+      "preset": false,
+      "second": 35400,
+      "montage": {
+        "Bid": 99.95,
+        "Ask": 100,
+        "Price": 99
+      },
+      "vars": {
+        "MPRICE": 100,
+        "VWAP": 99,
+        "EMA9": 99.5,
+        "EMA20": 99,
+        "VOL": 5000000,
+        "OPENRVOL": 1,
+        "RNG4PCT": 0.5,
+        "SPIKEMULTIPLE": 1,
+        "SPIKEPCT": 1,
+        "MACDSTATE": 1,
+        "MACDLIVESTATE": 0,
+        "MACDHIST0": 0.5,
+        "MACDHIST1": 0.4,
+        "MACDHIST2": 0.3,
+        "MACDHIST3": 0.2,
+        "MACDHIST4": 0.1,
+        "EMA_TREND_STATE": 1,
+        "ST_RVOL10": 1.5,
+        "WONTODAY": 1,
+        "GAP": 4,
+        "D200EMA": 80,
+        "D200SMA": 80,
+        "AVERAGERANGE10": 0.5,
+        "SPREAD": 0.05,
+        "SETUPARMED": 0,
+        "news_JAGX": 1
+      },
+      "expect": {
+        "speech": [
+          "Opening volume is under two times average.",
+          "Armed. Long."
+        ],
+        "vars": {
+          "SETUPARMED": 1,
+          "ARMEDSIDE": 1
+        },
+        "buttons": {
+          "CHART1.btn_arm": {
+            "text": "Disarm Long",
+            "bkcolor": "orange"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "name": "Long: warns with no opening volume data",
+      "run": [
+        "Setup Armed"
+      ],
+      "preset": false,
+      "second": 35400,
+      "montage": {
+        "Bid": 99.95,
+        "Ask": 100,
+        "Price": 99
+      },
+      "vars": {
+        "MPRICE": 100,
+        "VWAP": 99,
+        "EMA9": 99.5,
+        "EMA20": 99,
+        "VOL": 5000000,
+        "OPENRVOL": 0,
+        "RNG4PCT": 0.5,
+        "SPIKEMULTIPLE": 1,
+        "SPIKEPCT": 1,
+        "MACDSTATE": 1,
+        "MACDLIVESTATE": 0,
+        "MACDHIST0": 0.5,
+        "MACDHIST1": 0.4,
+        "MACDHIST2": 0.3,
+        "MACDHIST3": 0.2,
+        "MACDHIST4": 0.1,
+        "EMA_TREND_STATE": 1,
+        "ST_RVOL10": 1.5,
+        "WONTODAY": 1,
+        "GAP": 4,
+        "D200EMA": 80,
+        "D200SMA": 80,
+        "AVERAGERANGE10": 0.5,
+        "SPREAD": 0.05,
+        "SETUPARMED": 0,
+        "news_JAGX": 1
+      },
+      "expect": {
+        "speech": [
+          "No opening volume data.",
+          "Armed. Long."
+        ],
+        "vars": {
+          "SETUPARMED": 1,
+          "ARMEDSIDE": 1
+        },
+        "buttons": {
+          "CHART1.btn_arm": {
+            "text": "Disarm Long",
+            "bkcolor": "orange"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "name": "Long: no warning at 2x opening volume",
+      "run": [
+        "Setup Armed"
+      ],
+      "preset": false,
+      "second": 35400,
+      "montage": {
+        "Bid": 99.95,
+        "Ask": 100,
+        "Price": 99
+      },
+      "vars": {
+        "MPRICE": 100,
+        "VWAP": 99,
+        "EMA9": 99.5,
+        "EMA20": 99,
+        "VOL": 5000000,
+        "OPENRVOL": 2,
+        "RNG4PCT": 0.5,
+        "SPIKEMULTIPLE": 1,
+        "SPIKEPCT": 1,
+        "MACDSTATE": 1,
+        "MACDLIVESTATE": 0,
+        "MACDHIST0": 0.5,
+        "MACDHIST1": 0.4,
+        "MACDHIST2": 0.3,
+        "MACDHIST3": 0.2,
+        "MACDHIST4": 0.1,
+        "EMA_TREND_STATE": 1,
+        "ST_RVOL10": 1.5,
+        "WONTODAY": 1,
+        "GAP": 4,
+        "D200EMA": 80,
+        "D200SMA": 80,
+        "AVERAGERANGE10": 0.5,
+        "SPREAD": 0.05,
+        "SETUPARMED": 0,
+        "news_JAGX": 1
+      },
+      "expect": {
+        "speech": [
+          "Armed. Long."
+        ],
+        "vars": {
+          "SETUPARMED": 1,
+          "ARMEDSIDE": 1
+        },
+        "buttons": {
+          "CHART1.btn_arm": {
+            "text": "Disarm Long",
+            "bkcolor": "orange"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "name": "Long: huge candles don't matter",
+      "run": [
+        "Setup Armed"
+      ],
+      "preset": false,
+      "second": 35400,
+      "montage": {
+        "Bid": 99.95,
+        "Ask": 100,
+        "Price": 99
+      },
+      "vars": {
+        "MPRICE": 100,
+        "VWAP": 99,
+        "EMA9": 99.5,
+        "EMA20": 99,
+        "VOL": 5000000,
+        "OPENRVOL": 3,
+        "RNG4PCT": 40,
+        "SPIKEMULTIPLE": 9,
+        "SPIKEPCT": 30,
+        "MACDSTATE": 1,
+        "MACDLIVESTATE": 0,
+        "MACDHIST0": 0.5,
+        "MACDHIST1": 0.4,
+        "MACDHIST2": 0.3,
+        "MACDHIST3": 0.2,
+        "MACDHIST4": 0.1,
+        "EMA_TREND_STATE": 1,
+        "ST_RVOL10": 1.5,
+        "WONTODAY": 1,
+        "GAP": 4,
+        "D200EMA": 80,
+        "D200SMA": 80,
+        "AVERAGERANGE10": 0.5,
+        "SPREAD": 0.05,
+        "SETUPARMED": 0,
+        "news_JAGX": 1
+      },
+      "expect": {
+        "speech": [
+          "Armed. Long."
+        ],
+        "vars": {
+          "SETUPARMED": 1,
+          "ARMEDSIDE": 1
+        },
+        "buttons": {
+          "CHART1.btn_arm": {
+            "text": "Disarm Long",
+            "bkcolor": "orange"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "name": "Long: blocks when MACD fades",
+      "run": [
+        "Setup Armed"
+      ],
+      "preset": false,
+      "second": 35400,
+      "montage": {
+        "Bid": 99.95,
+        "Ask": 100,
+        "Price": 99
+      },
+      "vars": {
+        "MPRICE": 100,
+        "VWAP": 99,
+        "EMA9": 99.5,
+        "EMA20": 99,
+        "VOL": 5000000,
+        "OPENRVOL": 3,
+        "RNG4PCT": 0.5,
+        "SPIKEMULTIPLE": 1,
+        "SPIKEPCT": 1,
+        "MACDSTATE": 1,
+        "MACDLIVESTATE": 0,
+        "MACDHIST0": 0,
+        "MACDHIST1": 0.1,
+        "MACDHIST2": 0.2,
+        "MACDHIST3": 0.3,
+        "MACDHIST4": 0.4,
+        "EMA_TREND_STATE": 1,
+        "ST_RVOL10": 1.5,
+        "WONTODAY": 1,
+        "GAP": 4,
+        "D200EMA": 80,
+        "D200SMA": 80,
+        "AVERAGERANGE10": 0.5,
+        "SPREAD": 0.05,
+        "SETUPARMED": 0,
+        "news_JAGX": 1
+      },
+      "expect": {
+        "speech": [
+          "Macdee is fading.",
+          "Non-Negotiable."
+        ],
+        "vars": {
+          "SETUPARMED": 0,
+          "ARMEDSIDE": 0
+        },
+        "buttons": {
+          "CHART1.btn_arm": {
+            "text": "Arm Setup",
+            "bkcolor": "color(211,211,211)"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "name": "Long: blocks when MACD is closed",
+      "run": [
+        "Setup Armed"
+      ],
+      "preset": false,
+      "second": 35400,
+      "montage": {
+        "Bid": 99.95,
+        "Ask": 100,
+        "Price": 99
+      },
+      "vars": {
+        "MPRICE": 100,
+        "VWAP": 99,
+        "EMA9": 99.5,
+        "EMA20": 99,
+        "VOL": 5000000,
+        "OPENRVOL": 3,
+        "RNG4PCT": 0.5,
+        "SPIKEMULTIPLE": 1,
+        "SPIKEPCT": 1,
+        "MACDSTATE": 1,
+        "MACDLIVESTATE": 0,
+        "MACDHIST0": 0,
+        "MACDHIST1": -0.3,
+        "MACDHIST2": -0.2,
+        "MACDHIST3": -0.1,
+        "MACDHIST4": 0.1,
+        "EMA_TREND_STATE": 1,
+        "ST_RVOL10": 1.5,
+        "WONTODAY": 1,
+        "GAP": 4,
+        "D200EMA": 80,
+        "D200SMA": 80,
+        "AVERAGERANGE10": 0.5,
+        "SPREAD": 0.05,
+        "SETUPARMED": 0,
+        "news_JAGX": 1
+      },
+      "expect": {
+        "speech": [
+          "Macdee is closed.",
+          "Non-Negotiable."
+        ],
+        "vars": {
+          "SETUPARMED": 0,
+          "ARMEDSIDE": 0
+        },
+        "buttons": {
+          "CHART1.btn_arm": {
+            "text": "Arm Setup",
+            "bkcolor": "color(211,211,211)"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "name": "Long: MACD closed, but the forming bar has turned",
+      "run": [
+        "Setup Armed"
+      ],
+      "preset": false,
+      "second": 35400,
+      "montage": {
+        "Bid": 99.95,
+        "Ask": 100,
+        "Price": 99
+      },
+      "vars": {
+        "MPRICE": 100,
+        "VWAP": 99,
+        "EMA9": 99.5,
+        "EMA20": 99,
+        "VOL": 5000000,
+        "OPENRVOL": 3,
+        "RNG4PCT": 0.5,
+        "SPIKEMULTIPLE": 1,
+        "SPIKEPCT": 1,
+        "MACDSTATE": 1,
+        "MACDLIVESTATE": 1,
+        "MACDHIST0": 0.1,
+        "MACDHIST1": -0.3,
+        "MACDHIST2": -0.2,
+        "MACDHIST3": -0.1,
+        "MACDHIST4": 0.1,
+        "EMA_TREND_STATE": 1,
+        "ST_RVOL10": 1.5,
+        "WONTODAY": 1,
+        "GAP": 4,
+        "D200EMA": 80,
+        "D200SMA": 80,
+        "AVERAGERANGE10": 0.5,
+        "SPREAD": 0.05,
+        "SETUPARMED": 0,
+        "news_JAGX": 1
+      },
+      "expect": {
+        "speech": [
+          "Macdee is closed.",
+          "Macdee may turn at the close.",
+          "Non-Negotiable."
+        ],
+        "vars": {
+          "SETUPARMED": 0,
+          "ARMEDSIDE": 0
+        },
+        "buttons": {
+          "CHART1.btn_arm": {
+            "text": "Arm Setup",
+            "bkcolor": "color(211,211,211)"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "name": "Long: blocks when the forming bar makes MACD fade",
+      "run": [
+        "Setup Armed"
+      ],
+      "preset": false,
+      "second": 35400,
+      "montage": {
+        "Bid": 99.95,
+        "Ask": 100,
+        "Price": 99
+      },
+      "vars": {
+        "MPRICE": 100,
+        "VWAP": 99,
+        "EMA9": 99.5,
+        "EMA20": 99,
+        "VOL": 5000000,
+        "OPENRVOL": 3,
+        "RNG4PCT": 0.5,
+        "SPIKEMULTIPLE": 1,
+        "SPIKEPCT": 1,
+        "MACDSTATE": 1,
+        "MACDLIVESTATE": 1,
+        "MACDHIST0": 0.05,
+        "MACDHIST1": 0.1,
+        "MACDHIST2": 0.2,
+        "MACDHIST3": 0.3,
+        "MACDHIST4": 0.1,
+        "EMA_TREND_STATE": 1,
+        "ST_RVOL10": 1.5,
+        "WONTODAY": 1,
+        "GAP": 4,
+        "D200EMA": 80,
+        "D200SMA": 80,
+        "AVERAGERANGE10": 0.5,
+        "SPREAD": 0.05,
+        "SETUPARMED": 0,
+        "news_JAGX": 1
+      },
+      "expect": {
+        "speech": [
+          "Macdee is fading.",
+          "Non-Negotiable."
+        ],
+        "vars": {
+          "SETUPARMED": 0,
+          "ARMEDSIDE": 0
+        },
+        "buttons": {
+          "CHART1.btn_arm": {
+            "text": "Arm Setup",
+            "bkcolor": "color(211,211,211)"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "name": "Long: blocks when the forming bar closes MACD",
+      "run": [
+        "Setup Armed"
+      ],
+      "preset": false,
+      "second": 35400,
+      "montage": {
+        "Bid": 99.95,
+        "Ask": 100,
+        "Price": 99
+      },
+      "vars": {
+        "MPRICE": 100,
+        "VWAP": 99,
+        "EMA9": 99.5,
+        "EMA20": 99,
+        "VOL": 5000000,
+        "OPENRVOL": 3,
+        "RNG4PCT": 0.5,
+        "SPIKEMULTIPLE": 1,
+        "SPIKEPCT": 1,
+        "MACDSTATE": 1,
+        "MACDLIVESTATE": 3,
+        "MACDHIST0": -0.1,
+        "MACDHIST1": 0.1,
+        "MACDHIST2": 0.2,
+        "MACDHIST3": 0.1,
+        "MACDHIST4": 0.1,
+        "EMA_TREND_STATE": 1,
+        "ST_RVOL10": 1.5,
+        "WONTODAY": 1,
+        "GAP": 4,
+        "D200EMA": 80,
+        "D200SMA": 80,
+        "AVERAGERANGE10": 0.5,
+        "SPREAD": 0.05,
+        "SETUPARMED": 0,
+        "news_JAGX": 1
+      },
+      "expect": {
+        "speech": [
+          "Macdee is closed.",
+          "Non-Negotiable."
+        ],
+        "vars": {
+          "SETUPARMED": 0,
+          "ARMEDSIDE": 0
+        },
+        "buttons": {
+          "CHART1.btn_arm": {
+            "text": "Arm Setup",
+            "bkcolor": "color(211,211,211)"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "name": "Long: warns when MACD is closed but curling the trade's way",
+      "run": [
+        "Setup Armed"
+      ],
+      "preset": false,
+      "second": 35400,
+      "montage": {
+        "Bid": 99.95,
+        "Ask": 100,
+        "Price": 99
+      },
+      "vars": {
+        "MPRICE": 100,
+        "VWAP": 99,
+        "EMA9": 99.5,
+        "EMA20": 99,
+        "VOL": 5000000,
+        "OPENRVOL": 3,
+        "RNG4PCT": 0.5,
+        "SPIKEMULTIPLE": 1,
+        "SPIKEPCT": 1,
+        "MACDSTATE": 1,
+        "MACDLIVESTATE": 0,
+        "MACDHIST0": 0,
+        "MACDHIST1": -0.1,
+        "MACDHIST2": -0.2,
+        "MACDHIST3": -0.3,
+        "MACDHIST4": -0.2,
+        "EMA_TREND_STATE": 1,
+        "ST_RVOL10": 1.5,
+        "WONTODAY": 1,
+        "GAP": 4,
+        "D200EMA": 80,
+        "D200SMA": 80,
+        "AVERAGERANGE10": 0.5,
+        "SPREAD": 0.05,
+        "SETUPARMED": 0,
+        "news_JAGX": 1
+      },
+      "expect": {
+        "speech": [
+          "Macdee is closed but curling up.",
+          "Armed. Long."
+        ],
+        "vars": {
+          "SETUPARMED": 1,
+          "ARMEDSIDE": 1
+        },
+        "buttons": {
+          "CHART1.btn_arm": {
+            "text": "Disarm Long",
+            "bkcolor": "orange"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "name": "Long: no MACD data blocks nothing",
+      "run": [
+        "Setup Armed"
+      ],
+      "preset": false,
+      "second": 35400,
+      "montage": {
+        "Bid": 99.95,
+        "Ask": 100,
+        "Price": 99
+      },
+      "vars": {
+        "MPRICE": 100,
+        "VWAP": 99,
+        "EMA9": 99.5,
+        "EMA20": 99,
+        "VOL": 5000000,
+        "OPENRVOL": 3,
+        "RNG4PCT": 0.5,
+        "SPIKEMULTIPLE": 1,
+        "SPIKEPCT": 1,
+        "MACDSTATE": 0,
+        "MACDLIVESTATE": 0,
+        "MACDHIST0": 0.5,
+        "MACDHIST1": 0.4,
+        "MACDHIST2": 0.3,
+        "MACDHIST3": 0.2,
+        "MACDHIST4": 0.1,
+        "EMA_TREND_STATE": 1,
+        "ST_RVOL10": 1.5,
+        "WONTODAY": 1,
+        "GAP": 4,
+        "D200EMA": 80,
+        "D200SMA": 80,
+        "AVERAGERANGE10": 0.5,
+        "SPREAD": 0.05,
+        "SETUPARMED": 0,
+        "news_JAGX": 1
+      },
+      "expect": {
+        "speech": [
+          "Armed. Long."
+        ],
+        "vars": {
+          "SETUPARMED": 1,
+          "ARMEDSIDE": 1
+        },
+        "buttons": {
+          "CHART1.btn_arm": {
+            "text": "Disarm Long",
+            "bkcolor": "orange"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "name": "Long: blocks with the 9 on the wrong side of the 20",
+      "run": [
+        "Setup Armed"
+      ],
+      "preset": false,
+      "second": 35400,
+      "montage": {
+        "Bid": 99.95,
+        "Ask": 100,
+        "Price": 99
+      },
+      "vars": {
+        "MPRICE": 100,
+        "VWAP": 99,
+        "EMA9": 100,
+        "EMA20": 101,
+        "VOL": 5000000,
+        "OPENRVOL": 3,
+        "RNG4PCT": 0.5,
+        "SPIKEMULTIPLE": 1,
+        "SPIKEPCT": 1,
+        "MACDSTATE": 1,
+        "MACDLIVESTATE": 0,
+        "MACDHIST0": 0.5,
+        "MACDHIST1": 0.4,
+        "MACDHIST2": 0.3,
+        "MACDHIST3": 0.2,
+        "MACDHIST4": 0.1,
+        "EMA_TREND_STATE": 1,
+        "ST_RVOL10": 1.5,
+        "WONTODAY": 1,
+        "GAP": 4,
+        "D200EMA": 80,
+        "D200SMA": 80,
+        "AVERAGERANGE10": 0.5,
+        "SPREAD": 0.05,
+        "SETUPARMED": 0,
+        "news_JAGX": 1
+      },
+      "expect": {
+        "speech": [
+          "Nine is below the twenty.",
+          "Non-Negotiable."
+        ],
+        "vars": {
+          "SETUPARMED": 0,
+          "ARMEDSIDE": 0
+        },
+        "buttons": {
+          "CHART1.btn_arm": {
+            "text": "Arm Setup",
+            "bkcolor": "color(211,211,211)"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "name": "Long: wrong side of VWAP blocks on low candle volume",
+      "run": [
+        "Setup Armed"
+      ],
+      "preset": false,
+      "second": 35400,
+      "montage": {
+        "Bid": 99.95,
+        "Ask": 100,
+        "Price": 99
+      },
+      "vars": {
+        "MPRICE": 100,
+        "VWAP": 101,
+        "EMA9": 99.5,
+        "EMA20": 99,
+        "VOL": 5000000,
+        "OPENRVOL": 3,
+        "RNG4PCT": 0.5,
+        "SPIKEMULTIPLE": 1,
+        "SPIKEPCT": 1,
+        "MACDSTATE": 1,
+        "MACDLIVESTATE": 0,
+        "MACDHIST0": 0.5,
+        "MACDHIST1": 0.4,
+        "MACDHIST2": 0.3,
+        "MACDHIST3": 0.2,
+        "MACDHIST4": 0.1,
+        "EMA_TREND_STATE": 1,
+        "ST_RVOL10": 0.9,
+        "WONTODAY": 1,
+        "GAP": 4,
+        "D200EMA": 80,
+        "D200SMA": 80,
+        "AVERAGERANGE10": 0.5,
+        "SPREAD": 0.05,
+        "SETUPARMED": 0,
+        "news_JAGX": 1
+      },
+      "expect": {
+        "speech": [
+          "Below veewap - no confirmation",
+          "Non-Negotiable."
+        ],
+        "vars": {
+          "SETUPARMED": 0,
+          "ARMEDSIDE": 0
+        },
+        "buttons": {
+          "CHART1.btn_arm": {
+            "text": "Arm Setup",
+            "bkcolor": "color(211,211,211)"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "name": "Long: wrong side of VWAP blocks without the trend",
+      "run": [
+        "Setup Armed"
+      ],
+      "preset": false,
+      "second": 35400,
+      "montage": {
+        "Bid": 99.95,
+        "Ask": 100,
+        "Price": 99
+      },
+      "vars": {
+        "MPRICE": 100,
+        "VWAP": 101,
+        "EMA9": 99.5,
+        "EMA20": 99,
+        "VOL": 5000000,
+        "OPENRVOL": 3,
+        "RNG4PCT": 0.5,
+        "SPIKEMULTIPLE": 1,
+        "SPIKEPCT": 1,
+        "MACDSTATE": 1,
+        "MACDLIVESTATE": 0,
+        "MACDHIST0": 0.5,
+        "MACDHIST1": 0.4,
+        "MACDHIST2": 0.3,
+        "MACDHIST3": 0.2,
+        "MACDHIST4": 0.1,
+        "EMA_TREND_STATE": 2,
+        "ST_RVOL10": 1.5,
+        "WONTODAY": 1,
+        "GAP": 4,
+        "D200EMA": 80,
+        "D200SMA": 80,
+        "AVERAGERANGE10": 0.5,
+        "SPREAD": 0.05,
+        "SETUPARMED": 0,
+        "news_JAGX": 1
+      },
+      "expect": {
+        "speech": [
+          "Below veewap - no confirmation",
+          "Non-Negotiable."
+        ],
+        "vars": {
+          "SETUPARMED": 0,
+          "ARMEDSIDE": 0
+        },
+        "buttons": {
+          "CHART1.btn_arm": {
+            "text": "Arm Setup",
+            "bkcolor": "color(211,211,211)"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "name": "Long: wrong side of VWAP with confirmation warns",
+      "run": [
+        "Setup Armed"
+      ],
+      "preset": false,
+      "second": 35400,
+      "montage": {
+        "Bid": 99.95,
+        "Ask": 100,
+        "Price": 99
+      },
+      "vars": {
+        "MPRICE": 100,
+        "VWAP": 101,
+        "EMA9": 99.5,
+        "EMA20": 99,
+        "VOL": 5000000,
+        "OPENRVOL": 3,
+        "RNG4PCT": 0.5,
+        "SPIKEMULTIPLE": 1,
+        "SPIKEPCT": 1,
+        "MACDSTATE": 1,
+        "MACDLIVESTATE": 0,
+        "MACDHIST0": 0.5,
+        "MACDHIST1": 0.4,
+        "MACDHIST2": 0.3,
+        "MACDHIST3": 0.2,
+        "MACDHIST4": 0.1,
+        "EMA_TREND_STATE": 1,
+        "ST_RVOL10": 1.5,
+        "WONTODAY": 1,
+        "GAP": 4,
+        "D200EMA": 80,
+        "D200SMA": 80,
+        "AVERAGERANGE10": 0.5,
+        "SPREAD": 0.05,
+        "SETUPARMED": 0,
+        "news_JAGX": 1
+      },
+      "expect": {
+        "speech": [
+          "Price is below veewap",
+          "Armed. Long."
+        ],
+        "vars": {
+          "SETUPARMED": 1,
+          "ARMEDSIDE": 1
+        },
+        "buttons": {
+          "CHART1.btn_arm": {
+            "text": "Disarm Long",
+            "bkcolor": "orange"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "name": "Long: warns: half size before the first win",
+      "run": [
+        "Setup Armed"
+      ],
+      "preset": false,
+      "second": 35400,
+      "montage": {
+        "Bid": 99.95,
+        "Ask": 100,
+        "Price": 99
+      },
+      "vars": {
+        "MPRICE": 100,
+        "VWAP": 99,
+        "EMA9": 99.5,
+        "EMA20": 99,
+        "VOL": 5000000,
+        "OPENRVOL": 3,
+        "RNG4PCT": 0.5,
+        "SPIKEMULTIPLE": 1,
+        "SPIKEPCT": 1,
+        "MACDSTATE": 1,
+        "MACDLIVESTATE": 0,
+        "MACDHIST0": 0.5,
+        "MACDHIST1": 0.4,
+        "MACDHIST2": 0.3,
+        "MACDHIST3": 0.2,
+        "MACDHIST4": 0.1,
+        "EMA_TREND_STATE": 1,
+        "ST_RVOL10": 1.5,
+        "WONTODAY": 0,
+        "GAP": 4,
+        "D200EMA": 80,
+        "D200SMA": 80,
+        "AVERAGERANGE10": 0.5,
+        "SPREAD": 0.05,
+        "SETUPARMED": 0,
+        "news_JAGX": 1
+      },
+      "expect": {
+        "speech": [
+          "Half size until your first win.",
+          "Armed. Long."
+        ],
+        "vars": {
+          "SETUPARMED": 1,
+          "ARMEDSIDE": 1
+        },
+        "buttons": {
+          "CHART1.btn_arm": {
+            "text": "Disarm Long",
+            "bkcolor": "orange"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "name": "Long: warns from 10:30:00",
+      "run": [
+        "Setup Armed"
+      ],
+      "preset": false,
+      "second": 37800,
+      "montage": {
+        "Bid": 99.95,
+        "Ask": 100,
+        "Price": 99
+      },
+      "vars": {
+        "MPRICE": 100,
+        "VWAP": 99,
+        "EMA9": 99.5,
+        "EMA20": 99,
+        "VOL": 5000000,
+        "OPENRVOL": 3,
+        "RNG4PCT": 0.5,
+        "SPIKEMULTIPLE": 1,
+        "SPIKEPCT": 1,
+        "MACDSTATE": 1,
+        "MACDLIVESTATE": 0,
+        "MACDHIST0": 0.5,
+        "MACDHIST1": 0.4,
+        "MACDHIST2": 0.3,
+        "MACDHIST3": 0.2,
+        "MACDHIST4": 0.1,
+        "EMA_TREND_STATE": 1,
+        "ST_RVOL10": 1.5,
+        "WONTODAY": 1,
+        "GAP": 4,
+        "D200EMA": 80,
+        "D200SMA": 80,
+        "AVERAGERANGE10": 0.5,
+        "SPREAD": 0.05,
+        "SETUPARMED": 0,
+        "news_JAGX": 1
+      },
+      "expect": {
+        "speech": [
+          "It is after ten thirty.",
+          "Armed. Long."
+        ],
+        "vars": {
+          "SETUPARMED": 1,
+          "ARMEDSIDE": 1
+        },
+        "buttons": {
+          "CHART1.btn_arm": {
+            "text": "Disarm Long",
+            "bkcolor": "orange"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "name": "Long: no time warning at 10:29:59",
+      "run": [
+        "Setup Armed"
+      ],
+      "preset": false,
+      "second": 37799,
+      "montage": {
+        "Bid": 99.95,
+        "Ask": 100,
+        "Price": 99
+      },
+      "vars": {
+        "MPRICE": 100,
+        "VWAP": 99,
+        "EMA9": 99.5,
+        "EMA20": 99,
+        "VOL": 5000000,
+        "OPENRVOL": 3,
+        "RNG4PCT": 0.5,
+        "SPIKEMULTIPLE": 1,
+        "SPIKEPCT": 1,
+        "MACDSTATE": 1,
+        "MACDLIVESTATE": 0,
+        "MACDHIST0": 0.5,
+        "MACDHIST1": 0.4,
+        "MACDHIST2": 0.3,
+        "MACDHIST3": 0.2,
+        "MACDHIST4": 0.1,
+        "EMA_TREND_STATE": 1,
+        "ST_RVOL10": 1.5,
+        "WONTODAY": 1,
+        "GAP": 4,
+        "D200EMA": 80,
+        "D200SMA": 80,
+        "AVERAGERANGE10": 0.5,
+        "SPREAD": 0.05,
+        "SETUPARMED": 0,
+        "news_JAGX": 1
+      },
+      "expect": {
+        "speech": [
+          "Armed. Long."
+        ],
+        "vars": {
+          "SETUPARMED": 1,
+          "ARMEDSIDE": 1
+        },
+        "buttons": {
+          "CHART1.btn_arm": {
+            "text": "Disarm Long",
+            "bkcolor": "orange"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "name": "Long: warns under a 2% gap, here -1.9%",
+      "run": [
+        "Setup Armed"
+      ],
+      "preset": false,
+      "second": 35400,
+      "montage": {
+        "Bid": 99.95,
+        "Ask": 100,
+        "Price": 99
+      },
+      "vars": {
+        "MPRICE": 100,
+        "VWAP": 99,
+        "EMA9": 99.5,
+        "EMA20": 99,
+        "VOL": 5000000,
+        "OPENRVOL": 3,
+        "RNG4PCT": 0.5,
+        "SPIKEMULTIPLE": 1,
+        "SPIKEPCT": 1,
+        "MACDSTATE": 1,
+        "MACDLIVESTATE": 0,
+        "MACDHIST0": 0.5,
+        "MACDHIST1": 0.4,
+        "MACDHIST2": 0.3,
+        "MACDHIST3": 0.2,
+        "MACDHIST4": 0.1,
+        "EMA_TREND_STATE": 1,
+        "ST_RVOL10": 1.5,
+        "WONTODAY": 1,
+        "GAP": -1.9,
+        "D200EMA": 80,
+        "D200SMA": 80,
+        "AVERAGERANGE10": 0.5,
+        "SPREAD": 0.05,
+        "SETUPARMED": 0,
+        "news_JAGX": 1
+      },
+      "expect": {
+        "speech": [
+          "Small gap.",
+          "Armed. Long."
+        ],
+        "vars": {
+          "SETUPARMED": 1,
+          "ARMEDSIDE": 1
+        },
+        "buttons": {
+          "CHART1.btn_arm": {
+            "text": "Disarm Long",
+            "bkcolor": "orange"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "name": "Long: warns with a daily 200 in the way within 5%",
+      "run": [
+        "Setup Armed"
+      ],
+      "preset": false,
+      "second": 35400,
+      "montage": {
+        "Bid": 99.95,
+        "Ask": 100,
+        "Price": 99
+      },
+      "vars": {
+        "MPRICE": 100,
+        "VWAP": 99,
+        "EMA9": 99.5,
+        "EMA20": 99,
+        "VOL": 5000000,
+        "OPENRVOL": 3,
+        "RNG4PCT": 0.5,
+        "SPIKEMULTIPLE": 1,
+        "SPIKEPCT": 1,
+        "MACDSTATE": 1,
+        "MACDLIVESTATE": 0,
+        "MACDHIST0": 0.5,
+        "MACDHIST1": 0.4,
+        "MACDHIST2": 0.3,
+        "MACDHIST3": 0.2,
+        "MACDHIST4": 0.1,
+        "EMA_TREND_STATE": 1,
+        "ST_RVOL10": 1.5,
+        "WONTODAY": 1,
+        "GAP": 4,
+        "D200EMA": 103,
+        "D200SMA": 80,
+        "AVERAGERANGE10": 0.5,
+        "SPREAD": 0.05,
+        "SETUPARMED": 0,
+        "news_JAGX": 1
+      },
+      "expect": {
+        "speech": [
+          "Stock is under daily 200",
+          "Armed. Long."
+        ],
+        "vars": {
+          "SETUPARMED": 1,
+          "ARMEDSIDE": 1
+        },
+        "buttons": {
+          "CHART1.btn_arm": {
+            "text": "Disarm Long",
+            "bkcolor": "orange"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "name": "Long: warns when extended",
+      "run": [
+        "Setup Armed"
+      ],
+      "preset": false,
+      "second": 35400,
+      "montage": {
+        "Bid": 99.95,
+        "Ask": 100,
+        "Price": 99
+      },
+      "vars": {
+        "MPRICE": 100,
+        "VWAP": 99,
+        "EMA9": 98,
+        "EMA20": 97,
+        "VOL": 5000000,
+        "OPENRVOL": 3,
+        "RNG4PCT": 0.5,
+        "SPIKEMULTIPLE": 1,
+        "SPIKEPCT": 1,
+        "MACDSTATE": 1,
+        "MACDLIVESTATE": 0,
+        "MACDHIST0": 0.5,
+        "MACDHIST1": 0.4,
+        "MACDHIST2": 0.3,
+        "MACDHIST3": 0.2,
+        "MACDHIST4": 0.1,
+        "EMA_TREND_STATE": 1,
+        "ST_RVOL10": 1.5,
+        "WONTODAY": 1,
+        "GAP": 4,
+        "D200EMA": 80,
+        "D200SMA": 80,
+        "AVERAGERANGE10": 0.5,
+        "SPREAD": 0.05,
+        "SETUPARMED": 0,
+        "news_JAGX": 1
+      },
+      "expect": {
+        "speech": [
+          "Stock may be extended.",
+          "Armed. Long."
+        ],
+        "vars": {
+          "SETUPARMED": 1,
+          "ARMEDSIDE": 1
+        },
+        "buttons": {
+          "CHART1.btn_arm": {
+            "text": "Disarm Long",
+            "bkcolor": "orange"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "name": "Long: warns when sideways",
+      "run": [
+        "Setup Armed"
+      ],
+      "preset": false,
+      "second": 35400,
+      "montage": {
+        "Bid": 99.95,
+        "Ask": 100,
+        "Price": 99
+      },
+      "vars": {
+        "MPRICE": 100,
+        "VWAP": 99,
+        "EMA9": 99.5,
+        "EMA20": 99,
+        "VOL": 5000000,
+        "OPENRVOL": 3,
+        "RNG4PCT": 0.5,
+        "SPIKEMULTIPLE": 1,
+        "SPIKEPCT": 1,
+        "MACDSTATE": 1,
+        "MACDLIVESTATE": 0,
+        "MACDHIST0": 0.5,
+        "MACDHIST1": 0.4,
+        "MACDHIST2": 0.3,
+        "MACDHIST3": 0.2,
+        "MACDHIST4": 0.1,
+        "EMA_TREND_STATE": 2,
+        "ST_RVOL10": 1.5,
+        "WONTODAY": 1,
+        "GAP": 4,
+        "D200EMA": 80,
+        "D200SMA": 80,
+        "AVERAGERANGE10": 0.5,
+        "SPREAD": 0.05,
+        "SETUPARMED": 0,
+        "news_JAGX": 1
+      },
+      "expect": {
+        "speech": [
+          "Stock is moving sideways.",
+          "Armed. Long."
+        ],
+        "vars": {
+          "SETUPARMED": 1,
+          "ARMEDSIDE": 1
+        },
+        "buttons": {
+          "CHART1.btn_arm": {
+            "text": "Disarm Long",
+            "bkcolor": "orange"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "name": "Long: warns when the trend is against the trade",
+      "run": [
+        "Setup Armed"
+      ],
+      "preset": false,
+      "second": 35400,
+      "montage": {
+        "Bid": 99.95,
+        "Ask": 100,
+        "Price": 99
+      },
+      "vars": {
+        "MPRICE": 100,
+        "VWAP": 99,
+        "EMA9": 99.5,
+        "EMA20": 99,
+        "VOL": 5000000,
+        "OPENRVOL": 3,
+        "RNG4PCT": 0.5,
+        "SPIKEMULTIPLE": 1,
+        "SPIKEPCT": 1,
+        "MACDSTATE": 1,
+        "MACDLIVESTATE": 0,
+        "MACDHIST0": 0.5,
+        "MACDHIST1": 0.4,
+        "MACDHIST2": 0.3,
+        "MACDHIST3": 0.2,
+        "MACDHIST4": 0.1,
+        "EMA_TREND_STATE": 3,
+        "ST_RVOL10": 1.5,
+        "WONTODAY": 1,
+        "GAP": 4,
+        "D200EMA": 80,
+        "D200SMA": 80,
+        "AVERAGERANGE10": 0.5,
+        "SPREAD": 0.05,
+        "SETUPARMED": 0,
+        "news_JAGX": 1
+      },
+      "expect": {
+        "speech": [
+          "Stock is in a downtrend.",
+          "Armed. Long."
+        ],
+        "vars": {
+          "SETUPARMED": 1,
+          "ARMEDSIDE": 1
+        },
+        "buttons": {
+          "CHART1.btn_arm": {
+            "text": "Disarm Long",
+            "bkcolor": "orange"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "name": "Long: warns: spread 0.15% of price",
+      "run": [
+        "Setup Armed"
+      ],
+      "preset": false,
+      "second": 35400,
+      "montage": {
+        "Bid": 99.95,
+        "Ask": 100,
+        "Price": 99
+      },
+      "vars": {
+        "MPRICE": 100,
+        "VWAP": 99,
+        "EMA9": 99.5,
+        "EMA20": 99,
+        "VOL": 5000000,
+        "OPENRVOL": 3,
+        "RNG4PCT": 0.5,
+        "SPIKEMULTIPLE": 1,
+        "SPIKEPCT": 1,
+        "MACDSTATE": 1,
+        "MACDLIVESTATE": 0,
+        "MACDHIST0": 0.5,
+        "MACDHIST1": 0.4,
+        "MACDHIST2": 0.3,
+        "MACDHIST3": 0.2,
+        "MACDHIST4": 0.1,
+        "EMA_TREND_STATE": 1,
+        "ST_RVOL10": 1.5,
+        "WONTODAY": 1,
+        "GAP": 4,
+        "D200EMA": 80,
+        "D200SMA": 80,
+        "AVERAGERANGE10": 0.5,
+        "SPREAD": 0.15,
+        "SETUPARMED": 0,
+        "news_JAGX": 1
+      },
+      "expect": {
+        "speech": [
+          "Stock has a moderate spread.",
+          "Armed. Long."
+        ],
+        "vars": {
+          "SETUPARMED": 1,
+          "ARMEDSIDE": 1
+        },
+        "buttons": {
+          "CHART1.btn_arm": {
+            "text": "Disarm Long",
+            "bkcolor": "orange"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "name": "Long: warns: spread 0.25% of price",
+      "run": [
+        "Setup Armed"
+      ],
+      "preset": false,
+      "second": 35400,
+      "montage": {
+        "Bid": 99.95,
+        "Ask": 100,
+        "Price": 99
+      },
+      "vars": {
+        "MPRICE": 100,
+        "VWAP": 99,
+        "EMA9": 99.5,
+        "EMA20": 99,
+        "VOL": 5000000,
+        "OPENRVOL": 3,
+        "RNG4PCT": 0.5,
+        "SPIKEMULTIPLE": 1,
+        "SPIKEPCT": 1,
+        "MACDSTATE": 1,
+        "MACDLIVESTATE": 0,
+        "MACDHIST0": 0.5,
+        "MACDHIST1": 0.4,
+        "MACDHIST2": 0.3,
+        "MACDHIST3": 0.2,
+        "MACDHIST4": 0.1,
+        "EMA_TREND_STATE": 1,
+        "ST_RVOL10": 1.5,
+        "WONTODAY": 1,
+        "GAP": 4,
+        "D200EMA": 80,
+        "D200SMA": 80,
+        "AVERAGERANGE10": 0.5,
+        "SPREAD": 0.25,
+        "SETUPARMED": 0,
+        "news_JAGX": 1
+      },
+      "expect": {
+        "speech": [
+          "Stock has a wide spread.",
+          "Armed. Long."
+        ],
+        "vars": {
+          "SETUPARMED": 1,
+          "ARMEDSIDE": 1
+        },
+        "buttons": {
+          "CHART1.btn_arm": {
+            "text": "Disarm Long",
+            "bkcolor": "orange"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "name": "Long: warns: orange catalyst",
+      "run": [
+        "Setup Armed"
+      ],
+      "preset": false,
+      "second": 35400,
+      "montage": {
+        "Bid": 99.95,
+        "Ask": 100,
+        "Price": 99
+      },
+      "vars": {
+        "MPRICE": 100,
+        "VWAP": 99,
+        "EMA9": 99.5,
+        "EMA20": 99,
+        "VOL": 5000000,
+        "OPENRVOL": 3,
+        "RNG4PCT": 0.5,
+        "SPIKEMULTIPLE": 1,
+        "SPIKEPCT": 1,
+        "MACDSTATE": 1,
+        "MACDLIVESTATE": 0,
+        "MACDHIST0": 0.5,
+        "MACDHIST1": 0.4,
+        "MACDHIST2": 0.3,
+        "MACDHIST3": 0.2,
+        "MACDHIST4": 0.1,
+        "EMA_TREND_STATE": 1,
+        "ST_RVOL10": 1.5,
+        "WONTODAY": 1,
+        "GAP": 4,
+        "D200EMA": 80,
+        "D200SMA": 80,
+        "AVERAGERANGE10": 0.5,
+        "SPREAD": 0.05,
+        "SETUPARMED": 0,
+        "news_JAGX": 2
+      },
+      "expect": {
+        "speech": [
+          "Poor catalyst.",
+          "Armed. Long."
+        ],
+        "vars": {
+          "SETUPARMED": 1,
+          "ARMEDSIDE": 1
+        },
+        "buttons": {
+          "CHART1.btn_arm": {
+            "text": "Disarm Long",
+            "bkcolor": "orange"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "name": "Long: warns: red catalyst",
+      "run": [
+        "Setup Armed"
+      ],
+      "preset": false,
+      "second": 35400,
+      "montage": {
+        "Bid": 99.95,
+        "Ask": 100,
+        "Price": 99
+      },
+      "vars": {
+        "MPRICE": 100,
+        "VWAP": 99,
+        "EMA9": 99.5,
+        "EMA20": 99,
+        "VOL": 5000000,
+        "OPENRVOL": 3,
+        "RNG4PCT": 0.5,
+        "SPIKEMULTIPLE": 1,
+        "SPIKEPCT": 1,
+        "MACDSTATE": 1,
+        "MACDLIVESTATE": 0,
+        "MACDHIST0": 0.5,
+        "MACDHIST1": 0.4,
+        "MACDHIST2": 0.3,
+        "MACDHIST3": 0.2,
+        "MACDHIST4": 0.1,
+        "EMA_TREND_STATE": 1,
+        "ST_RVOL10": 1.5,
+        "WONTODAY": 1,
+        "GAP": 4,
+        "D200EMA": 80,
+        "D200SMA": 80,
+        "AVERAGERANGE10": 0.5,
+        "SPREAD": 0.05,
+        "SETUPARMED": 0,
+        "news_JAGX": 3
+      },
+      "expect": {
+        "speech": [
+          "No catalyst to account for move.",
+          "Armed. Long."
+        ],
+        "vars": {
+          "SETUPARMED": 1,
+          "ARMEDSIDE": 1
+        },
+        "buttons": {
+          "CHART1.btn_arm": {
+            "text": "Disarm Long",
+            "bkcolor": "orange"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "name": "Long: re-press while armed, now blocked: disarms",
+      "run": [
+        "Setup Armed"
+      ],
+      "preset": false,
+      "second": 35400,
+      "montage": {
+        "Bid": 99.95,
+        "Ask": 100,
+        "Price": 99
+      },
+      "vars": {
+        "MPRICE": 100,
+        "VWAP": 99,
+        "EMA9": 99.5,
+        "EMA20": 99,
+        "VOL": 1,
+        "OPENRVOL": 3,
+        "RNG4PCT": 0.5,
+        "SPIKEMULTIPLE": 1,
+        "SPIKEPCT": 1,
+        "MACDSTATE": 1,
+        "MACDLIVESTATE": 0,
+        "MACDHIST0": 0.5,
+        "MACDHIST1": 0.4,
+        "MACDHIST2": 0.3,
+        "MACDHIST3": 0.2,
+        "MACDHIST4": 0.1,
+        "EMA_TREND_STATE": 1,
+        "ST_RVOL10": 1.5,
+        "WONTODAY": 1,
+        "GAP": 4,
+        "D200EMA": 80,
+        "D200SMA": 80,
+        "AVERAGERANGE10": 0.5,
+        "SPREAD": 0.05,
+        "SETUPARMED": 1,
+        "news_JAGX": 1,
+        "ARMEDSIDE": 1
+      },
+      "expect": {
+        "speech": [
+          "Volume too low. Wait for stock to become obvious.",
+          "Non-Negotiable."
+        ],
+        "vars": {
+          "SETUPARMED": 0,
+          "ARMEDSIDE": 0
+        },
+        "buttons": {
+          "CHART1.btn_arm": {
+            "text": "Arm Setup",
+            "bkcolor": "color(211,211,211)"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "name": "Short: blocks at 9:30:59",
+      "run": [
+        "Setup Armed"
+      ],
+      "preset": false,
+      "second": 34259,
+      "montage": {
+        "Bid": 99.95,
+        "Ask": 100,
+        "Price": 101
+      },
+      "vars": {
+        "MPRICE": 100,
+        "VWAP": 101,
+        "EMA9": 100.5,
+        "EMA20": 101,
+        "VOL": 5000000,
+        "OPENRVOL": 3,
+        "RNG4PCT": 0.5,
+        "SPIKEMULTIPLE": 1,
+        "SPIKEPCT": 1,
+        "MACDSTATE": 3,
+        "MACDLIVESTATE": 0,
+        "MACDHIST0": -0.5,
+        "MACDHIST1": -0.4,
+        "MACDHIST2": -0.3,
+        "MACDHIST3": -0.2,
+        "MACDHIST4": -0.1,
+        "EMA_TREND_STATE": 3,
+        "ST_RVOL10": 1.5,
+        "WONTODAY": 1,
+        "GAP": -4,
+        "D200EMA": 120,
+        "D200SMA": 120,
+        "AVERAGERANGE10": 0.5,
+        "SPREAD": 0.05,
+        "SETUPARMED": 0,
+        "news_JAGX": 1
+      },
+      "expect": {
+        "speech": [
+          "Too early. Wait for the first minute to close.",
+          "Non-Negotiable."
+        ],
+        "vars": {
+          "SETUPARMED": 0,
+          "ARMEDSIDE": 0
+        },
+        "buttons": {
+          "CHART1.btn_arm": {
+            "text": "Arm Setup",
+            "bkcolor": "color(211,211,211)"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "name": "Short: arms at 9:31:00",
+      "run": [
+        "Setup Armed"
+      ],
+      "preset": false,
+      "second": 34260,
+      "montage": {
+        "Bid": 99.95,
+        "Ask": 100,
+        "Price": 101
+      },
+      "vars": {
+        "MPRICE": 100,
+        "VWAP": 101,
+        "EMA9": 100.5,
+        "EMA20": 101,
+        "VOL": 5000000,
+        "OPENRVOL": 3,
+        "RNG4PCT": 0.5,
+        "SPIKEMULTIPLE": 1,
+        "SPIKEPCT": 1,
+        "MACDSTATE": 3,
+        "MACDLIVESTATE": 0,
+        "MACDHIST0": -0.5,
+        "MACDHIST1": -0.4,
+        "MACDHIST2": -0.3,
+        "MACDHIST3": -0.2,
+        "MACDHIST4": -0.1,
+        "EMA_TREND_STATE": 3,
+        "ST_RVOL10": 1.5,
+        "WONTODAY": 1,
+        "GAP": -4,
+        "D200EMA": 120,
+        "D200SMA": 120,
+        "AVERAGERANGE10": 0.5,
+        "SPREAD": 0.05,
+        "SETUPARMED": 0,
+        "news_JAGX": 1
+      },
+      "expect": {
+        "speech": [
+          "Armed. Short."
+        ],
+        "vars": {
+          "SETUPARMED": 1,
+          "ARMEDSIDE": -1
+        },
+        "buttons": {
+          "CHART1.btn_arm": {
+            "text": "Disarm Short",
+            "bkcolor": "orange"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "name": "Short: blocks under 1M volume",
+      "run": [
+        "Setup Armed"
+      ],
+      "preset": false,
+      "second": 35400,
+      "montage": {
+        "Bid": 99.95,
+        "Ask": 100,
+        "Price": 101
+      },
+      "vars": {
+        "MPRICE": 100,
+        "VWAP": 101,
+        "EMA9": 100.5,
+        "EMA20": 101,
+        "VOL": 999999,
+        "OPENRVOL": 3,
+        "RNG4PCT": 0.5,
+        "SPIKEMULTIPLE": 1,
+        "SPIKEPCT": 1,
+        "MACDSTATE": 3,
+        "MACDLIVESTATE": 0,
+        "MACDHIST0": -0.5,
+        "MACDHIST1": -0.4,
+        "MACDHIST2": -0.3,
+        "MACDHIST3": -0.2,
+        "MACDHIST4": -0.1,
+        "EMA_TREND_STATE": 3,
+        "ST_RVOL10": 1.5,
+        "WONTODAY": 1,
+        "GAP": -4,
+        "D200EMA": 120,
+        "D200SMA": 120,
+        "AVERAGERANGE10": 0.5,
+        "SPREAD": 0.05,
+        "SETUPARMED": 0,
+        "news_JAGX": 1
+      },
+      "expect": {
+        "speech": [
+          "Volume too low. Wait for stock to become obvious.",
+          "Non-Negotiable."
+        ],
+        "vars": {
+          "SETUPARMED": 0,
+          "ARMEDSIDE": 0
+        },
+        "buttons": {
+          "CHART1.btn_arm": {
+            "text": "Arm Setup",
+            "bkcolor": "color(211,211,211)"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "name": "Short: blocks at exactly $20",
+      "run": [
+        "Setup Armed"
+      ],
+      "preset": false,
+      "second": 35400,
+      "montage": {
+        "Bid": 99.95,
+        "Ask": 100,
+        "Price": 101
+      },
+      "vars": {
+        "MPRICE": 20,
+        "VWAP": 101,
+        "EMA9": 100.5,
+        "EMA20": 101,
+        "VOL": 5000000,
+        "OPENRVOL": 3,
+        "RNG4PCT": 0.5,
+        "SPIKEMULTIPLE": 1,
+        "SPIKEPCT": 1,
+        "MACDSTATE": 3,
+        "MACDLIVESTATE": 0,
+        "MACDHIST0": -0.5,
+        "MACDHIST1": -0.4,
+        "MACDHIST2": -0.3,
+        "MACDHIST3": -0.2,
+        "MACDHIST4": -0.1,
+        "EMA_TREND_STATE": 3,
+        "ST_RVOL10": 1.5,
+        "WONTODAY": 1,
+        "GAP": -4,
+        "D200EMA": 120,
+        "D200SMA": 120,
+        "AVERAGERANGE10": 0.5,
+        "SPREAD": 0.05,
+        "SETUPARMED": 0,
+        "news_JAGX": 1
+      },
+      "expect": {
+        "speech": [
+          "Price is too low for large cap.",
+          "Non-Negotiable."
+        ],
+        "vars": {
+          "SETUPARMED": 0,
+          "ARMEDSIDE": 0
+        },
+        "buttons": {
+          "CHART1.btn_arm": {
+            "text": "Arm Setup",
+            "bkcolor": "color(211,211,211)"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "name": "Short: blocks under 1x opening volume after 9:35",
+      "run": [
+        "Setup Armed"
+      ],
+      "preset": false,
+      "second": 35400,
+      "montage": {
+        "Bid": 99.95,
+        "Ask": 100,
+        "Price": 101
+      },
+      "vars": {
+        "MPRICE": 100,
+        "VWAP": 101,
+        "EMA9": 100.5,
+        "EMA20": 101,
+        "VOL": 5000000,
+        "OPENRVOL": 0.9,
+        "RNG4PCT": 0.5,
+        "SPIKEMULTIPLE": 1,
+        "SPIKEPCT": 1,
+        "MACDSTATE": 3,
+        "MACDLIVESTATE": 0,
+        "MACDHIST0": -0.5,
+        "MACDHIST1": -0.4,
+        "MACDHIST2": -0.3,
+        "MACDHIST3": -0.2,
+        "MACDHIST4": -0.1,
+        "EMA_TREND_STATE": 3,
+        "ST_RVOL10": 1.5,
+        "WONTODAY": 1,
+        "GAP": -4,
+        "D200EMA": 120,
+        "D200SMA": 120,
+        "AVERAGERANGE10": 0.5,
+        "SPREAD": 0.05,
+        "SETUPARMED": 0,
+        "news_JAGX": 1
+      },
+      "expect": {
+        "speech": [
+          "Opening volume is below average.",
+          "Non-Negotiable."
+        ],
+        "vars": {
+          "SETUPARMED": 0,
+          "ARMEDSIDE": 0
+        },
+        "buttons": {
+          "CHART1.btn_arm": {
+            "text": "Arm Setup",
+            "bkcolor": "color(211,211,211)"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "name": "Short: under 1x opening volume only warns at 9:34:59",
+      "run": [
+        "Setup Armed"
+      ],
+      "preset": false,
+      "second": 34499,
+      "montage": {
+        "Bid": 99.95,
+        "Ask": 100,
+        "Price": 101
+      },
+      "vars": {
+        "MPRICE": 100,
+        "VWAP": 101,
+        "EMA9": 100.5,
+        "EMA20": 101,
+        "VOL": 5000000,
+        "OPENRVOL": 0.9,
+        "RNG4PCT": 0.5,
+        "SPIKEMULTIPLE": 1,
+        "SPIKEPCT": 1,
+        "MACDSTATE": 3,
+        "MACDLIVESTATE": 0,
+        "MACDHIST0": -0.5,
+        "MACDHIST1": -0.4,
+        "MACDHIST2": -0.3,
+        "MACDHIST3": -0.2,
+        "MACDHIST4": -0.1,
+        "EMA_TREND_STATE": 3,
+        "ST_RVOL10": 1.5,
+        "WONTODAY": 1,
+        "GAP": -4,
+        "D200EMA": 120,
+        "D200SMA": 120,
+        "AVERAGERANGE10": 0.5,
+        "SPREAD": 0.05,
+        "SETUPARMED": 0,
+        "news_JAGX": 1
+      },
+      "expect": {
+        "speech": [
+          "Opening volume is still below average.",
+          "Armed. Short."
+        ],
+        "vars": {
+          "SETUPARMED": 1,
+          "ARMEDSIDE": -1
+        },
+        "buttons": {
+          "CHART1.btn_arm": {
+            "text": "Disarm Short",
+            "bkcolor": "orange"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "name": "Short: warns at 1x opening volume",
+      "run": [
+        "Setup Armed"
+      ],
+      "preset": false,
+      "second": 35400,
+      "montage": {
+        "Bid": 99.95,
+        "Ask": 100,
+        "Price": 101
+      },
+      "vars": {
+        "MPRICE": 100,
+        "VWAP": 101,
+        "EMA9": 100.5,
+        "EMA20": 101,
+        "VOL": 5000000,
+        "OPENRVOL": 1,
+        "RNG4PCT": 0.5,
+        "SPIKEMULTIPLE": 1,
+        "SPIKEPCT": 1,
+        "MACDSTATE": 3,
+        "MACDLIVESTATE": 0,
+        "MACDHIST0": -0.5,
+        "MACDHIST1": -0.4,
+        "MACDHIST2": -0.3,
+        "MACDHIST3": -0.2,
+        "MACDHIST4": -0.1,
+        "EMA_TREND_STATE": 3,
+        "ST_RVOL10": 1.5,
+        "WONTODAY": 1,
+        "GAP": -4,
+        "D200EMA": 120,
+        "D200SMA": 120,
+        "AVERAGERANGE10": 0.5,
+        "SPREAD": 0.05,
+        "SETUPARMED": 0,
+        "news_JAGX": 1
+      },
+      "expect": {
+        "speech": [
+          "Opening volume is under two times average.",
+          "Armed. Short."
+        ],
+        "vars": {
+          "SETUPARMED": 1,
+          "ARMEDSIDE": -1
+        },
+        "buttons": {
+          "CHART1.btn_arm": {
+            "text": "Disarm Short",
+            "bkcolor": "orange"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "name": "Short: warns with no opening volume data",
+      "run": [
+        "Setup Armed"
+      ],
+      "preset": false,
+      "second": 35400,
+      "montage": {
+        "Bid": 99.95,
+        "Ask": 100,
+        "Price": 101
+      },
+      "vars": {
+        "MPRICE": 100,
+        "VWAP": 101,
+        "EMA9": 100.5,
+        "EMA20": 101,
+        "VOL": 5000000,
+        "OPENRVOL": 0,
+        "RNG4PCT": 0.5,
+        "SPIKEMULTIPLE": 1,
+        "SPIKEPCT": 1,
+        "MACDSTATE": 3,
+        "MACDLIVESTATE": 0,
+        "MACDHIST0": -0.5,
+        "MACDHIST1": -0.4,
+        "MACDHIST2": -0.3,
+        "MACDHIST3": -0.2,
+        "MACDHIST4": -0.1,
+        "EMA_TREND_STATE": 3,
+        "ST_RVOL10": 1.5,
+        "WONTODAY": 1,
+        "GAP": -4,
+        "D200EMA": 120,
+        "D200SMA": 120,
+        "AVERAGERANGE10": 0.5,
+        "SPREAD": 0.05,
+        "SETUPARMED": 0,
+        "news_JAGX": 1
+      },
+      "expect": {
+        "speech": [
+          "No opening volume data.",
+          "Armed. Short."
+        ],
+        "vars": {
+          "SETUPARMED": 1,
+          "ARMEDSIDE": -1
+        },
+        "buttons": {
+          "CHART1.btn_arm": {
+            "text": "Disarm Short",
+            "bkcolor": "orange"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "name": "Short: no warning at 2x opening volume",
+      "run": [
+        "Setup Armed"
+      ],
+      "preset": false,
+      "second": 35400,
+      "montage": {
+        "Bid": 99.95,
+        "Ask": 100,
+        "Price": 101
+      },
+      "vars": {
+        "MPRICE": 100,
+        "VWAP": 101,
+        "EMA9": 100.5,
+        "EMA20": 101,
+        "VOL": 5000000,
+        "OPENRVOL": 2,
+        "RNG4PCT": 0.5,
+        "SPIKEMULTIPLE": 1,
+        "SPIKEPCT": 1,
+        "MACDSTATE": 3,
+        "MACDLIVESTATE": 0,
+        "MACDHIST0": -0.5,
+        "MACDHIST1": -0.4,
+        "MACDHIST2": -0.3,
+        "MACDHIST3": -0.2,
+        "MACDHIST4": -0.1,
+        "EMA_TREND_STATE": 3,
+        "ST_RVOL10": 1.5,
+        "WONTODAY": 1,
+        "GAP": -4,
+        "D200EMA": 120,
+        "D200SMA": 120,
+        "AVERAGERANGE10": 0.5,
+        "SPREAD": 0.05,
+        "SETUPARMED": 0,
+        "news_JAGX": 1
+      },
+      "expect": {
+        "speech": [
+          "Armed. Short."
+        ],
+        "vars": {
+          "SETUPARMED": 1,
+          "ARMEDSIDE": -1
+        },
+        "buttons": {
+          "CHART1.btn_arm": {
+            "text": "Disarm Short",
+            "bkcolor": "orange"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "name": "Short: huge candles don't matter",
+      "run": [
+        "Setup Armed"
+      ],
+      "preset": false,
+      "second": 35400,
+      "montage": {
+        "Bid": 99.95,
+        "Ask": 100,
+        "Price": 101
+      },
+      "vars": {
+        "MPRICE": 100,
+        "VWAP": 101,
+        "EMA9": 100.5,
+        "EMA20": 101,
+        "VOL": 5000000,
+        "OPENRVOL": 3,
+        "RNG4PCT": 40,
+        "SPIKEMULTIPLE": 9,
+        "SPIKEPCT": 30,
+        "MACDSTATE": 3,
+        "MACDLIVESTATE": 0,
+        "MACDHIST0": -0.5,
+        "MACDHIST1": -0.4,
+        "MACDHIST2": -0.3,
+        "MACDHIST3": -0.2,
+        "MACDHIST4": -0.1,
+        "EMA_TREND_STATE": 3,
+        "ST_RVOL10": 1.5,
+        "WONTODAY": 1,
+        "GAP": -4,
+        "D200EMA": 120,
+        "D200SMA": 120,
+        "AVERAGERANGE10": 0.5,
+        "SPREAD": 0.05,
+        "SETUPARMED": 0,
+        "news_JAGX": 1
+      },
+      "expect": {
+        "speech": [
+          "Armed. Short."
+        ],
+        "vars": {
+          "SETUPARMED": 1,
+          "ARMEDSIDE": -1
+        },
+        "buttons": {
+          "CHART1.btn_arm": {
+            "text": "Disarm Short",
+            "bkcolor": "orange"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "name": "Short: blocks when MACD fades",
+      "run": [
+        "Setup Armed"
+      ],
+      "preset": false,
+      "second": 35400,
+      "montage": {
+        "Bid": 99.95,
+        "Ask": 100,
+        "Price": 101
+      },
+      "vars": {
+        "MPRICE": 100,
+        "VWAP": 101,
+        "EMA9": 100.5,
+        "EMA20": 101,
+        "VOL": 5000000,
+        "OPENRVOL": 3,
+        "RNG4PCT": 0.5,
+        "SPIKEMULTIPLE": 1,
+        "SPIKEPCT": 1,
+        "MACDSTATE": 3,
+        "MACDLIVESTATE": 0,
+        "MACDHIST0": 0,
+        "MACDHIST1": -0.1,
+        "MACDHIST2": -0.2,
+        "MACDHIST3": -0.3,
+        "MACDHIST4": -0.4,
+        "EMA_TREND_STATE": 3,
+        "ST_RVOL10": 1.5,
+        "WONTODAY": 1,
+        "GAP": -4,
+        "D200EMA": 120,
+        "D200SMA": 120,
+        "AVERAGERANGE10": 0.5,
+        "SPREAD": 0.05,
+        "SETUPARMED": 0,
+        "news_JAGX": 1
+      },
+      "expect": {
+        "speech": [
+          "Macdee is fading.",
+          "Non-Negotiable."
+        ],
+        "vars": {
+          "SETUPARMED": 0,
+          "ARMEDSIDE": 0
+        },
+        "buttons": {
+          "CHART1.btn_arm": {
+            "text": "Arm Setup",
+            "bkcolor": "color(211,211,211)"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "name": "Short: blocks when MACD is closed",
+      "run": [
+        "Setup Armed"
+      ],
+      "preset": false,
+      "second": 35400,
+      "montage": {
+        "Bid": 99.95,
+        "Ask": 100,
+        "Price": 101
+      },
+      "vars": {
+        "MPRICE": 100,
+        "VWAP": 101,
+        "EMA9": 100.5,
+        "EMA20": 101,
+        "VOL": 5000000,
+        "OPENRVOL": 3,
+        "RNG4PCT": 0.5,
+        "SPIKEMULTIPLE": 1,
+        "SPIKEPCT": 1,
+        "MACDSTATE": 3,
+        "MACDLIVESTATE": 0,
+        "MACDHIST0": 0,
+        "MACDHIST1": 0.3,
+        "MACDHIST2": 0.2,
+        "MACDHIST3": 0.1,
+        "MACDHIST4": -0.1,
+        "EMA_TREND_STATE": 3,
+        "ST_RVOL10": 1.5,
+        "WONTODAY": 1,
+        "GAP": -4,
+        "D200EMA": 120,
+        "D200SMA": 120,
+        "AVERAGERANGE10": 0.5,
+        "SPREAD": 0.05,
+        "SETUPARMED": 0,
+        "news_JAGX": 1
+      },
+      "expect": {
+        "speech": [
+          "Macdee is closed.",
+          "Non-Negotiable."
+        ],
+        "vars": {
+          "SETUPARMED": 0,
+          "ARMEDSIDE": 0
+        },
+        "buttons": {
+          "CHART1.btn_arm": {
+            "text": "Arm Setup",
+            "bkcolor": "color(211,211,211)"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "name": "Short: MACD closed, but the forming bar has turned",
+      "run": [
+        "Setup Armed"
+      ],
+      "preset": false,
+      "second": 35400,
+      "montage": {
+        "Bid": 99.95,
+        "Ask": 100,
+        "Price": 101
+      },
+      "vars": {
+        "MPRICE": 100,
+        "VWAP": 101,
+        "EMA9": 100.5,
+        "EMA20": 101,
+        "VOL": 5000000,
+        "OPENRVOL": 3,
+        "RNG4PCT": 0.5,
+        "SPIKEMULTIPLE": 1,
+        "SPIKEPCT": 1,
+        "MACDSTATE": 3,
+        "MACDLIVESTATE": 1,
+        "MACDHIST0": -0.1,
+        "MACDHIST1": 0.3,
+        "MACDHIST2": 0.2,
+        "MACDHIST3": 0.1,
+        "MACDHIST4": -0.1,
+        "EMA_TREND_STATE": 3,
+        "ST_RVOL10": 1.5,
+        "WONTODAY": 1,
+        "GAP": -4,
+        "D200EMA": 120,
+        "D200SMA": 120,
+        "AVERAGERANGE10": 0.5,
+        "SPREAD": 0.05,
+        "SETUPARMED": 0,
+        "news_JAGX": 1
+      },
+      "expect": {
+        "speech": [
+          "Macdee is closed.",
+          "Macdee may turn at the close.",
+          "Non-Negotiable."
+        ],
+        "vars": {
+          "SETUPARMED": 0,
+          "ARMEDSIDE": 0
+        },
+        "buttons": {
+          "CHART1.btn_arm": {
+            "text": "Arm Setup",
+            "bkcolor": "color(211,211,211)"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "name": "Short: blocks when the forming bar makes MACD fade",
+      "run": [
+        "Setup Armed"
+      ],
+      "preset": false,
+      "second": 35400,
+      "montage": {
+        "Bid": 99.95,
+        "Ask": 100,
+        "Price": 101
+      },
+      "vars": {
+        "MPRICE": 100,
+        "VWAP": 101,
+        "EMA9": 100.5,
+        "EMA20": 101,
+        "VOL": 5000000,
+        "OPENRVOL": 3,
+        "RNG4PCT": 0.5,
+        "SPIKEMULTIPLE": 1,
+        "SPIKEPCT": 1,
+        "MACDSTATE": 3,
+        "MACDLIVESTATE": 1,
+        "MACDHIST0": -0.05,
+        "MACDHIST1": -0.1,
+        "MACDHIST2": -0.2,
+        "MACDHIST3": -0.3,
+        "MACDHIST4": -0.1,
+        "EMA_TREND_STATE": 3,
+        "ST_RVOL10": 1.5,
+        "WONTODAY": 1,
+        "GAP": -4,
+        "D200EMA": 120,
+        "D200SMA": 120,
+        "AVERAGERANGE10": 0.5,
+        "SPREAD": 0.05,
+        "SETUPARMED": 0,
+        "news_JAGX": 1
+      },
+      "expect": {
+        "speech": [
+          "Macdee is fading.",
+          "Non-Negotiable."
+        ],
+        "vars": {
+          "SETUPARMED": 0,
+          "ARMEDSIDE": 0
+        },
+        "buttons": {
+          "CHART1.btn_arm": {
+            "text": "Arm Setup",
+            "bkcolor": "color(211,211,211)"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "name": "Short: blocks when the forming bar closes MACD",
+      "run": [
+        "Setup Armed"
+      ],
+      "preset": false,
+      "second": 35400,
+      "montage": {
+        "Bid": 99.95,
+        "Ask": 100,
+        "Price": 101
+      },
+      "vars": {
+        "MPRICE": 100,
+        "VWAP": 101,
+        "EMA9": 100.5,
+        "EMA20": 101,
+        "VOL": 5000000,
+        "OPENRVOL": 3,
+        "RNG4PCT": 0.5,
+        "SPIKEMULTIPLE": 1,
+        "SPIKEPCT": 1,
+        "MACDSTATE": 3,
+        "MACDLIVESTATE": 3,
+        "MACDHIST0": 0.1,
+        "MACDHIST1": -0.1,
+        "MACDHIST2": -0.2,
+        "MACDHIST3": -0.1,
+        "MACDHIST4": -0.1,
+        "EMA_TREND_STATE": 3,
+        "ST_RVOL10": 1.5,
+        "WONTODAY": 1,
+        "GAP": -4,
+        "D200EMA": 120,
+        "D200SMA": 120,
+        "AVERAGERANGE10": 0.5,
+        "SPREAD": 0.05,
+        "SETUPARMED": 0,
+        "news_JAGX": 1
+      },
+      "expect": {
+        "speech": [
+          "Macdee is closed.",
+          "Non-Negotiable."
+        ],
+        "vars": {
+          "SETUPARMED": 0,
+          "ARMEDSIDE": 0
+        },
+        "buttons": {
+          "CHART1.btn_arm": {
+            "text": "Arm Setup",
+            "bkcolor": "color(211,211,211)"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "name": "Short: warns when MACD is closed but curling the trade's way",
+      "run": [
+        "Setup Armed"
+      ],
+      "preset": false,
+      "second": 35400,
+      "montage": {
+        "Bid": 99.95,
+        "Ask": 100,
+        "Price": 101
+      },
+      "vars": {
+        "MPRICE": 100,
+        "VWAP": 101,
+        "EMA9": 100.5,
+        "EMA20": 101,
+        "VOL": 5000000,
+        "OPENRVOL": 3,
+        "RNG4PCT": 0.5,
+        "SPIKEMULTIPLE": 1,
+        "SPIKEPCT": 1,
+        "MACDSTATE": 3,
+        "MACDLIVESTATE": 0,
+        "MACDHIST0": 0,
+        "MACDHIST1": 0.1,
+        "MACDHIST2": 0.2,
+        "MACDHIST3": 0.3,
+        "MACDHIST4": 0.2,
+        "EMA_TREND_STATE": 3,
+        "ST_RVOL10": 1.5,
+        "WONTODAY": 1,
+        "GAP": -4,
+        "D200EMA": 120,
+        "D200SMA": 120,
+        "AVERAGERANGE10": 0.5,
+        "SPREAD": 0.05,
+        "SETUPARMED": 0,
+        "news_JAGX": 1
+      },
+      "expect": {
+        "speech": [
+          "Macdee is closed but curling down.",
+          "Armed. Short."
+        ],
+        "vars": {
+          "SETUPARMED": 1,
+          "ARMEDSIDE": -1
+        },
+        "buttons": {
+          "CHART1.btn_arm": {
+            "text": "Disarm Short",
+            "bkcolor": "orange"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "name": "Short: no MACD data blocks nothing",
+      "run": [
+        "Setup Armed"
+      ],
+      "preset": false,
+      "second": 35400,
+      "montage": {
+        "Bid": 99.95,
+        "Ask": 100,
+        "Price": 101
+      },
+      "vars": {
+        "MPRICE": 100,
+        "VWAP": 101,
+        "EMA9": 100.5,
+        "EMA20": 101,
+        "VOL": 5000000,
+        "OPENRVOL": 3,
+        "RNG4PCT": 0.5,
+        "SPIKEMULTIPLE": 1,
+        "SPIKEPCT": 1,
+        "MACDSTATE": 0,
+        "MACDLIVESTATE": 0,
+        "MACDHIST0": -0.5,
+        "MACDHIST1": -0.4,
+        "MACDHIST2": -0.3,
+        "MACDHIST3": -0.2,
+        "MACDHIST4": -0.1,
+        "EMA_TREND_STATE": 3,
+        "ST_RVOL10": 1.5,
+        "WONTODAY": 1,
+        "GAP": -4,
+        "D200EMA": 120,
+        "D200SMA": 120,
+        "AVERAGERANGE10": 0.5,
+        "SPREAD": 0.05,
+        "SETUPARMED": 0,
+        "news_JAGX": 1
+      },
+      "expect": {
+        "speech": [
+          "Armed. Short."
+        ],
+        "vars": {
+          "SETUPARMED": 1,
+          "ARMEDSIDE": -1
+        },
+        "buttons": {
+          "CHART1.btn_arm": {
+            "text": "Disarm Short",
+            "bkcolor": "orange"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "name": "Short: blocks with the 9 on the wrong side of the 20",
+      "run": [
+        "Setup Armed"
+      ],
+      "preset": false,
+      "second": 35400,
+      "montage": {
+        "Bid": 99.95,
+        "Ask": 100,
+        "Price": 101
+      },
+      "vars": {
+        "MPRICE": 100,
+        "VWAP": 101,
+        "EMA9": 100,
+        "EMA20": 99,
+        "VOL": 5000000,
+        "OPENRVOL": 3,
+        "RNG4PCT": 0.5,
+        "SPIKEMULTIPLE": 1,
+        "SPIKEPCT": 1,
+        "MACDSTATE": 3,
+        "MACDLIVESTATE": 0,
+        "MACDHIST0": -0.5,
+        "MACDHIST1": -0.4,
+        "MACDHIST2": -0.3,
+        "MACDHIST3": -0.2,
+        "MACDHIST4": -0.1,
+        "EMA_TREND_STATE": 3,
+        "ST_RVOL10": 1.5,
+        "WONTODAY": 1,
+        "GAP": -4,
+        "D200EMA": 120,
+        "D200SMA": 120,
+        "AVERAGERANGE10": 0.5,
+        "SPREAD": 0.05,
+        "SETUPARMED": 0,
+        "news_JAGX": 1
+      },
+      "expect": {
+        "speech": [
+          "Nine is above the twenty.",
+          "Non-Negotiable."
+        ],
+        "vars": {
+          "SETUPARMED": 0,
+          "ARMEDSIDE": 0
+        },
+        "buttons": {
+          "CHART1.btn_arm": {
+            "text": "Arm Setup",
+            "bkcolor": "color(211,211,211)"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "name": "Short: wrong side of VWAP blocks on low candle volume",
+      "run": [
+        "Setup Armed"
+      ],
+      "preset": false,
+      "second": 35400,
+      "montage": {
+        "Bid": 99.95,
+        "Ask": 100,
+        "Price": 101
+      },
+      "vars": {
+        "MPRICE": 100,
+        "VWAP": 99,
+        "EMA9": 100.5,
+        "EMA20": 101,
+        "VOL": 5000000,
+        "OPENRVOL": 3,
+        "RNG4PCT": 0.5,
+        "SPIKEMULTIPLE": 1,
+        "SPIKEPCT": 1,
+        "MACDSTATE": 3,
+        "MACDLIVESTATE": 0,
+        "MACDHIST0": -0.5,
+        "MACDHIST1": -0.4,
+        "MACDHIST2": -0.3,
+        "MACDHIST3": -0.2,
+        "MACDHIST4": -0.1,
+        "EMA_TREND_STATE": 3,
+        "ST_RVOL10": 0.9,
+        "WONTODAY": 1,
+        "GAP": -4,
+        "D200EMA": 120,
+        "D200SMA": 120,
+        "AVERAGERANGE10": 0.5,
+        "SPREAD": 0.05,
+        "SETUPARMED": 0,
+        "news_JAGX": 1
+      },
+      "expect": {
+        "speech": [
+          "Above veewap - no confirmation",
+          "Non-Negotiable."
+        ],
+        "vars": {
+          "SETUPARMED": 0,
+          "ARMEDSIDE": 0
+        },
+        "buttons": {
+          "CHART1.btn_arm": {
+            "text": "Arm Setup",
+            "bkcolor": "color(211,211,211)"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "name": "Short: wrong side of VWAP blocks without the trend",
+      "run": [
+        "Setup Armed"
+      ],
+      "preset": false,
+      "second": 35400,
+      "montage": {
+        "Bid": 99.95,
+        "Ask": 100,
+        "Price": 101
+      },
+      "vars": {
+        "MPRICE": 100,
+        "VWAP": 99,
+        "EMA9": 100.5,
+        "EMA20": 101,
+        "VOL": 5000000,
+        "OPENRVOL": 3,
+        "RNG4PCT": 0.5,
+        "SPIKEMULTIPLE": 1,
+        "SPIKEPCT": 1,
+        "MACDSTATE": 3,
+        "MACDLIVESTATE": 0,
+        "MACDHIST0": -0.5,
+        "MACDHIST1": -0.4,
+        "MACDHIST2": -0.3,
+        "MACDHIST3": -0.2,
+        "MACDHIST4": -0.1,
+        "EMA_TREND_STATE": 2,
+        "ST_RVOL10": 1.5,
+        "WONTODAY": 1,
+        "GAP": -4,
+        "D200EMA": 120,
+        "D200SMA": 120,
+        "AVERAGERANGE10": 0.5,
+        "SPREAD": 0.05,
+        "SETUPARMED": 0,
+        "news_JAGX": 1
+      },
+      "expect": {
+        "speech": [
+          "Above veewap - no confirmation",
+          "Non-Negotiable."
+        ],
+        "vars": {
+          "SETUPARMED": 0,
+          "ARMEDSIDE": 0
+        },
+        "buttons": {
+          "CHART1.btn_arm": {
+            "text": "Arm Setup",
+            "bkcolor": "color(211,211,211)"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "name": "Short: wrong side of VWAP with confirmation warns",
+      "run": [
+        "Setup Armed"
+      ],
+      "preset": false,
+      "second": 35400,
+      "montage": {
+        "Bid": 99.95,
+        "Ask": 100,
+        "Price": 101
+      },
+      "vars": {
+        "MPRICE": 100,
+        "VWAP": 99,
+        "EMA9": 100.5,
+        "EMA20": 101,
+        "VOL": 5000000,
+        "OPENRVOL": 3,
+        "RNG4PCT": 0.5,
+        "SPIKEMULTIPLE": 1,
+        "SPIKEPCT": 1,
+        "MACDSTATE": 3,
+        "MACDLIVESTATE": 0,
+        "MACDHIST0": -0.5,
+        "MACDHIST1": -0.4,
+        "MACDHIST2": -0.3,
+        "MACDHIST3": -0.2,
+        "MACDHIST4": -0.1,
+        "EMA_TREND_STATE": 3,
+        "ST_RVOL10": 1.5,
+        "WONTODAY": 1,
+        "GAP": -4,
+        "D200EMA": 120,
+        "D200SMA": 120,
+        "AVERAGERANGE10": 0.5,
+        "SPREAD": 0.05,
+        "SETUPARMED": 0,
+        "news_JAGX": 1
+      },
+      "expect": {
+        "speech": [
+          "Price is above veewap",
+          "Armed. Short."
+        ],
+        "vars": {
+          "SETUPARMED": 1,
+          "ARMEDSIDE": -1
+        },
+        "buttons": {
+          "CHART1.btn_arm": {
+            "text": "Disarm Short",
+            "bkcolor": "orange"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "name": "Short: warns: half size before the first win",
+      "run": [
+        "Setup Armed"
+      ],
+      "preset": false,
+      "second": 35400,
+      "montage": {
+        "Bid": 99.95,
+        "Ask": 100,
+        "Price": 101
+      },
+      "vars": {
+        "MPRICE": 100,
+        "VWAP": 101,
+        "EMA9": 100.5,
+        "EMA20": 101,
+        "VOL": 5000000,
+        "OPENRVOL": 3,
+        "RNG4PCT": 0.5,
+        "SPIKEMULTIPLE": 1,
+        "SPIKEPCT": 1,
+        "MACDSTATE": 3,
+        "MACDLIVESTATE": 0,
+        "MACDHIST0": -0.5,
+        "MACDHIST1": -0.4,
+        "MACDHIST2": -0.3,
+        "MACDHIST3": -0.2,
+        "MACDHIST4": -0.1,
+        "EMA_TREND_STATE": 3,
+        "ST_RVOL10": 1.5,
+        "WONTODAY": 0,
+        "GAP": -4,
+        "D200EMA": 120,
+        "D200SMA": 120,
+        "AVERAGERANGE10": 0.5,
+        "SPREAD": 0.05,
+        "SETUPARMED": 0,
+        "news_JAGX": 1
+      },
+      "expect": {
+        "speech": [
+          "Half size until your first win.",
+          "Armed. Short."
+        ],
+        "vars": {
+          "SETUPARMED": 1,
+          "ARMEDSIDE": -1
+        },
+        "buttons": {
+          "CHART1.btn_arm": {
+            "text": "Disarm Short",
+            "bkcolor": "orange"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "name": "Short: warns from 10:30:00",
+      "run": [
+        "Setup Armed"
+      ],
+      "preset": false,
+      "second": 37800,
+      "montage": {
+        "Bid": 99.95,
+        "Ask": 100,
+        "Price": 101
+      },
+      "vars": {
+        "MPRICE": 100,
+        "VWAP": 101,
+        "EMA9": 100.5,
+        "EMA20": 101,
+        "VOL": 5000000,
+        "OPENRVOL": 3,
+        "RNG4PCT": 0.5,
+        "SPIKEMULTIPLE": 1,
+        "SPIKEPCT": 1,
+        "MACDSTATE": 3,
+        "MACDLIVESTATE": 0,
+        "MACDHIST0": -0.5,
+        "MACDHIST1": -0.4,
+        "MACDHIST2": -0.3,
+        "MACDHIST3": -0.2,
+        "MACDHIST4": -0.1,
+        "EMA_TREND_STATE": 3,
+        "ST_RVOL10": 1.5,
+        "WONTODAY": 1,
+        "GAP": -4,
+        "D200EMA": 120,
+        "D200SMA": 120,
+        "AVERAGERANGE10": 0.5,
+        "SPREAD": 0.05,
+        "SETUPARMED": 0,
+        "news_JAGX": 1
+      },
+      "expect": {
+        "speech": [
+          "It is after ten thirty.",
+          "Armed. Short."
+        ],
+        "vars": {
+          "SETUPARMED": 1,
+          "ARMEDSIDE": -1
+        },
+        "buttons": {
+          "CHART1.btn_arm": {
+            "text": "Disarm Short",
+            "bkcolor": "orange"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "name": "Short: no time warning at 10:29:59",
+      "run": [
+        "Setup Armed"
+      ],
+      "preset": false,
+      "second": 37799,
+      "montage": {
+        "Bid": 99.95,
+        "Ask": 100,
+        "Price": 101
+      },
+      "vars": {
+        "MPRICE": 100,
+        "VWAP": 101,
+        "EMA9": 100.5,
+        "EMA20": 101,
+        "VOL": 5000000,
+        "OPENRVOL": 3,
+        "RNG4PCT": 0.5,
+        "SPIKEMULTIPLE": 1,
+        "SPIKEPCT": 1,
+        "MACDSTATE": 3,
+        "MACDLIVESTATE": 0,
+        "MACDHIST0": -0.5,
+        "MACDHIST1": -0.4,
+        "MACDHIST2": -0.3,
+        "MACDHIST3": -0.2,
+        "MACDHIST4": -0.1,
+        "EMA_TREND_STATE": 3,
+        "ST_RVOL10": 1.5,
+        "WONTODAY": 1,
+        "GAP": -4,
+        "D200EMA": 120,
+        "D200SMA": 120,
+        "AVERAGERANGE10": 0.5,
+        "SPREAD": 0.05,
+        "SETUPARMED": 0,
+        "news_JAGX": 1
+      },
+      "expect": {
+        "speech": [
+          "Armed. Short."
+        ],
+        "vars": {
+          "SETUPARMED": 1,
+          "ARMEDSIDE": -1
+        },
+        "buttons": {
+          "CHART1.btn_arm": {
+            "text": "Disarm Short",
+            "bkcolor": "orange"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "name": "Short: warns under a 2% gap, here -1.9%",
+      "run": [
+        "Setup Armed"
+      ],
+      "preset": false,
+      "second": 35400,
+      "montage": {
+        "Bid": 99.95,
+        "Ask": 100,
+        "Price": 101
+      },
+      "vars": {
+        "MPRICE": 100,
+        "VWAP": 101,
+        "EMA9": 100.5,
+        "EMA20": 101,
+        "VOL": 5000000,
+        "OPENRVOL": 3,
+        "RNG4PCT": 0.5,
+        "SPIKEMULTIPLE": 1,
+        "SPIKEPCT": 1,
+        "MACDSTATE": 3,
+        "MACDLIVESTATE": 0,
+        "MACDHIST0": -0.5,
+        "MACDHIST1": -0.4,
+        "MACDHIST2": -0.3,
+        "MACDHIST3": -0.2,
+        "MACDHIST4": -0.1,
+        "EMA_TREND_STATE": 3,
+        "ST_RVOL10": 1.5,
+        "WONTODAY": 1,
+        "GAP": -1.9,
+        "D200EMA": 120,
+        "D200SMA": 120,
+        "AVERAGERANGE10": 0.5,
+        "SPREAD": 0.05,
+        "SETUPARMED": 0,
+        "news_JAGX": 1
+      },
+      "expect": {
+        "speech": [
+          "Small gap.",
+          "Armed. Short."
+        ],
+        "vars": {
+          "SETUPARMED": 1,
+          "ARMEDSIDE": -1
+        },
+        "buttons": {
+          "CHART1.btn_arm": {
+            "text": "Disarm Short",
+            "bkcolor": "orange"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "name": "Short: warns with a daily 200 in the way within 5%",
+      "run": [
+        "Setup Armed"
+      ],
+      "preset": false,
+      "second": 35400,
+      "montage": {
+        "Bid": 99.95,
+        "Ask": 100,
+        "Price": 101
+      },
+      "vars": {
+        "MPRICE": 100,
+        "VWAP": 101,
+        "EMA9": 100.5,
+        "EMA20": 101,
+        "VOL": 5000000,
+        "OPENRVOL": 3,
+        "RNG4PCT": 0.5,
+        "SPIKEMULTIPLE": 1,
+        "SPIKEPCT": 1,
+        "MACDSTATE": 3,
+        "MACDLIVESTATE": 0,
+        "MACDHIST0": -0.5,
+        "MACDHIST1": -0.4,
+        "MACDHIST2": -0.3,
+        "MACDHIST3": -0.2,
+        "MACDHIST4": -0.1,
+        "EMA_TREND_STATE": 3,
+        "ST_RVOL10": 1.5,
+        "WONTODAY": 1,
+        "GAP": -4,
+        "D200EMA": 97,
+        "D200SMA": 120,
+        "AVERAGERANGE10": 0.5,
+        "SPREAD": 0.05,
+        "SETUPARMED": 0,
+        "news_JAGX": 1
+      },
+      "expect": {
+        "speech": [
+          "Stock is just above daily 200",
+          "Armed. Short."
+        ],
+        "vars": {
+          "SETUPARMED": 1,
+          "ARMEDSIDE": -1
+        },
+        "buttons": {
+          "CHART1.btn_arm": {
+            "text": "Disarm Short",
+            "bkcolor": "orange"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "name": "Short: warns when extended",
+      "run": [
+        "Setup Armed"
+      ],
+      "preset": false,
+      "second": 35400,
+      "montage": {
+        "Bid": 99.95,
+        "Ask": 100,
+        "Price": 101
+      },
+      "vars": {
+        "MPRICE": 100,
+        "VWAP": 101,
+        "EMA9": 102,
+        "EMA20": 103,
+        "VOL": 5000000,
+        "OPENRVOL": 3,
+        "RNG4PCT": 0.5,
+        "SPIKEMULTIPLE": 1,
+        "SPIKEPCT": 1,
+        "MACDSTATE": 3,
+        "MACDLIVESTATE": 0,
+        "MACDHIST0": -0.5,
+        "MACDHIST1": -0.4,
+        "MACDHIST2": -0.3,
+        "MACDHIST3": -0.2,
+        "MACDHIST4": -0.1,
+        "EMA_TREND_STATE": 3,
+        "ST_RVOL10": 1.5,
+        "WONTODAY": 1,
+        "GAP": -4,
+        "D200EMA": 120,
+        "D200SMA": 120,
+        "AVERAGERANGE10": 0.5,
+        "SPREAD": 0.05,
+        "SETUPARMED": 0,
+        "news_JAGX": 1
+      },
+      "expect": {
+        "speech": [
+          "Stock may be extended.",
+          "Armed. Short."
+        ],
+        "vars": {
+          "SETUPARMED": 1,
+          "ARMEDSIDE": -1
+        },
+        "buttons": {
+          "CHART1.btn_arm": {
+            "text": "Disarm Short",
+            "bkcolor": "orange"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "name": "Short: warns when sideways",
+      "run": [
+        "Setup Armed"
+      ],
+      "preset": false,
+      "second": 35400,
+      "montage": {
+        "Bid": 99.95,
+        "Ask": 100,
+        "Price": 101
+      },
+      "vars": {
+        "MPRICE": 100,
+        "VWAP": 101,
+        "EMA9": 100.5,
+        "EMA20": 101,
+        "VOL": 5000000,
+        "OPENRVOL": 3,
+        "RNG4PCT": 0.5,
+        "SPIKEMULTIPLE": 1,
+        "SPIKEPCT": 1,
+        "MACDSTATE": 3,
+        "MACDLIVESTATE": 0,
+        "MACDHIST0": -0.5,
+        "MACDHIST1": -0.4,
+        "MACDHIST2": -0.3,
+        "MACDHIST3": -0.2,
+        "MACDHIST4": -0.1,
+        "EMA_TREND_STATE": 2,
+        "ST_RVOL10": 1.5,
+        "WONTODAY": 1,
+        "GAP": -4,
+        "D200EMA": 120,
+        "D200SMA": 120,
+        "AVERAGERANGE10": 0.5,
+        "SPREAD": 0.05,
+        "SETUPARMED": 0,
+        "news_JAGX": 1
+      },
+      "expect": {
+        "speech": [
+          "Stock is moving sideways.",
+          "Armed. Short."
+        ],
+        "vars": {
+          "SETUPARMED": 1,
+          "ARMEDSIDE": -1
+        },
+        "buttons": {
+          "CHART1.btn_arm": {
+            "text": "Disarm Short",
+            "bkcolor": "orange"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "name": "Short: warns when the trend is against the trade",
+      "run": [
+        "Setup Armed"
+      ],
+      "preset": false,
+      "second": 35400,
+      "montage": {
+        "Bid": 99.95,
+        "Ask": 100,
+        "Price": 101
+      },
+      "vars": {
+        "MPRICE": 100,
+        "VWAP": 101,
+        "EMA9": 100.5,
+        "EMA20": 101,
+        "VOL": 5000000,
+        "OPENRVOL": 3,
+        "RNG4PCT": 0.5,
+        "SPIKEMULTIPLE": 1,
+        "SPIKEPCT": 1,
+        "MACDSTATE": 3,
+        "MACDLIVESTATE": 0,
+        "MACDHIST0": -0.5,
+        "MACDHIST1": -0.4,
+        "MACDHIST2": -0.3,
+        "MACDHIST3": -0.2,
+        "MACDHIST4": -0.1,
+        "EMA_TREND_STATE": 1,
+        "ST_RVOL10": 1.5,
+        "WONTODAY": 1,
+        "GAP": -4,
+        "D200EMA": 120,
+        "D200SMA": 120,
+        "AVERAGERANGE10": 0.5,
+        "SPREAD": 0.05,
+        "SETUPARMED": 0,
+        "news_JAGX": 1
+      },
+      "expect": {
+        "speech": [
+          "Stock is in an uptrend.",
+          "Armed. Short."
+        ],
+        "vars": {
+          "SETUPARMED": 1,
+          "ARMEDSIDE": -1
+        },
+        "buttons": {
+          "CHART1.btn_arm": {
+            "text": "Disarm Short",
+            "bkcolor": "orange"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "name": "Short: warns: spread 0.15% of price",
+      "run": [
+        "Setup Armed"
+      ],
+      "preset": false,
+      "second": 35400,
+      "montage": {
+        "Bid": 99.95,
+        "Ask": 100,
+        "Price": 101
+      },
+      "vars": {
+        "MPRICE": 100,
+        "VWAP": 101,
+        "EMA9": 100.5,
+        "EMA20": 101,
+        "VOL": 5000000,
+        "OPENRVOL": 3,
+        "RNG4PCT": 0.5,
+        "SPIKEMULTIPLE": 1,
+        "SPIKEPCT": 1,
+        "MACDSTATE": 3,
+        "MACDLIVESTATE": 0,
+        "MACDHIST0": -0.5,
+        "MACDHIST1": -0.4,
+        "MACDHIST2": -0.3,
+        "MACDHIST3": -0.2,
+        "MACDHIST4": -0.1,
+        "EMA_TREND_STATE": 3,
+        "ST_RVOL10": 1.5,
+        "WONTODAY": 1,
+        "GAP": -4,
+        "D200EMA": 120,
+        "D200SMA": 120,
+        "AVERAGERANGE10": 0.5,
+        "SPREAD": 0.15,
+        "SETUPARMED": 0,
+        "news_JAGX": 1
+      },
+      "expect": {
+        "speech": [
+          "Stock has a moderate spread.",
+          "Armed. Short."
+        ],
+        "vars": {
+          "SETUPARMED": 1,
+          "ARMEDSIDE": -1
+        },
+        "buttons": {
+          "CHART1.btn_arm": {
+            "text": "Disarm Short",
+            "bkcolor": "orange"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "name": "Short: warns: spread 0.25% of price",
+      "run": [
+        "Setup Armed"
+      ],
+      "preset": false,
+      "second": 35400,
+      "montage": {
+        "Bid": 99.95,
+        "Ask": 100,
+        "Price": 101
+      },
+      "vars": {
+        "MPRICE": 100,
+        "VWAP": 101,
+        "EMA9": 100.5,
+        "EMA20": 101,
+        "VOL": 5000000,
+        "OPENRVOL": 3,
+        "RNG4PCT": 0.5,
+        "SPIKEMULTIPLE": 1,
+        "SPIKEPCT": 1,
+        "MACDSTATE": 3,
+        "MACDLIVESTATE": 0,
+        "MACDHIST0": -0.5,
+        "MACDHIST1": -0.4,
+        "MACDHIST2": -0.3,
+        "MACDHIST3": -0.2,
+        "MACDHIST4": -0.1,
+        "EMA_TREND_STATE": 3,
+        "ST_RVOL10": 1.5,
+        "WONTODAY": 1,
+        "GAP": -4,
+        "D200EMA": 120,
+        "D200SMA": 120,
+        "AVERAGERANGE10": 0.5,
+        "SPREAD": 0.25,
+        "SETUPARMED": 0,
+        "news_JAGX": 1
+      },
+      "expect": {
+        "speech": [
+          "Stock has a wide spread.",
+          "Armed. Short."
+        ],
+        "vars": {
+          "SETUPARMED": 1,
+          "ARMEDSIDE": -1
+        },
+        "buttons": {
+          "CHART1.btn_arm": {
+            "text": "Disarm Short",
+            "bkcolor": "orange"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "name": "Short: warns: orange catalyst",
+      "run": [
+        "Setup Armed"
+      ],
+      "preset": false,
+      "second": 35400,
+      "montage": {
+        "Bid": 99.95,
+        "Ask": 100,
+        "Price": 101
+      },
+      "vars": {
+        "MPRICE": 100,
+        "VWAP": 101,
+        "EMA9": 100.5,
+        "EMA20": 101,
+        "VOL": 5000000,
+        "OPENRVOL": 3,
+        "RNG4PCT": 0.5,
+        "SPIKEMULTIPLE": 1,
+        "SPIKEPCT": 1,
+        "MACDSTATE": 3,
+        "MACDLIVESTATE": 0,
+        "MACDHIST0": -0.5,
+        "MACDHIST1": -0.4,
+        "MACDHIST2": -0.3,
+        "MACDHIST3": -0.2,
+        "MACDHIST4": -0.1,
+        "EMA_TREND_STATE": 3,
+        "ST_RVOL10": 1.5,
+        "WONTODAY": 1,
+        "GAP": -4,
+        "D200EMA": 120,
+        "D200SMA": 120,
+        "AVERAGERANGE10": 0.5,
+        "SPREAD": 0.05,
+        "SETUPARMED": 0,
+        "news_JAGX": 2
+      },
+      "expect": {
+        "speech": [
+          "Poor catalyst.",
+          "Armed. Short."
+        ],
+        "vars": {
+          "SETUPARMED": 1,
+          "ARMEDSIDE": -1
+        },
+        "buttons": {
+          "CHART1.btn_arm": {
+            "text": "Disarm Short",
+            "bkcolor": "orange"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "name": "Short: warns: red catalyst",
+      "run": [
+        "Setup Armed"
+      ],
+      "preset": false,
+      "second": 35400,
+      "montage": {
+        "Bid": 99.95,
+        "Ask": 100,
+        "Price": 101
+      },
+      "vars": {
+        "MPRICE": 100,
+        "VWAP": 101,
+        "EMA9": 100.5,
+        "EMA20": 101,
+        "VOL": 5000000,
+        "OPENRVOL": 3,
+        "RNG4PCT": 0.5,
+        "SPIKEMULTIPLE": 1,
+        "SPIKEPCT": 1,
+        "MACDSTATE": 3,
+        "MACDLIVESTATE": 0,
+        "MACDHIST0": -0.5,
+        "MACDHIST1": -0.4,
+        "MACDHIST2": -0.3,
+        "MACDHIST3": -0.2,
+        "MACDHIST4": -0.1,
+        "EMA_TREND_STATE": 3,
+        "ST_RVOL10": 1.5,
+        "WONTODAY": 1,
+        "GAP": -4,
+        "D200EMA": 120,
+        "D200SMA": 120,
+        "AVERAGERANGE10": 0.5,
+        "SPREAD": 0.05,
+        "SETUPARMED": 0,
+        "news_JAGX": 3
+      },
+      "expect": {
+        "speech": [
+          "No catalyst to account for move.",
+          "Armed. Short."
+        ],
+        "vars": {
+          "SETUPARMED": 1,
+          "ARMEDSIDE": -1
+        },
+        "buttons": {
+          "CHART1.btn_arm": {
+            "text": "Disarm Short",
+            "bkcolor": "orange"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "name": "Short: re-press while armed, now blocked: disarms",
+      "run": [
+        "Setup Armed"
+      ],
+      "preset": false,
+      "second": 35400,
+      "montage": {
+        "Bid": 99.95,
+        "Ask": 100,
+        "Price": 101
+      },
+      "vars": {
+        "MPRICE": 100,
+        "VWAP": 101,
+        "EMA9": 100.5,
+        "EMA20": 101,
+        "VOL": 1,
+        "OPENRVOL": 3,
+        "RNG4PCT": 0.5,
+        "SPIKEMULTIPLE": 1,
+        "SPIKEPCT": 1,
+        "MACDSTATE": 3,
+        "MACDLIVESTATE": 0,
+        "MACDHIST0": -0.5,
+        "MACDHIST1": -0.4,
+        "MACDHIST2": -0.3,
+        "MACDHIST3": -0.2,
+        "MACDHIST4": -0.1,
+        "EMA_TREND_STATE": 3,
+        "ST_RVOL10": 1.5,
+        "WONTODAY": 1,
+        "GAP": -4,
+        "D200EMA": 120,
+        "D200SMA": 120,
+        "AVERAGERANGE10": 0.5,
+        "SPREAD": 0.05,
+        "SETUPARMED": 1,
+        "news_JAGX": 1,
+        "ARMEDSIDE": -1
+      },
+      "expect": {
+        "speech": [
+          "Volume too low. Wait for stock to become obvious.",
+          "Non-Negotiable."
+        ],
+        "vars": {
+          "SETUPARMED": 0,
+          "ARMEDSIDE": 0
+        },
+        "buttons": {
+          "CHART1.btn_arm": {
+            "text": "Arm Setup",
+            "bkcolor": "color(211,211,211)"
+          }
+        },
+        "orders": 0
+      }
+    }
+  ]
+}

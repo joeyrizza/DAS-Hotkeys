@@ -1,0 +1,94 @@
+//Draws the opening range levels on Chart1: premarket high/low, prior day high/low,
+//and the high/low of the first 5, 15, 30 or 60 minutes from 9:30.
+//Runs on: the opening range buttons, which set $OR_MINUTES first.
+//The lines stay where they are until a button is clicked again. A level is drawn
+//however far it is from the current price.
+exechotkey("CleanupLines_OpeningRange");
+
+$OR_PMH=0; $OR_PML=0;
+$OR_HIGH=0; $OR_LOW=0;
+$OR_PDH=0; $OR_PDL=0;
+
+//Today's bars, newest first, back to 4:00. Bar times look like "20261124 13:37:00".
+$OR_TODAY=SubString($CHART1.GetBar(0).Time,0,8);
+$OR_END=570+$OR_MINUTES;
+$OR_I=0;
+$OR_GO=1;
+while($OR_GO==1 && $OR_I<960)
+{
+    $OR_BAR=$CHART1.GetBar(-$OR_I);
+    $OR_T=$OR_BAR.Time;
+    if(SubString($OR_T,0,8) != $OR_TODAY)
+    {
+        $OR_GO=0;
+    }
+    else
+    {
+        //minutes since midnight: 570 is 9:30, 240 is 4:00
+        $OR_T=SubString($OR_T,9,StrLen($OR_T));
+        $OR_M=Round(SubString($OR_T,0,2),3)*60;
+        $OR_T=SubString($OR_T,3,StrLen($OR_T));
+        $OR_M=$OR_M+Round(SubString($OR_T,0,2),3);
+
+        if($OR_M<240)
+        {
+            $OR_GO=0;
+        }
+        else if($OR_M<570)
+        {
+            if($OR_BAR.Hi>$OR_PMH){ $OR_PMH=$OR_BAR.Hi; }
+            if($OR_PML==0 || $OR_BAR.Lo<$OR_PML){ $OR_PML=$OR_BAR.Lo; }
+        }
+        else if($OR_M<$OR_END)
+        {
+            if($OR_BAR.Hi>$OR_HIGH){ $OR_HIGH=$OR_BAR.Hi; }
+            if($OR_LOW==0 || $OR_BAR.Lo<$OR_LOW){ $OR_LOW=$OR_BAR.Lo; }
+        }
+    }
+    $OR_I=$OR_I+1;
+}
+
+//The range isn't final until its last minute has closed. Its high and low so far
+//are still drawn; click again after the close for the final ones.
+if(GetSecond() < $OR_END*60)
+{
+    Speak($OR_MINUTES + " minute range is not finished.");
+}
+
+//Prior day: the daily chart's newest bar is today's once today has traded
+$OR_BAR=$CHARTD.GetBar(0);
+if(SubString($OR_BAR.Time,0,8) == $OR_TODAY)
+{
+    $OR_BAR=$CHARTD.GetBar(-1);
+}
+$OR_PDH=$OR_BAR.Hi;
+$OR_PDL=$OR_BAR.Lo;
+
+//Draw the six lines. A level with no data (0) is skipped.
+$OR_CT=$CHART1.GetBar(0).Time;
+$OR_I=1;
+while($OR_I<=6)
+{
+    if($OR_I==1){ $OR_NAME="PMH"; $OR_P=$OR_PMH; $OR_COLOR=color(100,180,255); }
+    if($OR_I==2){ $OR_NAME="PML"; $OR_P=$OR_PML; $OR_COLOR=color(100,180,255); }
+    if($OR_I==3){ $OR_NAME="PDH"; $OR_P=$OR_PDH; $OR_COLOR=color(230,170,0); }
+    if($OR_I==4){ $OR_NAME="PDL"; $OR_P=$OR_PDL; $OR_COLOR=color(230,170,0); }
+    if($OR_I==5){ $OR_NAME=$OR_MINUTES + "m High"; $OR_P=$OR_HIGH; $OR_COLOR=color(0,200,200); }
+    if($OR_I==6){ $OR_NAME=$OR_MINUTES + "m Low"; $OR_P=$OR_LOW; $OR_COLOR=color(0,200,200); }
+    if($OR_P>0)
+    {
+        $TL=$CHART1.CreateTrendline("HorizLine");
+        $TL.Name=$OR_NAME + $CHART1.Symbol;
+        $TL.Price=$OR_P;
+        $TL.text=$OR_P;
+        $TL.Color=$OR_COLOR;
+        $TL.time=$OR_CT;
+        $TL.time1=$OR_CT;
+        $TL.LabelTextColor=color(0,0,0);
+        $TL.LabelBgColor=$OR_COLOR;
+        $TL.LineStyle=0;
+        $TL.LineWidth=1;
+        GlobalTrendLineToLocal($TL);
+    }
+    $OR_I=$OR_I+1;
+}

@@ -1,0 +1,175 @@
+//Arming rules (LargeCap). Runs on: Setup Armed, which sets $TradeSide first
+//(1 long, -1 short). Multiplying by $TradeSide mirrors a rule for shorts.
+$OKtoArm=1;
+$NOWSEC=GetSecond();
+
+//Non-Negotiables: the first one that fails is spoken, and nothing after it
+//Time: not in the first minute (9:31 = 34260)
+if($NOWSEC<34260){
+  Speak("Too early. Wait for the first minute to close."); $OKtoArm=0;
+  return;
+}
+//Price
+if($MPRICE<=20){
+  Speak("Price is too low for large cap."); $OKtoArm=0;
+  return;
+}
+//Volume today
+if($VOL<1000000){
+  Speak("Volume too low. Wait for stock to become obvious."); $OKtoArm=0;
+  return;
+}
+//Opening volume: 9:30-9:35 against the last 4 days ($OPENRVOL from
+//TestOpeningVolume, 0 = no data). It only blocks once 9:35 (34500) has passed.
+if($NOWSEC>=34500 && $OPENRVOL>0 && $OPENRVOL<1){
+  Speak("Opening volume is below average."); $OKtoArm=0;
+  return;
+}
+//MACD: the same states as TestMACD (1 open, 2 fading, 3 closed, 4 curling),
+//worked out for the side being traded
+$SIDEH0=$MACDHist0*$TradeSide; $SIDEH1=$MACDHist1*$TradeSide; $SIDEH2=$MACDHist2*$TradeSide;
+$SIDEH3=$MACDHist3*$TradeSide; $SIDEH4=$MACDHist4*$TradeSide;
+$SIDEMACD=0;
+if($MACDState!=0){
+  if($SIDEH1>0){
+    $SIDEMACD=1;
+    if($SIDEH1<$SIDEH2 && $SIDEH2<$SIDEH3 && $SIDEH3<$SIDEH4){ $SIDEMACD=2; }
+  } else {
+    $SIDEMACD=3;
+    if($SIDEH1>$SIDEH2 && $SIDEH2>$SIDEH3){ $SIDEMACD=4; }
+  }
+}
+//The forming bar, only from second 40 ($MACDLiveState is 0 before that)
+$SIDELIVE=0;
+if($MACDLiveState!=0){
+  if($SIDEH0>0){
+    $SIDELIVE=1;
+    if($SIDEH0<$SIDEH1 && $SIDEH1<$SIDEH2 && $SIDEH2<$SIDEH3){ $SIDELIVE=2; }
+  } else {
+    $SIDELIVE=3;
+    if($SIDEH0>$SIDEH1 && $SIDEH1>$SIDEH2){ $SIDELIVE=4; }
+  }
+}
+if($SIDEMACD==2 || $SIDEMACD==3){
+  if($SIDEMACD==2){
+    Speak("Macdee is fading.");
+  } else {
+    Speak("Macdee is closed.");
+  }
+  if($SIDELIVE==1 || $SIDELIVE==4){
+    Speak("Macdee may turn at the close.");
+  }
+  $OKtoArm=0;
+  return;
+}
+if($SIDELIVE==2){
+  Speak("Macdee is fading."); $OKtoArm=0;
+  return;
+}
+if($SIDELIVE==3){
+  Speak("Macdee is closed."); $OKtoArm=0;
+  return;
+}
+//9 EMA on the wrong side of the 20 EMA
+if($EMA9>0 && $EMA20>0 && ($EMA9-$EMA20)*$TradeSide<0){
+  if($TradeSide==1){
+    Speak("Nine is below the twenty.");
+  } else {
+    Speak("Nine is above the twenty.");
+  }
+  $OKtoArm=0;
+  return;
+}
+//Wrong side of VWAP: only with the 9 past the 20, the EMAs trending the trade's
+//way and at least average volume on this candle
+$WRONGVWAP=0;
+if(($MPRICE-$VWAP)*$TradeSide<=0){
+  $WRONGVWAP=1;
+  $NEEDTREND=1;
+  if($TradeSide==-1){ $NEEDTREND=3; }
+  if(($EMA9-$EMA20)*$TradeSide<=0 || $EMA_TREND_STATE!=$NEEDTREND || $ST_RVOL10<1){
+    if($TradeSide==1){
+      Speak("Below veewap - no confirmation");
+    } else {
+      Speak("Above veewap - no confirmation");
+    }
+    $OKtoArm=0;
+    return;
+  }
+}
+
+//Warnings: spoken, don't block
+//Half size until the first win of the day (shared with SmallCap)
+if($WonToday!=1){
+  Speak("Half size until your first win.");
+}
+//After 10:30 (37800)
+if($NOWSEC>=37800){
+  Speak("It is after ten thirty.");
+}
+//Opening volume
+if($OPENRVOL<=0){
+  Speak("No opening volume data.");
+} else if($OPENRVOL<1){
+  Speak("Opening volume is still below average.");
+} else if($OPENRVOL<2){
+  Speak("Opening volume is under two times average.");
+}
+//Gap, up or down
+if($GAP<2 && $GAP>-2){
+  Speak("Small gap.");
+}
+//VWAP
+if($WRONGVWAP==1){
+  if($TradeSide==1){
+    Speak("Price is below veewap");
+  } else {
+    Speak("Price is above veewap");
+  }
+}
+//MACD closed but turning the trade's way for 2 finished bars
+if($SIDEMACD==4){
+  if($TradeSide==1){
+    Speak("Macdee is closed but curling up.");
+  } else {
+    Speak("Macdee is closed but curling down.");
+  }
+}
+//A daily 200 within 5%, in the way of the trade
+$NEAR200=0;
+if(($D200EMA-$MPRICE)*$TradeSide>0 && ($D200EMA-$MPRICE)*$TradeSide<=$D200EMA*0.05){ $NEAR200=1; }
+if(($D200SMA-$MPRICE)*$TradeSide>0 && ($D200SMA-$MPRICE)*$TradeSide<=$D200SMA*0.05){ $NEAR200=1; }
+if($NEAR200==1){
+  if($TradeSide==1){
+    Speak("Stock is under daily 200");
+  } else {
+    Speak("Stock is just above daily 200");
+  }
+}
+//Extended: 4 average candles or more from the 9 EMA, the trade's way
+if($AverageRange10>0 && ($MPRICE-$EMA9)*$TradeSide>=$AverageRange10*4){
+  Speak("Stock may be extended.");
+}
+//EMA trend
+if($EMA_TREND_STATE==2){
+  Speak("Stock is moving sideways.");
+} else if($EMA_TREND_STATE==3 && $TradeSide==1){
+  Speak("Stock is in a downtrend.");
+} else if($EMA_TREND_STATE==1 && $TradeSide==-1){
+  Speak("Stock is in an uptrend.");
+}
+//Spread, as % of price
+$SPREADPCT=$Spread/$MPRICE*100;
+if($SPREADPCT>.2){
+  Speak("Stock has a wide spread.");
+} else if($SPREADPCT>.1){
+  Speak("Stock has a moderate spread.");
+}
+//Catalyst
+$STATE=getvar("news_"+$CHART1.SYMBOL);
+if($STATE==2){
+  Speak("Poor catalyst.");
+}
+if($STATE==3){
+  Speak("No catalyst to account for move.");
+}

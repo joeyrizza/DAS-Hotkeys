@@ -1,0 +1,3 @@
+//Opening range button: first 5 minutes
+$OR_MINUTES=5;
+exechotkey("DrawOpeningRange");

@@ -1,0 +1,46 @@
+//Setup Armed (LargeCap): the self-check before an entry, long or short.
+//Runs on: the arm hotkey (DAS hotkey name "Setup Armed") and the Arm button.
+//The stop decides the side: below the bid is a long, above the ask is a short.
+//Set the stop before pressing. DynamicEntry only trades the side stored here.
+
+//Start disarmed, so a press that ends in a block never leaves an old arm on
+$SetupArmed=0;
+$SpikeArmed=0;
+$ArmedSide=0;
+$ArmedStrategy="";
+$OKtoArm=0;
+$TradeSide=0;
+
+if($MONTAGE1.Price<=0){
+  Speak("Set your stop first.");
+} else if($MONTAGE1.Price<$MONTAGE1.Bid){
+  $TradeSide=1;
+} else if($MONTAGE1.Price>$MONTAGE1.Ask){
+  $TradeSide=-1;
+} else {
+  Speak("Stop is inside the spread.");
+}
+
+if($TradeSide!=0){
+  exechotkey("SpeakTestResults");
+}
+
+if($OKtoArm==1){
+  $SetupArmed=1;
+  $ArmedSide=$TradeSide;
+  $ArmedStrategy="LargeCap";
+  $CHART1.GetCustButObj("btn_arm").bkcolor=orange;
+  if($TradeSide==1){
+    $CHART1.GetCustButObj("btn_arm").Text="Disarm Long";
+    Speak("Armed. Long.");
+  } else {
+    $CHART1.GetCustButObj("btn_arm").Text="Disarm Short";
+    Speak("Armed. Short.");
+  }
+} else {
+  if($TradeSide!=0){
+    Speak("Non-Negotiable.");
+  }
+  $CHART1.GetCustButObj("btn_arm").Text="Arm Setup";
+  $CHART1.GetCustButObj("btn_arm").bkcolor=color(211,211,211);
+}
