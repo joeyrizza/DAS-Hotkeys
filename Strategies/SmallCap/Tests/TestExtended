@@ -132,11 +132,9 @@ if($SetupArmed==1 && $SpikeArmed==1){
   }
 }
 
-//Risk Per Candle: TODO: make RPC button change rpcval val
-$rpcval=25;
-$rpc=25*Round($AverageRange10,103);
-if($MPRICE <= 2){
-  $rpc=$rpcval*Round($AverageRange10,4);
-}
+//Risk Per Candle: what one average candle (Rng10) is worth in R at the full share
+//count. 1R is .15 per share in DynamicEntry (25 shares = $3.75, 12 = $1.80), so
+//the share count cancels out and this is the same at full and half size.
+$rpc=$AverageRange10/.15;
 
-$CHART1.GetCustButObj("btn_risk").text ="Risk per candle: $" + $rpc;
+$CHART1.GetCustButObj("btn_risk").text ="Risk per candle: " + Round($rpc,2) + "R";

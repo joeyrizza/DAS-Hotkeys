@@ -231,7 +231,10 @@
       "vars": { "MPRICE": 2.87 },
       "expect": {
         "vars": { "SPIKEMULTIPLE": 1.0799, "SPIKEPCT": 17.0732, "RNG4PCT": 17.3345 },
-        "buttons": { "CHART1.btn_range": { "text": "Rng4: $0.50 (17.3%) Spike: 1.1x", "bkcolor": "orange" } }
+        "buttons": {
+          "CHART1.btn_range": { "text": "Rng4: $0.50 (17.3%) Spike: 1.1x", "bkcolor": "orange" },
+          "CHART1.btn_risk": { "text": "Risk per candle: 3R" }
+        }
       }
     },
     {
