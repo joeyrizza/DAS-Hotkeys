@@ -36,7 +36,7 @@ Started 2026-12-24. All planned scripts are written and pass in the simulator. *
 - **Setups:** opening range breaks, and pullbacks to the 9 EMA or VWAP.
 - **Direction:** the same `DynamicEntry` key buys or shorts. A stop above the price means short. The side is fixed when arming ("Armed. Long." / "Armed. Short."), and the entry refuses if the stop has moved to the other side.
 - **Risk:** as SmallCap: $3.75, 25 shares, $2,000. The stop-limit offset is 0.1% of the price, at least $0.05. Half size until the first win and the two-loss lockout are shared by both strategies. A stop too wide for 1 share gives 0 shares, which DAS rejects; that's fine.
-- **Exits:** as SmallCap (75% partial, breakeven stop on the rest), in whole shares, and working for shorts too.
+- **Exits:** as SmallCap (1/4, 1/2 and 3/4 partials, breakeven stop on the rest), in whole shares, and working for shorts too.
 
 ## Not built yet
 

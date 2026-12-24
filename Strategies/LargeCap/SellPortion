@@ -1,5 +1,7 @@
-//SellPortion (LargeCap): closes 75% now, long or short, with a breakeven stop on the rest.
-//Runs on: hotkey
+//SellPortion (LargeCap): closes part now, long or short, with a breakeven stop on the rest.
+//Runs on: hotkeys "Sell 1/4 @ Bid", "Sell 1/2 @ Bid" and "Sell 3/4 @ Bid"
+//Part to sell: .25, .5 or .75. The only line that differs between the 1/4, 1/2 and 3/4 keys.
+$XPART=.75;
 //If ExitPrepare is missing from the hotkey file, these make the script do nothing
 $XSIDE=0;
 $XPOS=1;

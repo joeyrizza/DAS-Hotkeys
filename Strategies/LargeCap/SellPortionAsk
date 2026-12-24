@@ -1,6 +1,8 @@
-//SellPortionAsk (LargeCap): in profit, closes 75% at the better price (ask for a long, bid
+//SellPortionAsk (LargeCap): in profit, closes part at the better price (ask for a long, bid
 //for a short) with a breakeven stop on the rest. Otherwise closes everything now.
-//Runs on: hotkey
+//Runs on: hotkeys "Sell 1/4 @ Ask", "Sell 1/2 @ Ask" and "Sell 3/4 @ Ask"
+//Part to sell: .25, .5 or .75. The only line that differs between the 1/4, 1/2 and 3/4 keys.
+$XPART=.75;
 //If ExitPrepare is missing from the hotkey file, these make the script do nothing
 $XSIDE=0;
 $XPOS=1;

@@ -48,6 +48,7 @@ if($XSIDE==1){
 $XSTOP=Round($MONTAGE1.AvgCost,2);
 $XSTOPLIMIT=Round($XSTOP-$XSTOPOFF*$XSIDE,2);
 
-//75% in whole shares, always leaving at least 1 share to protect. 1 share: all of it.
-$XQTY=Round($XPOS*.75);
-if($XQTY<1){ $XQTY=$XPOS; }
+//Partials: $XPART of the position ($XPART is set by the sell script) in whole shares,
+//at least 1. Only a 1-share position is closed completely.
+$XQTY=Round($XPOS*$XPART);
+if($XQTY<1){ $XQTY=1; }

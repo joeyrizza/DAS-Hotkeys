@@ -514,16 +514,16 @@ One hotkey for both sides. The side is the one stored when arming (`$ArmedSide`)
 |---|---|
 | `Sell @ Bid` | Closes everything now. The Max Loss Failsafe alert calls it by this exact name. |
 | `Sell @ Ask` | In profit: waits at the better price (the ask for a long, the bid for a short). Otherwise says "Trade is not profitable, closing now" and closes everything now. |
-| `SellPortion` | Closes 75% now, with a breakeven stop on the rest |
-| `SellPortionAsk` | In profit: 75% at the better price, with a breakeven stop on the rest. Otherwise closes everything now. |
+| `Sell 1/4 @ Bid`, `Sell 1/2 @ Bid`, `Sell 3/4 @ Bid` (file `SellPortion`) | Closes that part now, with a breakeven stop on the rest |
+| `Sell 1/4 @ Ask`, `Sell 1/2 @ Ask`, `Sell 3/4 @ Ask` (file `SellPortionAsk`) | In profit: that part at the better price, with a breakeven stop on the rest. Otherwise closes everything now. |
 
 - **Side:** each one first runs `ExitPrepare`, which sends nothing. `$MONTAGE1.Pos` is always positive, so it reads the account position's `Share`, which is negative for a short. That fills in a moment after an entry, so for 10 seconds after `DynamicEntry`, or while DAS shows 0, it uses `$PosSide` if it's for this symbol. A short is bought back.
 - **Side not known:** says "Side unknown. Close it by hand.", sends nothing and leaves the open orders alone. This also applies to the Failsafe.
 - **`ExitPrepare` missing from the hotkey file:** the exits do nothing, and the stop stays.
 - **Close now price:** $0.10 or 0.1% of the price past the bid or ask, whichever is more. The breakeven stop's limit offset is the same as `DynamicEntry`'s.
-- **Partials** are in whole shares and always leave at least 1 share protected (3 shares: 2 and 1). One share is closed completely.
+- **Partials:** each file is three DAS hotkeys that differ only in `$XPART=.75;` (`.25`, `.5` or `.75`). `ExitPrepare` turns it into whole shares, rounded down but at least 1, so there's always a share left to protect (3 shares at 3/4: 2 and 1). One share is closed completely.
 - **Flat:** `Sell @ Bid` and `Sell @ Ask` cancel the open orders; the partials do nothing.
-- SmallCap's other DAS keys (`Rebuild Stop`, `Rebuild Stop at Breakeven`, and the 1/2 and 1/4 sells) always sell, so don't copy them into the LargeCap file: on a short they would add to the position.
+- SmallCap's other DAS keys (`Rebuild Stop`, `Rebuild Stop at Breakeven`) and its own versions of the sell keys always sell, so don't copy them into the LargeCap file: on a short they would add to the position.
 
 ### TestOpeningVolume
 

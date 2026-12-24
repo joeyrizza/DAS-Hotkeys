@@ -775,6 +775,214 @@
           "POSSIDETIME": 36000
         }
       }
+    },
+    {
+      "preset": false,
+      "name": "Part 0.25 of 1: closes 1",
+      "run": [
+        "ExitPrepare"
+      ],
+      "second": 36000,
+      "montage": {
+        "Pos": 1,
+        "AvgCost": 199,
+        "Bid": 200,
+        "Ask": 200.1
+      },
+      "account": {
+        "PositionShare": 1
+      },
+      "vars": {
+        "XPART": 0.25
+      },
+      "expect": {
+        "vars": {
+          "XQTY": 1
+        },
+        "activity": []
+      }
+    },
+    {
+      "preset": false,
+      "name": "Part 0.25 of 3: closes 1",
+      "run": [
+        "ExitPrepare"
+      ],
+      "second": 36000,
+      "montage": {
+        "Pos": 3,
+        "AvgCost": 199,
+        "Bid": 200,
+        "Ask": 200.1
+      },
+      "account": {
+        "PositionShare": 3
+      },
+      "vars": {
+        "XPART": 0.25
+      },
+      "expect": {
+        "vars": {
+          "XQTY": 1
+        },
+        "activity": []
+      }
+    },
+    {
+      "preset": false,
+      "name": "Part 0.25 of 8: closes 2",
+      "run": [
+        "ExitPrepare"
+      ],
+      "second": 36000,
+      "montage": {
+        "Pos": 8,
+        "AvgCost": 199,
+        "Bid": 200,
+        "Ask": 200.1
+      },
+      "account": {
+        "PositionShare": 8
+      },
+      "vars": {
+        "XPART": 0.25
+      },
+      "expect": {
+        "vars": {
+          "XQTY": 2
+        },
+        "activity": []
+      }
+    },
+    {
+      "preset": false,
+      "name": "Part 0.5 of 3: closes 1",
+      "run": [
+        "ExitPrepare"
+      ],
+      "second": 36000,
+      "montage": {
+        "Pos": 3,
+        "AvgCost": 199,
+        "Bid": 200,
+        "Ask": 200.1
+      },
+      "account": {
+        "PositionShare": 3
+      },
+      "vars": {
+        "XPART": 0.5
+      },
+      "expect": {
+        "vars": {
+          "XQTY": 1
+        },
+        "activity": []
+      }
+    },
+    {
+      "preset": false,
+      "name": "Part 0.5 of 8: closes 4",
+      "run": [
+        "ExitPrepare"
+      ],
+      "second": 36000,
+      "montage": {
+        "Pos": 8,
+        "AvgCost": 199,
+        "Bid": 200,
+        "Ask": 200.1
+      },
+      "account": {
+        "PositionShare": 8
+      },
+      "vars": {
+        "XPART": 0.5
+      },
+      "expect": {
+        "vars": {
+          "XQTY": 4
+        },
+        "activity": []
+      }
+    },
+    {
+      "preset": false,
+      "name": "Part 0.75 of 3: closes 2",
+      "run": [
+        "ExitPrepare"
+      ],
+      "second": 36000,
+      "montage": {
+        "Pos": 3,
+        "AvgCost": 199,
+        "Bid": 200,
+        "Ask": 200.1
+      },
+      "account": {
+        "PositionShare": 3
+      },
+      "vars": {
+        "XPART": 0.75
+      },
+      "expect": {
+        "vars": {
+          "XQTY": 2
+        },
+        "activity": []
+      }
+    },
+    {
+      "preset": false,
+      "name": "Part 0.75 of 8: closes 6",
+      "run": [
+        "ExitPrepare"
+      ],
+      "second": 36000,
+      "montage": {
+        "Pos": 8,
+        "AvgCost": 199,
+        "Bid": 200,
+        "Ask": 200.1
+      },
+      "account": {
+        "PositionShare": 8
+      },
+      "vars": {
+        "XPART": 0.75
+      },
+      "expect": {
+        "vars": {
+          "XQTY": 6
+        },
+        "activity": []
+      }
+    },
+    {
+      "preset": false,
+      "name": "SellPortion sets its own part, whatever the last key used",
+      "run": [
+        "SellPortion"
+      ],
+      "second": 36000,
+      "montage": {
+        "Pos": 8,
+        "AvgCost": 199,
+        "Bid": 200,
+        "Ask": 200.1
+      },
+      "account": {
+        "PositionShare": 8
+      },
+      "vars": {
+        "XPART": 0.25
+      },
+      "expect": {
+        "vars": {
+          "XPART": 0.75,
+          "XQTY": 6
+        }
+      }
     }
   ]
 }
