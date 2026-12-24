@@ -2,7 +2,7 @@
 
 These tests run the **real script files**, the same text you paste into DAS, outside DAS. `das/` holds a DAS script interpreter written in Node and a simulated DAS. The simulated DAS is built from market data you export from DAS, so the tests check your scripts directly rather than a copy of their logic. You need Node.js only; there are no packages to install.
 
-All commands run from the repo root.
+All commands run from the repo root. The scripts tested are the ones in `Strategies/SmallCap/` (`SCRIPTS_ROOT` in `das/simdas.js`).
 
 ## Contents
 

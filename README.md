@@ -12,6 +12,15 @@ Scripts for **DAS Trader Pro** that run a rules-based, long-only, small-cap mome
 
 These are plain DAS script files with no file extension. They don't run from this repo: each one is copied by hand into a DAS hotkey or button script, or into one of the event hooks under Setup. Changing a file here does nothing until you paste it into DAS.
 
+**Folders.** Each strategy has its own folder in `Strategies/`, holding every script in that strategy's DAS hotkey file, plus its button and event scripts:
+
+| Folder | DAS hotkey file | Status |
+|---|---|---|
+| `Strategies/SmallCap/` | `Hotkey.htk` | Live. Everything in this README describes these scripts, and script paths below are relative to this folder. |
+| `Strategies/DynamicSizingBeta/` | None | Not in use. See [Legacy: DynamicSizingBeta/](#legacy-dynamicsizingbeta). |
+
+A LargeCap strategy is planned and has no scripts here yet.
+
 ---
 
 ## Contents
@@ -28,7 +37,7 @@ These are plain DAS script files with no file extension. They don't run from thi
 - [Button scripts](#button-scripts)
 - [Shared global variables](#shared-global-variables)
 - [Hotkey names vs. filenames](#hotkey-names-vs-filenames)
-- [Legacy: DynamicSizing/](#legacy-dynamicsizing)
+- [Legacy: DynamicSizingBeta/](#legacy-dynamicsizingbeta)
 - [DAS behaviour to know](#das-behaviour-to-know)
 - [Deploying changes](#deploying-changes)
 
@@ -303,7 +312,7 @@ Notes:
 
 ## Test scripts
 
-All of these are in `Tests/`, except `Speak_Price_Action` and `Draw5MinEMA`, which are at the top level.
+All of these are in `Tests/`, except `Speak_Price_Action` and `Draw5MinEMA`, which are directly in `Strategies/SmallCap/`.
 
 | Script | Runs | Sets | Button |
 |---|---|---|---|
@@ -389,7 +398,7 @@ Nothing is spoken while the symbol is halted. The Mute button (`$SpeakCandleActi
 
 ## Button scripts
 
-In `ButtonClickScripts/`:
+In `Strategies/SmallCap/ButtonClickScripts/`:
 
 | Script | Button | Action |
 |---|---|---|
@@ -451,9 +460,9 @@ These hotkeys are called but aren't in this repo: `CatalystButtonColor` (from Ru
 
 ---
 
-## Legacy: DynamicSizing/
+## Legacy: DynamicSizingBeta/
 
-An earlier version of the scripts, **no longer in use**, kept for reference. It uses the older bare-montage syntax (`Price=`, `Pos`) and has ideas not yet carried over:
+In `Strategies/DynamicSizingBeta/`. An earlier version of the scripts, **no longer in use**, kept for reference. It uses the older bare-montage syntax (`Price=`, `Pos`) and has ideas not yet carried over:
 
 - position size that grows with the day's realized P&L;
 - a peak-profit drawdown lockout;

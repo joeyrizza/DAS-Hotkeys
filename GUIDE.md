@@ -20,7 +20,7 @@ The scripts act as a checklist that talks to you while you trade small-cap momen
 
 ## One-time setup in DAS
 
-The scripts have no file extension. Each file is pasted into DAS by hand; editing a file in this repo changes nothing until you paste it in again.
+The scripts are in `Strategies/SmallCap/`; file and folder names below are inside that folder. They have no file extension. Each file is pasted into DAS by hand; editing a file in this repo changes nothing until you paste it in again.
 
 ### 1. Name your windows and studies
 
@@ -55,7 +55,7 @@ Most scripts call each other by hotkey name, so **every script needs to exist as
 | `Test_PriceChange` | `Tests/TestPriceChange` |
 | `TestEmaTrendState` | `Tests/TestEMATrendState` |
 
-Don't install anything from `DynamicSizing/`: it's an old version, and its desktop-load script would replace the real one.
+Don't install anything from `Strategies/DynamicSizingBeta/`: it's an old version, and its desktop-load script would replace the real one.
 
 ### 4. Give the trading hotkeys a key
 

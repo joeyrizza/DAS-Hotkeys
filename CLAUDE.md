@@ -6,6 +6,8 @@ Guidance for Claude when working in this repo. See `README.md` for how the syste
 
 DAS Trader Pro scripts used in **live trading**. Files have no extension. The user copies each one by hand into a DAS hotkey, button or event script, so editing a file here changes nothing until it's pasted into DAS. Mistakes can place or protect real orders badly, so be careful with anything that sends orders, sizes positions or affects the arming rules and lockouts.
 
+Scripts are grouped by strategy: `Strategies/<Name>/` holds every script in that strategy's DAS hotkey file, plus its button and event scripts. `Strategies/SmallCap/` is the live strategy (`Hotkey.htk`), and script names in this file refer to it. A LargeCap strategy is planned. Strategies are independent on purpose: a change to one doesn't have to be made in the others, even for a rule or metric they share. Change only the strategy the user asked about, and don't treat differences between folders as mistakes. `Strategies/StrategyDevelopment/` is private research (gitignored), not scripts.
+
 "Setup Armed" is the user's self-check, pressed on a key combination when they see an entry forming. DAS speaks every blocker and warning so that, under stress, they don't miss an obvious rule break (float too high, too extended). The spoken lines are the point of it: a rule that silently stops being spoken is as bad as a wrong order. Any change to an arming rule or its input test needs its test in `UnitTests/tests/arming.json` updated too.
 
 ## Rules
@@ -40,7 +42,7 @@ The user confirmed these in DAS:
 - With several conditions setting one label, check the low-priority ones first so the most important condition is set last and wins. `Test_Dip` checks cautions first, then blockers.
 - New tests: add a `//Runs on:` comment at the top, initialise or reset any output variables each run so values never carry over from the previous symbol, and register the test in the right dispatcher.
 - Values that must survive a symbol change use `setvar`/`getvar` keyed by symbol (`news_<SYM>`, `pattern_<SYM>`).
-- `DynamicSizing/` is legacy and not in use. Don't edit it or paste it into DAS unless asked.
+- `Strategies/DynamicSizingBeta/` is legacy and not in use. Don't edit it or paste it into DAS unless asked.
 - Unit tests run the real script files through the interpreter in `UnitTests/das/`. After changing a script, run `node UnitTests/das/run.js test` (lint, the tests in `UnitTests/tests/`, and snapshots). Add a test to `UnitTests/tests/*.json` for new behaviour; fixtures hold data only. When a snapshot changes, show the user the diff, and only run `run.js snapshot` to accept it once the change is what was intended. Tell the user which snapshot lines changed.
 - The user's goals for the tests: catch script changes that break something (syntax, a button display, the entry stop), and keep a library of fixtures in `UnitTests/fixtures/` for backtesting entries later. Raw exports go in `UnitTests/exports/`.
 - When you find new DAS behaviour (from the user or an export), model it in `UnitTests/das/interpreter.js` or `simdas.js` and update the confirmed/assumed list at the top of `interpreter.js`.

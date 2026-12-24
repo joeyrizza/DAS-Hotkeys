@@ -90,7 +90,7 @@
 
 const fs = require("fs");
 const path = require("path");
-const { SimDas, indexScripts, loadSources, REPO_ROOT, HOTKEY_ALIASES, HOST_FUNCTIONS, UNSIMULATED_FUNCTIONS } = require("./simdas");
+const { SimDas, indexScripts, loadSources, REPO_ROOT, SCRIPTS_ROOT, HOTKEY_ALIASES, HOST_FUNCTIONS, UNSIMULATED_FUNCTIONS } = require("./simdas");
 const { parse, toNum, fmtNum, BUILTINS } = require("./interpreter");
 const { replay } = require("./replay");
 const { parseSetting, checkParams } = require("./params");
@@ -293,7 +293,7 @@ const RAW_COMMANDS = [
 
 function lint()
 {
-    const scripts = indexScripts(REPO_ROOT);
+    const scripts = indexScripts(SCRIPTS_ROOT);
     const files = [...new Set(scripts.values())].sort();
     const known = new Set([...Object.keys(BUILTINS), ...HOST_FUNCTIONS, ...UNSIMULATED_FUNCTIONS]);
     const errors = [], warnings = [];
@@ -660,7 +660,7 @@ function currentExportVersion()
 {
     try
     {
-        const m = fs.readFileSync(path.join(REPO_ROOT, "ExportChartData"), "utf8").match(/\$X_VERSION\s*=\s*(\d+)/i);
+        const m = fs.readFileSync(path.join(SCRIPTS_ROOT, "ExportChartData"), "utf8").match(/\$X_VERSION\s*=\s*(\d+)/i);
         return m ? Number(m[1]) : 0;
     }
     catch (e) { return 0; }

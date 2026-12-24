@@ -21,6 +21,8 @@ const path = require("path");
 const { Interpreter, toNum, toStr, fmtNum } = require("./interpreter");
 
 const REPO_ROOT = path.join(__dirname, "..", "..");
+// The live scripts under test: one folder per strategy in Strategies/
+const SCRIPTS_ROOT = path.join(REPO_ROOT, "Strategies", "SmallCap");
 
 // exechotkey() names that differ from the filename
 const HOTKEY_ALIASES = {
@@ -33,7 +35,7 @@ const HOTKEY_ALIASES = {
 };
 
 // Folders that never hold live hotkey scripts
-const SKIP_DIRS = new Set([".git", ".claude", "DynamicSizing", "UnitTests", "node_modules"]);
+const SKIP_DIRS = new Set([".git", ".claude", "DynamicSizingBeta", "UnitTests", "node_modules"]);
 
 
 // ---------------------------------------------------------
@@ -316,7 +318,7 @@ class SimDas
     {
         this.fixture = fixture;
         this.symbol = fixture.symbol;
-        this.root = options.repoRoot || REPO_ROOT;
+        this.root = options.repoRoot || SCRIPTS_ROOT;
         // options.sources: Map of hotkey name (lower case) -> { file, source },
         // used instead of reading files (the replay viewer runs in a browser).
         // options.transform(file, source): edits a script's text before it
@@ -545,7 +547,7 @@ const HOST_FUNCTIONS = ["getwindowobj", "getstudyval", "getquoteobj", "getaccoun
 const UNSIMULATED_FUNCTIONS = ["savevartofile", "loadvarfromfile", "newalertobj"];
 
 // Every live script's text, keyed like resolveScript: for options.sources
-function loadSources(root = REPO_ROOT)
+function loadSources(root = SCRIPTS_ROOT)
 {
     const out = new Map();
     for (const [key, file] of indexScripts(root))
@@ -555,5 +557,5 @@ function loadSources(root = REPO_ROOT)
     return out;
 }
 
-module.exports = { SimDas, indexScripts, loadSources, studyTextToNumber, describeOrder, REPO_ROOT,
+module.exports = { SimDas, indexScripts, loadSources, studyTextToNumber, describeOrder, REPO_ROOT, SCRIPTS_ROOT,
     HOTKEY_ALIASES, HOST_FUNCTIONS, UNSIMULATED_FUNCTIONS };
