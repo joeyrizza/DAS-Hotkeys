@@ -1,7 +1,10 @@
 //DynamicEntry (LargeCap): buys or shorts with fixed dollar risk, and attaches the stop.
-//Runs on: the entry hotkey.
+//Runs on: hotkeys "Dynamic Entry @ Ask" and "Dynamic Entry @ Bid"
 //The side comes from Setup Armed ($ArmedSide: 1 long, -1 short), never from this press:
 //if the stop has moved to the other side of the price, nothing is sent.
+//The only line that differs between the @ Ask and @ Bid keys: .Ask or .Bid.
+//At the ask a long fills now and a short waits. At the bid a short fills now and a long waits.
+$EntryPrice=$MONTAGE1.Ask;
 $MaxShares=25;
 //Half size until the first win of the day (shared with SmallCap)
 $HalfSize=0;
@@ -39,12 +42,6 @@ if($ArmedSide==1 && ($SelectedStopPrice<=0 || $SelectedStopPrice>=$MONTAGE1.Bid)
 if($ArmedSide==-1 && $SelectedStopPrice<=$MONTAGE1.Ask){
     Speak("Armed short, but the stop is not above the ask.");
     return;
-}
-
-//A long buys at the ask, a short sells at the bid
-$EntryPrice=$MONTAGE1.Ask;
-if($ArmedSide==-1){
-    $EntryPrice=$MONTAGE1.Bid;
 }
 
 $TechnicalStopDistance=($EntryPrice-$SelectedStopPrice)*$ArmedSide;

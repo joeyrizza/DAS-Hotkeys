@@ -67,6 +67,12 @@
           "LASTENTRYHALF": 0,
           "POSSIDE": -1
         }
+      },
+      "replace": {
+        "DynamicEntry": [
+          "$EntryPrice=$MONTAGE1.Ask;",
+          "$EntryPrice=$MONTAGE1.Bid;"
+        ]
       }
     },
     {
@@ -127,6 +133,12 @@
         "vars": {
           "LASTENTRYHALF": 1
         }
+      },
+      "replace": {
+        "DynamicEntry": [
+          "$EntryPrice=$MONTAGE1.Ask;",
+          "$EntryPrice=$MONTAGE1.Bid;"
+        ]
       }
     },
     {
@@ -181,6 +193,12 @@
           "TRIGGER BUY Pos STOP LIMITP stop 30.2 @ 30.25 DAY+"
         ],
         "speech": []
+      },
+      "replace": {
+        "DynamicEntry": [
+          "$EntryPrice=$MONTAGE1.Ask;",
+          "$EntryPrice=$MONTAGE1.Bid;"
+        ]
       }
     },
     {
@@ -235,6 +253,12 @@
           "TRIGGER BUY Pos STOP LIMITP stop 200.1 @ 200.3 DAY+"
         ],
         "speech": []
+      },
+      "replace": {
+        "DynamicEntry": [
+          "$EntryPrice=$MONTAGE1.Ask;",
+          "$EntryPrice=$MONTAGE1.Bid;"
+        ]
       }
     },
     {
@@ -397,6 +421,12 @@
         "vars": {
           "SETUPARMED": 1
         }
+      },
+      "replace": {
+        "DynamicEntry": [
+          "$EntryPrice=$MONTAGE1.Ask;",
+          "$EntryPrice=$MONTAGE1.Bid;"
+        ]
       }
     },
     {
@@ -453,6 +483,12 @@
         "vars": {
           "SETUPARMED": 1
         }
+      },
+      "replace": {
+        "DynamicEntry": [
+          "$EntryPrice=$MONTAGE1.Ask;",
+          "$EntryPrice=$MONTAGE1.Bid;"
+        ]
       }
     },
     {
@@ -502,6 +538,12 @@
         "activity": [],
         "speech": [
           "Armed short, but the stop is not above the ask."
+        ]
+      },
+      "replace": {
+        "DynamicEntry": [
+          "$EntryPrice=$MONTAGE1.Ask;",
+          "$EntryPrice=$MONTAGE1.Bid;"
         ]
       }
     },
@@ -559,6 +601,12 @@
         "vars": {
           "SETUPARMED": 1
         }
+      },
+      "replace": {
+        "DynamicEntry": [
+          "$EntryPrice=$MONTAGE1.Ask;",
+          "$EntryPrice=$MONTAGE1.Bid;"
+        ]
       }
     },
     {
@@ -615,6 +663,66 @@
         "vars": {
           "SETUPARMED": 1
         }
+      }
+    },
+    {
+      "preset": false,
+      "name": "@ Bid key, long: waits at the bid",
+      "run": [
+        "DynamicEntry"
+      ],
+      "replace": {
+        "DynamicEntry": [
+          "$EntryPrice=$MONTAGE1.Ask;",
+          "$EntryPrice=$MONTAGE1.Bid;"
+        ]
+      },
+      "montage": {
+        "Pos": 0,
+        "Bid": 200,
+        "Ask": 200.1,
+        "Price": 199
+      },
+      "vars": {
+        "SETUPARMED": 1,
+        "ARMEDSIDE": 1,
+        "ARMEDSTRATEGY": "LargeCap",
+        "WONTODAY": 1
+      },
+      "expect": {
+        "activity": [
+          "CXL ALLSYMB",
+          "BUY 3 ARCA1L @ 200 DAY+",
+          "TRIGGER SELL Pos STOP LIMITP stop 199 @ 198.8 DAY+"
+        ],
+        "speech": []
+      }
+    },
+    {
+      "preset": false,
+      "name": "@ Ask key, short: waits at the ask",
+      "run": [
+        "DynamicEntry"
+      ],
+      "montage": {
+        "Pos": 0,
+        "Bid": 200,
+        "Ask": 200.1,
+        "Price": 201
+      },
+      "vars": {
+        "SETUPARMED": 1,
+        "ARMEDSIDE": -1,
+        "ARMEDSTRATEGY": "LargeCap",
+        "WONTODAY": 1
+      },
+      "expect": {
+        "activity": [
+          "CXL ALLSYMB",
+          "SELL 3 ARCA1L @ 200.1 DAY+",
+          "TRIGGER BUY Pos STOP LIMITP stop 201 @ 201.2 DAY+"
+        ],
+        "speech": []
       }
     }
   ]

@@ -510,11 +510,17 @@ Not used: float, borrow/SSR, patterns and reversal, near the high, and candle si
 
 ### DynamicEntry, long and short
 
-One hotkey for both sides. The side is the one stored when arming (`$ArmedSide`), never worked out from this press.
+The file `DynamicEntry` is two DAS hotkeys that differ only in the line `$EntryPrice=$MONTAGE1.Ask;` (`.Ask` or `.Bid`). Both work for longs and shorts. The side is the one stored when arming (`$ArmedSide`), never worked out from this press.
+
+| Hotkey | Long | Short |
+|---|---|---|
+| `Dynamic Entry @ Ask` (Alt+1) | Limit buy at the ask: fills now | Limit sell at the ask: waits |
+| `Dynamic Entry @ Bid` (Ctrl+1) | Limit buy at the bid: waits | Limit sell at the bid: fills now |
+
+An entry that waits uses up the arm even if it never fills. While flat, `Sell @ Bid` cancels it.
 
 | | Long | Short |
 |---|---|---|
-| Entry | Limit buy at the ask | Limit sell at the bid |
 | Stop must be | Below the bid | Above the ask |
 | Attached stop | Sell stop-limit, limit under the stop | Buy stop-limit, limit over the stop |
 
@@ -549,7 +555,7 @@ It needs a Chart1 button named `btn_openvol`, which shows the days found: "Open 
 
 ### TestStop and SetupDisarmed
 
-`TestStop` (1 sec) previews the `DynamicEntry` calculation for either side, so the two must be changed together. The stop button shows the side before arming ("Long Stop: 199 (1.00)"). With no preview the risk button says why: "Price not Set", "Stop in Spread", "Wrong Side" (armed the other way) or "No Shares" (too wide for one share). While armed it draws `R1` (1R target) and `S1` (stop), and looks for the lines on each update, so they come back after a re-arm.
+`TestStop` (1 sec) previews the `DynamicEntry` calculation for either side, so the two must be changed together. It shows the key that fills now; the key that waits enters closer to the stop, so it can send slightly more shares at the same risk. The stop button shows the side before arming ("Long Stop: 199 (1.00)"). With no preview the risk button says why: "Price not Set", "Stop in Spread", "Wrong Side" (armed the other way) or "No Shares" (too wide for one share). While armed it draws `R1` (1R target) and `S1` (stop), and looks for the lines on each update, so they come back after a re-arm.
 
 `SetupDisarmed` works as in SmallCap and also clears `$ArmedSide` and `$ArmedStrategy`.
 

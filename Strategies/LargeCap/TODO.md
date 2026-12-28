@@ -8,7 +8,7 @@ Started 2026-12-24. All planned scripts are written and pass in the simulator. *
 - [x] **The account's position shows the side** (user, 2026-12-24): `GetAccountObj($MONTAGE1.Account).GetPosition($MONTAGE1.Symbol).Share` is -1 for a 1-share short, while `Pos` is 1. It takes a moment to fill in after an entry, so the exits use `$PosSide` for the first 10 seconds.
 - [ ] **Exits on a short:** each one must buy, not sell, and leave no position. Check that the breakeven buy stop-limit is accepted.
 - [ ] **Does `$MONTAGE1.SELL=Send;` while flat open a short?** Send 1 share. Note any message about borrowing or SSR.
-- [ ] **Does a short entry get its stop attached?** With `DynamicEntry` pasted, short a small size and check that a buy stop-limit appears above the entry, for the right number of shares. It uses `ACT:BUY` and `QTY:Pos`, which has only been used for longs so far. Do this before any live short.
+- [ ] **Does a short entry get its stop attached?** With `Dynamic Entry @ Bid`, short a small size and check that a buy stop-limit appears above the entry, for the right number of shares. It uses `ACT:BUY` and `QTY:Pos`, which has only been used for longs so far. Do this before any live short.
 - [x] **`Chart5` goes back to the morning of 12/18** on 2026-12-24 (seen on ANT): the 4 trading days the opening volume rule needs, with none to spare.
 - [ ] **Opening range buttons:** paste `DrawOpeningRange` and `CleanupLines_OpeningRange` as hotkeys and `DrawOR5` / `DrawOR15` / `DrawOR30` / `DrawOR60` into four Chart1 buttons. Check:
   - the prices against the chart, on a stock with overnight trades;
@@ -34,7 +34,7 @@ Started 2026-12-24. All planned scripts are written and pass in the simulator. *
 | Float, borrow/SSR, patterns, near the high, candle size limits | Not used |
 
 - **Setups:** opening range breaks, and pullbacks to the 9 EMA or VWAP.
-- **Direction:** the same `DynamicEntry` key buys or shorts. A stop above the price means short. The side is fixed when arming ("Armed. Long." / "Armed. Short."), and the entry refuses if the stop has moved to the other side.
+- **Direction:** the same entry keys buy or short: `Dynamic Entry @ Ask` and `Dynamic Entry @ Bid`, copies of `DynamicEntry` with one line changed. For a long the @ Ask key fills now, for a short the @ Bid key. A stop above the price means short. The side is fixed when arming ("Armed. Long." / "Armed. Short."), and the entry refuses if the stop has moved to the other side.
 - **Risk:** as SmallCap: $3.75, 25 shares, $2,000. The stop-limit offset is 0.1% of the price, at least $0.05. Half size until the first win and the two-loss lockout are shared by both strategies. A stop too wide for 1 share gives 0 shares, which DAS rejects; that's fine.
 - **Exits:** as SmallCap (1/4, 1/2 and 3/4 partials, breakeven stop on the rest), in whole shares, and working for shorts too.
 

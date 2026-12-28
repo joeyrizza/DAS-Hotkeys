@@ -1,6 +1,7 @@
 //Test Stop (LargeCap): previews the DynamicEntry calculation on the buttons, long or
 //short, and draws the 1R target (R1) and stop (S1) while armed. Sends nothing.
-//Must match DynamicEntry: change both together.
+//Shows the entry key that fills now: @ Ask for a long, @ Bid for a short. The other key can
+//send slightly more shares. Must match DynamicEntry: change both together.
 //Runs on: 1 sec
 $TSBTNSTOP=$CHART1.GetCustButObj("btn_stop");
 $TSBTNRPS=$CHART1.GetCustButObj("btn_riskpershare");

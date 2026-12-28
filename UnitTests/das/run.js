@@ -247,6 +247,14 @@ function runScenario(fixture, sc)
         presetVariables: sc.preset !== false,
         second: sc.second,
         vars: sc.vars || {},
+        // "replace": { "DynamicEntry": ["old text", "new text"] } tests a hotkey that is
+        // a copy of a script with one line changed. The old text must be there once.
+        transform: sc.replace ? (file, source) => {
+            const r = sc.replace[path.basename(file)];
+            if (!r) return source;
+            if (source.split(r[0]).length !== 2) throw new Error("replace: " + r[0] + " isn't in " + file + " exactly once");
+            return source.replace(r[0], () => r[1]);
+        } : null,
     });
     let error = null;
     try

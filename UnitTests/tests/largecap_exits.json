@@ -983,6 +983,130 @@
           "XQTY": 6
         }
       }
+    },
+    {
+      "preset": false,
+      "name": "SellPortion with .25: 2 of 8",
+      "run": [
+        "SellPortion"
+      ],
+      "replace": {
+        "SellPortion": [
+          "$XPART=.75;",
+          "$XPART=.25;"
+        ]
+      },
+      "second": 36000,
+      "montage": {
+        "Pos": 8,
+        "AvgCost": 199,
+        "Bid": 200,
+        "Ask": 200.1,
+        "TIF": "DAY+"
+      },
+      "account": {
+        "PositionShare": 8
+      },
+      "expect": {
+        "activity": [
+          "CXL ALLSYMB",
+          "SELL 2 ARCA1L @ 199.8 DAY+",
+          "SELL 6 STOP LimitP stop 199 @ 198.8 DAY+"
+        ]
+      }
+    },
+    {
+      "preset": false,
+      "name": "SellPortion with .5: 4 of 8",
+      "run": [
+        "SellPortion"
+      ],
+      "replace": {
+        "SellPortion": [
+          "$XPART=.75;",
+          "$XPART=.5;"
+        ]
+      },
+      "second": 36000,
+      "montage": {
+        "Pos": 8,
+        "AvgCost": 199,
+        "Bid": 200,
+        "Ask": 200.1,
+        "TIF": "DAY+"
+      },
+      "account": {
+        "PositionShare": 8
+      },
+      "expect": {
+        "activity": [
+          "CXL ALLSYMB",
+          "SELL 4 ARCA1L @ 199.8 DAY+",
+          "SELL 4 STOP LimitP stop 199 @ 198.8 DAY+"
+        ]
+      }
+    },
+    {
+      "preset": false,
+      "name": "SellPortionAsk with .25: 2 of 8",
+      "run": [
+        "SellPortionAsk"
+      ],
+      "replace": {
+        "SellPortionAsk": [
+          "$XPART=.75;",
+          "$XPART=.25;"
+        ]
+      },
+      "second": 36000,
+      "montage": {
+        "Pos": 8,
+        "AvgCost": 199,
+        "Bid": 200,
+        "Ask": 200.1,
+        "TIF": "DAY+"
+      },
+      "account": {
+        "PositionShare": 8
+      },
+      "expect": {
+        "activity": [
+          "CXL ALLSYMB",
+          "SELL 2 ARCA1L @ 200.1 DAY+",
+          "SELL 6 STOP LimitP stop 199 @ 198.8 DAY+"
+        ]
+      }
+    },
+    {
+      "preset": false,
+      "name": "SellPortionAsk with .5: 4 of 8",
+      "run": [
+        "SellPortionAsk"
+      ],
+      "replace": {
+        "SellPortionAsk": [
+          "$XPART=.75;",
+          "$XPART=.5;"
+        ]
+      },
+      "second": 36000,
+      "montage": {
+        "Pos": 8,
+        "AvgCost": 199,
+        "Bid": 200,
+        "Ask": 200.1,
+        "TIF": "DAY+"
+      },
+      "account": {
+        "PositionShare": 8
+      },
+      "expect": {
+        "activity": [
+          "CXL ALLSYMB",
+          "SELL 4 ARCA1L @ 200.1 DAY+",
+          "SELL 4 STOP LimitP stop 199 @ 198.8 DAY+"
+        ]
+      }
     }
   ]
 }
