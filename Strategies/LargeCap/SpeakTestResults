@@ -26,7 +26,16 @@ if($NOWSEC>=34500 && $OPENRVOL>0 && $OPENRVOL<1){
   return;
 }
 //MACD: the same states as TestMACD (1 open, 2 fading, 3 closed, 4 curling),
-//worked out for the side being traded
+//worked out for the side being traded. The words describe the chart, not the side: open is
+//MACD above its signal line, closed is below. So a short is blocked by "open".
+$SAYFADING="Macdee is fading.";
+$SAYCLOSED="Macdee is closed.";
+$SAYCURLING="Macdee is closed but curling up.";
+if($TradeSide==-1){
+  $SAYFADING="Macdee is closed but curling up.";
+  $SAYCLOSED="Macdee is open.";
+  $SAYCURLING="Macdee is open but fading.";
+}
 $SIDEH0=$MACDHist0*$TradeSide; $SIDEH1=$MACDHist1*$TradeSide; $SIDEH2=$MACDHist2*$TradeSide;
 $SIDEH3=$MACDHist3*$TradeSide; $SIDEH4=$MACDHist4*$TradeSide;
 $SIDEMACD=0;
@@ -52,9 +61,9 @@ if($MACDLiveState!=0){
 }
 if($SIDEMACD==2 || $SIDEMACD==3){
   if($SIDEMACD==2){
-    Speak("Macdee is fading.");
+    Speak($SAYFADING);
   } else {
-    Speak("Macdee is closed.");
+    Speak($SAYCLOSED);
   }
   if($SIDELIVE==1 || $SIDELIVE==4){
     Speak("Macdee may turn at the close.");
@@ -63,11 +72,11 @@ if($SIDEMACD==2 || $SIDEMACD==3){
   return;
 }
 if($SIDELIVE==2){
-  Speak("Macdee is fading."); $OKtoArm=0;
+  Speak($SAYFADING); $OKtoArm=0;
   return;
 }
 if($SIDELIVE==3){
-  Speak("Macdee is closed."); $OKtoArm=0;
+  Speak($SAYCLOSED); $OKtoArm=0;
   return;
 }
 //9 EMA on the wrong side of the 20 EMA
@@ -127,13 +136,9 @@ if($WRONGVWAP==1){
     Speak("Price is above veewap");
   }
 }
-//MACD closed but turning the trade's way for 2 finished bars
+//MACD on the wrong side but turning the trade's way for 2 finished bars
 if($SIDEMACD==4){
-  if($TradeSide==1){
-    Speak("Macdee is closed but curling up.");
-  } else {
-    Speak("Macdee is closed but curling down.");
-  }
+  Speak($SAYCURLING);
 }
 //A daily 200 within 5%, in the way of the trade
 $NEAR200=0;

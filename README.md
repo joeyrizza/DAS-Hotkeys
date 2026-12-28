@@ -500,11 +500,11 @@ It then runs `SpeakTestResults`. If nothing blocks: `$SetupArmed=1`, `$ArmedSide
 | Price | $20 or under |
 | Volume | Under 1M today |
 | Opening volume | From 9:35: `$OPENRVOL` under 1 (9:30 to 9:35 against the last 4 days). No data (0) doesn't block. |
-| MACD | Fading or closed for the side being traded, with SmallCap's finished-bar and forming-bar rules, except that the forming bar never lifts a block (no `$MACDLiveCurl`) |
+| MACD | Long: closed (below its signal line), "Macdee is closed.", or fading, "Macdee is fading." Short: open (above it), "Macdee is open.", or the gap below it shrinking 3 bars in a row, "Macdee is closed but curling up." The words describe the chart, not the side. SmallCap's finished-bar and forming-bar rules, except that the forming bar never lifts a block (no `$MACDLiveCurl`) |
 | 9 and 20 EMA | 9 under the 20 for a long, over it for a short |
 | VWAP | Wrong side of VWAP, unless the 9 is past the 20, the EMA trend goes the trade's way and `$ST_RVOL10` is at least 1 |
 
-**Warnings,** in order: half size until the first win; after 10:30; opening volume missing, under 1x (before 9:35) or under 2x; gap under 2% either way; wrong side of VWAP; MACD closed but curling; a daily 200 within 5% in the way; extended (4 average candles or more from the 9 EMA, the trade's way); trend sideways or against the trade; spread over 0.1% ("moderate") or 0.2% ("wide") of price; catalyst orange (poor or old news) or red (no news).
+**Warnings,** in order: half size until the first win; after 10:30; opening volume missing, under 1x (before 9:35) or under 2x; gap under 2% either way; wrong side of VWAP; MACD closed but curling up (long) or open but fading (short); a daily 200 within 5% in the way; extended (4 average candles or more from the 9 EMA, the trade's way); trend sideways or against the trade; spread over 0.1% ("moderate") or 0.2% ("wide") of price; catalyst orange (poor or old news) or red (no news).
 
 Not used: float, borrow/SSR, patterns and reversal, near the high, and candle size limits.
 

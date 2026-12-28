@@ -2835,7 +2835,7 @@
       }
     },
     {
-      "name": "Short: blocks when MACD fades",
+      "name": "Short: blocks when MACD is closed but curling up",
       "run": [
         "Setup Armed"
       ],
@@ -2876,7 +2876,7 @@
       },
       "expect": {
         "speech": [
-          "Macdee is fading.",
+          "Macdee is closed but curling up.",
           "Non-Negotiable."
         ],
         "vars": {
@@ -2893,7 +2893,7 @@
       }
     },
     {
-      "name": "Short: blocks when MACD is closed",
+      "name": "Short: blocks when MACD is open",
       "run": [
         "Setup Armed"
       ],
@@ -2934,7 +2934,7 @@
       },
       "expect": {
         "speech": [
-          "Macdee is closed.",
+          "Macdee is open.",
           "Non-Negotiable."
         ],
         "vars": {
@@ -2951,7 +2951,7 @@
       }
     },
     {
-      "name": "Short: MACD closed, but the forming bar has turned",
+      "name": "Short: MACD open, but the forming bar has turned",
       "run": [
         "Setup Armed"
       ],
@@ -2992,7 +2992,7 @@
       },
       "expect": {
         "speech": [
-          "Macdee is closed.",
+          "Macdee is open.",
           "Macdee may turn at the close.",
           "Non-Negotiable."
         ],
@@ -3010,7 +3010,7 @@
       }
     },
     {
-      "name": "Short: blocks when the forming bar makes MACD fade",
+      "name": "Short: blocks when the forming bar makes MACD curl up",
       "run": [
         "Setup Armed"
       ],
@@ -3051,7 +3051,7 @@
       },
       "expect": {
         "speech": [
-          "Macdee is fading.",
+          "Macdee is closed but curling up.",
           "Non-Negotiable."
         ],
         "vars": {
@@ -3068,7 +3068,7 @@
       }
     },
     {
-      "name": "Short: blocks when the forming bar closes MACD",
+      "name": "Short: blocks when the forming bar opens MACD",
       "run": [
         "Setup Armed"
       ],
@@ -3109,7 +3109,7 @@
       },
       "expect": {
         "speech": [
-          "Macdee is closed.",
+          "Macdee is open.",
           "Non-Negotiable."
         ],
         "vars": {
@@ -3126,7 +3126,7 @@
       }
     },
     {
-      "name": "Short: warns when MACD is closed but curling the trade's way",
+      "name": "Short: warns when MACD is open but fading",
       "run": [
         "Setup Armed"
       ],
@@ -3167,7 +3167,7 @@
       },
       "expect": {
         "speech": [
-          "Macdee is closed but curling down.",
+          "Macdee is open but fading.",
           "Armed. Short."
         ],
         "vars": {
@@ -4221,6 +4221,63 @@
           "CHART1.btn_arm": {
             "text": "Arm Setup",
             "bkcolor": "color(211,211,211)"
+          }
+        },
+        "orders": 0
+      }
+    },
+    {
+      "name": "Short: MACD closed (below the signal) arms with no MACD message",
+      "run": [
+        "Setup Armed"
+      ],
+      "preset": false,
+      "second": 35400,
+      "montage": {
+        "Bid": 99.95,
+        "Ask": 100,
+        "Price": 101
+      },
+      "vars": {
+        "MPRICE": 100,
+        "VWAP": 101,
+        "EMA9": 100.5,
+        "EMA20": 101,
+        "VOL": 5000000,
+        "OPENRVOL": 3,
+        "RNG4PCT": 0.5,
+        "SPIKEMULTIPLE": 1,
+        "SPIKEPCT": 1,
+        "MACDSTATE": 3,
+        "MACDLIVESTATE": 0,
+        "MACDHIST0": 0,
+        "MACDHIST1": -0.3,
+        "MACDHIST2": -0.2,
+        "MACDHIST3": -0.1,
+        "MACDHIST4": 0.1,
+        "EMA_TREND_STATE": 3,
+        "ST_RVOL10": 1.5,
+        "WONTODAY": 1,
+        "GAP": -4,
+        "D200EMA": 120,
+        "D200SMA": 120,
+        "AVERAGERANGE10": 0.5,
+        "SPREAD": 0.05,
+        "SETUPARMED": 0,
+        "news_JAGX": 1
+      },
+      "expect": {
+        "speech": [
+          "Armed. Short."
+        ],
+        "vars": {
+          "SETUPARMED": 1,
+          "ARMEDSIDE": -1
+        },
+        "buttons": {
+          "CHART1.btn_arm": {
+            "text": "Disarm Short",
+            "bkcolor": "orange"
           }
         },
         "orders": 0
