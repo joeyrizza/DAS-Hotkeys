@@ -3,7 +3,8 @@
 //(0 = no data yet). Button: btn_openvol, with the number of days found, e.g. "(4d)".
 //Runs on: 1 sec. Reads Chart5, whose history just reaches 4 trading days back.
 //Looking back takes hundreds of bars, so it's done 100 bars a second, once per symbol
-//and day, and again a minute later if anything was missing.
+//and day. If anything is missing it looks again 5 seconds later, because Chart5 can take
+//a while to load its history. After 6 looks it waits a minute between them.
 
 $OVBTN=$CHART1.GetCustButObj("btn_openvol");
 $OVNOW=GetSecond();
@@ -19,6 +20,7 @@ if($OVKEY!=$OVLASTKEY){
     $OVDAYS=0;
     $OVTODAY=0;
     $OVFINAL=0;
+    $OVLOOKS=0;
     $OVSCAN=1;
     $OVSTART=$OVNOW+2;
     $OVI=0; $OVSUM=0; $OVCOUNT=0; $OVPREV="";
@@ -60,7 +62,9 @@ if($OVSCAN==1 && $OVNOW>=$OVSTART){
         $OVDAYS=$OVCOUNT;
         $OVAVG=0;
         if($OVCOUNT>0){ $OVAVG=$OVSUM/$OVCOUNT; }
+        $OVLOOKS=$OVLOOKS+1;
         $OVRETRY=$OVNOW+60;
+        if($OVLOOKS<6){ $OVRETRY=$OVNOW+5; }
     }
 }
 
@@ -77,7 +81,7 @@ if($OVNOW>=34200 && $OVNOW<34800){
     }
 }
 
-//Something missing: look again a minute after the last look
+//Something missing: look again
 if($OVSCAN==0 && $OVNOW>=$OVRETRY){
     if($OVDAYS<4 || ($OVNOW>=34500 && $OVFINAL==0)){
         $OVSCAN=1;
@@ -102,6 +106,7 @@ if($OPENRVOL>0){
     }
 } else {
     $OVBTN.text="Open Vol: N/A";
+    if($OVDAYS==0 && ($OVSCAN==1 || $OVLOOKS<6)){ $OVBTN.text="Open Vol: loading"; }
     if($OVNOW<34200){ $OVBTN.text="Open Vol: waiting for 9:30"; }
     $OVBTN.bkcolor=color(211,211,211);
 }

@@ -549,7 +549,7 @@ An entry that waits uses up the arm even if it never fills. While flat, `Sell @ 
 
 ### TestOpeningVolume
 
-Runs every second, after `TestVolume`. Sets `$OPENRVOL`: the volume of today's 9:30 bar on `Chart5` divided by the average of the same bar on the last 4 trading days (0 = no data). It looks back 100 bars a second, so a new symbol takes about 10 seconds, and it looks again a minute later if a day is missing. From 9:30 to 9:40 it follows today's bar live.
+Runs every second, after `TestVolume`. Sets `$OPENRVOL`: the volume of today's 9:30 bar on `Chart5` divided by the average of the same bar on the last 4 trading days (0 = no data). It looks back 100 bars a second, so a new symbol takes about 10 seconds, longer if `Chart5` is slow to load. If a day is missing it looks again after 5 seconds, and after 6 looks once a minute. The button says "Open Vol: loading" meanwhile, and the opening volume rule can't block yet. Like the other tests, it only runs while the tests are unpaused. From 9:30 to 9:40 it follows today's bar live.
 
 It needs a Chart1 button named `btn_openvol`, which shows the days found: "Open Vol: 1.5x (4d)". Green from 2x, orange from 1x (or any lower value before 9:35), red under 1x, gray with no data.
 

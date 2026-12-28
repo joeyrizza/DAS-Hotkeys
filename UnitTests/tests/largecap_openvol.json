@@ -200,7 +200,7 @@
     },
     {
       "preset": false,
-      "name": "No history",
+      "name": "No history: still loading after 20 seconds",
       "run": [
         "TestOpeningVolume"
       ],
@@ -212,7 +212,7 @@
       "expect": {
         "buttons": {
           "CHART1.btn_openvol": {
-            "text": "Open Vol: N/A",
+            "text": "Open Vol: loading",
             "bkcolor": "color(211,211,211)"
           }
         },
@@ -240,7 +240,7 @@
       "expect": {
         "buttons": {
           "CHART1.btn_openvol": {
-            "text": "Open Vol: N/A",
+            "text": "Open Vol: loading",
             "bkcolor": "color(211,211,211)"
           }
         },
@@ -273,6 +273,59 @@
           "OPENRVOL": 1.5
         }
       }
+    },
+    {
+      "preset": false,
+      "name": "No history: N/A after 6 looks",
+      "run": [
+        "TestOpeningVolume"
+      ],
+      "repeat": 60,
+      "second": 36000,
+      "chart5Opens": {
+        "20261224": 3000000
+      },
+      "expect": {
+        "buttons": {
+          "CHART1.btn_openvol": {
+            "text": "Open Vol: N/A",
+            "bkcolor": "color(211,211,211)"
+          }
+        },
+        "vars": {
+          "OPENRVOL": 0
+        },
+        "orders": 0
+      }
+    },
+    {
+      "preset": false,
+      "name": "Chart5 loads after 10 seconds: found within 25, not a minute later",
+      "run": [
+        "TestOpeningVolume"
+      ],
+      "repeat": 25,
+      "second": 36000,
+      "chart5Opens": {
+        "20261218": 1000000,
+        "20261221": 2000000,
+        "20261222": 3000000,
+        "20261223": 2000000,
+        "20261224": 3000000
+      },
+      "expect": {
+        "buttons": {
+          "CHART1.btn_openvol": {
+            "text": "Open Vol: 1.5x (4d)",
+            "bkcolor": "orange"
+          }
+        },
+        "vars": {
+          "OPENRVOL": 1.5
+        },
+        "orders": 0
+      },
+      "chart5After": 10
     }
   ]
 }

@@ -263,6 +263,13 @@ function runScenario(fixture, sc)
         for (let i = 0; i < (sc.repeat || 1); i++)
         {
             if (i > 0) sim.second++;
+            // "chart5After": 10 keeps Chart5 empty for the first 10 runs, like a slow load
+            if (sc.chart5After && (i === 0 || i === sc.chart5After))
+            {
+                const c5 = i === 0 ? { ...f, charts: { ...f.charts, Chart5: { ...f.charts.Chart5, bars: [] } } } : f;
+                sim.windows.CHART5 = new SimDas(c5, { repoRoot: scriptsRoot(sc.strategy) }).windows.CHART5;
+                sim.interp.presetVar("CHART5", sim.windows.CHART5);
+            }
             for (const h of sc.run) sim.run(h);
         }
     }
