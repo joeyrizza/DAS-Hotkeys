@@ -31,7 +31,7 @@ Started 2026-12-24. All planned scripts are written and pass in the simulator. *
 | Spread | Warn over 0.1% of price, "wide" over 0.2% |
 | News | Same as SmallCap: orange = poor quality or old news, red = no news. Warnings only. |
 | VWAP, 9/20 EMA, MACD, daily 200 | Same as SmallCap, mirrored for shorts |
-| Float, borrow/SSR, patterns, near the high, candle size limits | Not used |
+| Float, borrow/SSR, patterns, dips and curls, near the high, candle size limits | Not used |
 
 - **Setups:** opening range breaks, and pullbacks to the 9 EMA or VWAP.
 - **Direction:** the same entry keys buy or short: `Dynamic Entry @ Ask` and `Dynamic Entry @ Bid`, copies of `DynamicEntry` with one line changed. For a long the @ Ask key fills now, for a short the @ Bid key. A stop above the price means short. The side is fixed when arming ("Armed. Long." / "Armed. Short."), and the entry refuses if the stop has moved to the other side.
@@ -49,5 +49,5 @@ Started 2026-12-24. All planned scripts are written and pass in the simulator. *
 - [ ] Decide on the other hotkeys the shared buttons call: `ExportChartData`, `DrawKeyResistance`, `CleanupLines` and the intraday levels. They aren't in LargeCap, so those buttons do nothing while it's loaded.
 - [x] `CatalystButtonColor`: copied from `Hotkey.htk`, with its comments corrected.
 - [ ] SmallCap's `Rebuild Stop` keys always sell, so LargeCap has no key to replace a stop. Does the user want one that works both ways?
-- [ ] `Test_Dip` and `Test_Curl` only judge longs. Mirror them or hide them for shorts?
+- [x] `Test_Dip`, `Test_Curl` and `Test_Retracement` removed (user, 2026-12-28): LargeCap doesn't use patterns.
 - [x] The Max Loss Failsafe alert runs `Sell @ Bid` by name, which now covers shorts. If the side is unknown it only speaks.

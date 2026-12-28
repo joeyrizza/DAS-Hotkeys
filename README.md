@@ -561,7 +561,7 @@ It needs a Chart1 button named `btn_openvol`, which shows the days found: "Open 
 
 ### Shared tests and dispatchers
 
-The dispatchers run the same scripts in the same order as SmallCap, without `TestFloat`, `TestETB` and `Test_Pattern`, and with `TestOpeningVolume` added. These differ from SmallCap; the rest are copies:
+The dispatchers run the same scripts in the same order as SmallCap, without `TestFloat`, `TestETB`, `Test_Pattern`, `Test_Dip`, `Test_Curl` and `Test_Retracement` (which only feeds `Test_Dip`), and with `TestOpeningVolume` added. These differ from SmallCap; the rest are copies:
 
 | Script | LargeCap |
 |---|---|
@@ -574,7 +574,7 @@ The dispatchers run the same scripts in the same order as SmallCap, without `Tes
 | Speak_Price_Action | Speaks while in any position, long or short |
 | RunTests_Dispatch | `btn_armed` shows "LargeCap" with the company, "LargeCap: Long Armed." / "Short Armed.", or a warning in orange if another strategy armed |
 
-`Test_Dip` and `Test_Curl` are copies, so they only judge longs. The button and event scripts are part of the DAS layout and call hotkeys by name, so SmallCap's are used for both.
+LargeCap doesn't use patterns, dips or curls, so nothing updates `btn_dip`, `btn_curl` and `btn_pattern` on the ladder. Delete them and the two speech buttons from the LargeCap layout (`Default-LargeCap.dsk`), or they keep showing old SmallCap results. The other button and event scripts are part of the DAS layout and call hotkeys by name, so SmallCap's are used for both.
 
 ### Opening range buttons
 
