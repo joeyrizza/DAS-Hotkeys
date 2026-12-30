@@ -18,7 +18,7 @@ These are plain DAS script files with no file extension. They don't run from thi
 |---|---|---|
 | `Strategies/SmallCap/` | `Hotkey.htk` | Live. Everything in this README except [LargeCap](#largecap) and the legacy section describes these scripts, and script paths below are relative to this folder. |
 | `Strategies/DynamicSizingBeta/` | None | Not in use. See [Legacy: DynamicSizingBeta/](#legacy-dynamicsizingbeta). |
-| `Strategies/LargeCap/` | `Hotkey-largecap.htk` | Written, but only tested in the simulator. See [LargeCap](#largecap). Training account only for now. |
+| `Strategies/LargeCap/` | `Hotkey-largecap.htk` | Written. `LimitEntry` (long and short) and the exits on a short work in DAS; most of the rest has only been tested in the simulator. See [LargeCap](#largecap). Training account only for now. |
 
 ---
 
@@ -479,7 +479,7 @@ These hotkeys are called but aren't in this repo: `CatalystButtonColor` (from Ru
 
 ## LargeCap
 
-In `Strategies/LargeCap/`. Every planned script is written, but none has been run in DAS yet: use a training account until the checks in the to-do list pass. The agreed rules and the open checks are in [Strategies/LargeCap/TODO.md](Strategies/LargeCap/TODO.md).
+In `Strategies/LargeCap/`. Every planned script is written, but few have been checked in DAS yet: use a training account until the checks in the to-do list pass. The agreed rules and the open checks are in [Strategies/LargeCap/TODO.md](Strategies/LargeCap/TODO.md).
 
 ### Arming, long and short
 
@@ -529,7 +529,7 @@ An entry that waits uses up the arm even if it never fills. While flat, `Sell @ 
 - **Size:** risk per share is the stop distance plus the offset. Same limits as SmallCap: $3.75, 25 shares, $2,000, and half size (12 shares, $1.80) until the first win. Shares round down; a stop too wide for one share sends 0 shares, which DAS rejects.
 - **Refuses,** with a spoken reason and without using up the arm: any position in the symbol, not armed, armed by SmallCap, stop missing or on the wrong side, or 5 cents or less from the entry.
 - **After an entry:** the arm is used up, `$PosSide` (1 or -1), `$PosSideSymbol` and `$PosSideTime` record what was entered and when, for the exits, and `$LastEntryHalf` is set for the loss lockout. DAS forgets these on a restart.
-- **Not confirmed in DAS yet:** that the attached stop works for a short (`ACT:BUY` with `QTY:Pos`). See the to-do list.
+- **Confirmed in DAS (2026-12-30, with `LimitEntry`):** a sell while flat opens a short, and its attached buy stop works (`ACT:BUY` with `QTY:Pos`).
 
 ### LimitEntry, long and short
 
@@ -540,7 +540,7 @@ SmallCap's [LimitEntry](#limitentry-limit-buy-at-a-clicked-price) for both sides
 - **Size:** `DynamicEntry`'s limits: $3.75, 25 shares, $2,000, and half size (12 shares, $1.80) until the first win. At $200 with a $0.80 average candle: $0.40 stop, $0.20 offset, 6 shares.
 - **Refuses,** without using up the arm: any position in the symbol, not armed, armed by SmallCap, no price set, a limit that would fill right away (a long above the ask, a short below the bid), or a stop already reached (a long's at or above the bid, a short's at or below the ask).
 - **After an entry:** sets the same variables as `DynamicEntry`, for the exits and the loss lockout.
-- **Known limitations:** just after the open the average still includes quiet premarket candles, so the stop can be too tight. As in SmallCap, nothing cancels a resting order when conditions change, and `TestStop` doesn't preview it. The half-candle stop was only tested on small caps. A short's attached stop isn't confirmed in DAS yet.
+- **Known limitations:** just after the open the average still includes quiet premarket candles, so the stop can be too tight. As in SmallCap, nothing cancels a resting order when conditions change, and `TestStop` doesn't preview it. The half-candle stop was only tested on small caps.
 
 ### Exits, long and short
 
@@ -551,6 +551,7 @@ SmallCap's [LimitEntry](#limitentry-limit-buy-at-a-clicked-price) for both sides
 | `Sell 1/4 @ Bid`, `Sell 1/2 @ Bid`, `Sell 3/4 @ Bid` (file `SellPortion`) | Closes that part now, with a breakeven stop on the rest |
 | `Sell 1/4 @ Ask`, `Sell 1/2 @ Ask`, `Sell 3/4 @ Ask` (file `SellPortionAsk`) | In profit: that part at the better price, with a breakeven stop on the rest. Otherwise closes everything now. |
 
+- **Confirmed in DAS on a short (2026-12-30):** `Sell @ Bid`, `Sell @ Ask` and the 1/2 partials, including the breakeven buy stop. The 1/4 and 3/4 keys differ only in `$XPART`.
 - **Side:** each one first runs `ExitPrepare`, which sends nothing. `$MONTAGE1.Pos` is always positive, so it reads the account position's `Share`, which is negative for a short. That fills in a moment after an entry, so for 10 seconds after `DynamicEntry`, or while DAS shows 0, it uses `$PosSide` if it's for this symbol. A short is bought back.
 - **Side not known:** says "Side unknown. Close it by hand.", sends nothing and leaves the open orders alone. This also applies to the Failsafe.
 - **`ExitPrepare` missing from the hotkey file:** the exits do nothing, and the stop stays.

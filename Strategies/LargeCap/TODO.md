@@ -6,11 +6,13 @@ Started 2026-12-24. All planned scripts are written and pass in the simulator. *
 
 - [x] **`Pos` is always positive,** also for a short (user, 2026-12-24). It can't tell the exits which side is held.
 - [x] **The account's position shows the side** (user, 2026-12-24): `GetAccountObj($MONTAGE1.Account).GetPosition($MONTAGE1.Symbol).Share` is -1 for a 1-share short, while `Pos` is 1. It takes a moment to fill in after an entry, so the exits use `$PosSide` for the first 10 seconds.
-- [ ] **Exits on a short:** each one must buy, not sell, and leave no position. Check that the breakeven buy stop-limit is accepted.
-- [ ] **Does `$MONTAGE1.SELL=Send;` while flat open a short?** Send 1 share. Note any message about borrowing or SSR.
-- [ ] **Does a short entry get its stop attached?** With `Dynamic Entry @ Bid`, short a small size and check that a buy stop-limit appears above the entry, for the right number of shares. It uses `ACT:BUY` and `QTY:Pos`, which has only been used for longs so far. Do this before any live short.
+- [x] **`Sell @ Bid` closes a short** (user, 2026-12-30): it bought back a 2-share short made with `LimitEntry`.
+- [x] **The other exits on a short** (user, 2026-12-30): `Sell @ Ask`, `Sell 1/2 @ Bid` and `Sell 1/2 @ Ask` work as expected, including the breakeven buy stop on the rest.
+- [x] **`$MONTAGE1.SELL=Send;` while flat opens a short** (user, 2026-12-30, with `LimitEntry`).
+- [x] **A short entry gets its buy stop attached** (user, 2026-12-30, with `LimitEntry`): `ACT:BUY` with `QTY:Pos` works. `DynamicEntry` uses the same order lines.
 - [x] **`Chart5` goes back to the morning of 12/18** on 2026-12-24 (seen on ANT): the 4 trading days the opening volume rule needs, with none to spare.
-- [ ] **`LimitEntry`:** paste it as its own hotkey. Rest a small long and a small short, and check the shares, the attached stop and the spoken prices. Do the short only after the check above passes. In the first 10 minutes, check that the stop is not too tight: the average candle still includes premarket.
+- [x] **`LimitEntry` works for longs and shorts** (user, 2026-12-30), with the right shares and stop.
+- [ ] **`LimitEntry` in the first 10 minutes:** is the stop too tight? The average candle still includes premarket. The user is watching for this.
 - [ ] **Opening range buttons:** paste `DrawOpeningRange` and `CleanupLines_OpeningRange` as hotkeys and `DrawOR5` / `DrawOR15` / `DrawOR30` / `DrawOR60` into four Chart1 buttons. Check:
   - the prices against the chart, on a stock with overnight trades;
   - that the labels and colours are readable;

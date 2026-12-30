@@ -30,6 +30,8 @@
 //   confirmed: MONTAGE1.Pos is always positive, also for a short;
 //              the account's GetPosition(symbol).Share is negative.
 //              Both read 0 for a moment after an entry order is sent.
+//   confirmed: MONTAGE1.SELL=Send while flat opens a short, and a
+//              TriggerOrder with ACT:BUY QTY:Pos attaches its buy stop
 //   confirmed: DAS rejects a 0-share order with "Invalid Shares!"
 //              (simdas.js still records it as sent, e.g. "SELL 0 ...")
 //   confirmed: Speak() returns at once and the speech plays on its
