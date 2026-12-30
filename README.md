@@ -554,6 +554,8 @@ SmallCap's [LimitEntry](#limitentry-limit-buy-at-a-clicked-price) for both sides
 | `Sell @ Ask` | In profit: waits at the better price (the ask for a long, the bid for a short). Otherwise says "Trade is not profitable, closing now" and closes everything now. |
 | `Sell 1/4 @ Bid`, `Sell 1/2 @ Bid`, `Sell 3/4 @ Bid` (file `SellPortion`) | Closes that part now, with a breakeven stop on the rest |
 | `Sell 1/4 @ Ask`, `Sell 1/2 @ Ask`, `Sell 3/4 @ Ask` (file `SellPortionAsk`) | In profit: that part at the better price, with a breakeven stop on the rest. Otherwise closes everything now. |
+| `Rebuild Stop` (file `RebuildStop`) | Replaces the stop with one for the whole position at the montage price. A long's sells below the bid, a short's buys above the ask. |
+| `Rebuild Stop at Breakeven` (file `RebuildStopAtBreakeven`) | The same at average cost, only in profit |
 
 - **Confirmed in DAS on a short (2026-12-30):** `Sell @ Bid`, `Sell @ Ask` and the 1/2 partials, including the breakeven buy stop. The 1/4 and 3/4 keys differ only in `$XPART`.
 - **Side:** each one first runs `ExitPrepare`, which sends nothing. `$MONTAGE1.Pos` is always positive, so it reads the account position's `Share`, which is negative for a short. That fills in a moment after an entry, so for 10 seconds after `DynamicEntry`, or while DAS shows 0, it uses `$PosSide` if it's for this symbol. A short is bought back.
@@ -562,7 +564,8 @@ SmallCap's [LimitEntry](#limitentry-limit-buy-at-a-clicked-price) for both sides
 - **Close now price:** $0.10 or 0.1% of the price past the bid or ask, whichever is more. The breakeven stop's limit offset is the same as `DynamicEntry`'s.
 - **Partials:** each file is three DAS hotkeys that differ only in `$XPART=.75;` (`.25`, `.5` or `.75`). `ExitPrepare` turns it into whole shares, rounded down but at least 1, so there's always a share left to protect (3 shares at 3/4: 2 and 1). One share is closed completely.
 - **Flat:** `Sell @ Bid` and `Sell @ Ask` cancel the open orders; the partials do nothing.
-- SmallCap's other DAS keys (`Rebuild Stop`, `Rebuild Stop at Breakeven`) and its own versions of the sell keys always sell, so don't copy them into the LargeCap file: on a short they would add to the position.
+- **Rebuild keys:** they check before they cancel, so a refused press keeps the old stop and other orders. They say "No position." when flat, "Long. Stop must be below the bid. Old stop kept." or "Short. Stop must be above the ask. Old stop kept." for a wrong or missing price, and "Not in profit. Old stop kept." for breakeven at a loss. The limit offset is `DynamicEntry`'s, and the stop price stays in the montage price field. Tested in the simulator only.
+- SmallCap's versions of the sell and rebuild keys always sell, so don't copy them into the LargeCap file: on a short they would add to the position.
 
 ### TestOpeningVolume
 

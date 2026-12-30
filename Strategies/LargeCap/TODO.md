@@ -13,6 +13,7 @@ Started 2026-12-24. All planned scripts are written and pass in the simulator. *
 - [x] **`Chart5` goes back to the morning of 12/18** on 2026-12-24 (seen on ANT): the 4 trading days the opening volume rule needs, with none to spare.
 - [x] **`LimitEntry` works for longs and shorts** (user, 2026-12-30), with the right shares and stop.
 - [ ] **`LimitEntry` in the first 10 minutes:** is the stop too tight? The average candle still includes premarket. The user is watching for this.
+- [ ] **Rebuild keys:** paste `RebuildStop` and `RebuildStopAtBreakeven` as the hotkeys `Rebuild Stop` and `Rebuild Stop at Breakeven`. On a small short, check that each leaves one buy stop above the price for the whole position, and that a wrong press keeps the old stop. Then the same on a long.
 - [ ] **Opening range buttons:** paste `DrawOpeningRange` and `CleanupLines_OpeningRange` as hotkeys and `DrawOR5` / `DrawOR15` / `DrawOR30` / `DrawOR60` into four Chart1 buttons. Check:
   - the prices against the chart, on a stock with overnight trades;
   - that the labels and colours are readable;
@@ -52,6 +53,6 @@ Started 2026-12-24. All planned scripts are written and pass in the simulator. *
 - [ ] SmallCap's `DynamicEntry` doesn't check which strategy armed, so it would accept a LargeCap arm. Disarm before switching hotkey files.
 - [ ] Decide on the other hotkeys the shared buttons call: `ExportChartData`, `DrawKeyResistance`, `CleanupLines` and the intraday levels. They aren't in LargeCap, so those buttons do nothing while it's loaded.
 - [x] `CatalystButtonColor`: copied from `Hotkey.htk`, with its comments corrected.
-- [ ] SmallCap's `Rebuild Stop` keys always sell, so LargeCap has no key to replace a stop. Does the user want one that works both ways?
+- [x] `RebuildStop` and `RebuildStopAtBreakeven` for longs and shorts (added 2026-12-30, tested in the simulator only). They use `ExitPrepare` for the side.
 - [x] `Test_Dip`, `Test_Curl` and `Test_Retracement` removed (user, 2026-12-28): LargeCap doesn't use patterns.
 - [x] The Max Loss Failsafe alert runs `Sell @ Bid` by name, which now covers shorts. If the side is unknown it only speaks.

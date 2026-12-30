@@ -1,0 +1,34 @@
+//RebuildStopAtBreakeven (LargeCap): replaces the stop with one for the whole position at
+//average cost, long or short. Only in profit.
+//Runs on: hotkey "Rebuild Stop at Breakeven"
+//Checks first and cancels after, so a wrong press keeps the old stop.
+//If ExitPrepare is missing from the hotkey file, these make the script do nothing
+$XSIDE=0;
+$XPOS=1;
+exechotkey("ExitPrepare");
+if($XPOS<=0){
+    Speak("No position.");
+    return;
+}
+//Side not known: ExitPrepare has said so
+if($XSIDE==0){ return; }
+
+//$XSTOP is the average cost rounded to the cent, so compare that and not $XPROFIT
+if(($XSIDE==1 && $XSTOP>=$MONTAGE1.Bid) || ($XSIDE==-1 && $XSTOP<=$MONTAGE1.Ask)){
+    Speak("Not in profit. Old stop kept.");
+    return;
+}
+
+$MONTAGE1.CXL ALLSYMB;
+$MONTAGE1.ROUTE=STOP;
+$MONTAGE1.StopType=LimitP;
+$MONTAGE1.StopPrice=$XSTOP;
+$MONTAGE1.Price=$XSTOPLIMIT;
+$MONTAGE1.Share=$XPOS;
+if($XSIDE==1){
+    $MONTAGE1.SELL=Send;
+} else {
+    $MONTAGE1.BUY=Send;
+}
+//Leave the stop price in the price field, so Rebuild Stop can be pressed again
+$MONTAGE1.Price=$XSTOP;

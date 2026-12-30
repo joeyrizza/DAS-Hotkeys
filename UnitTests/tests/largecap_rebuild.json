@@ -1,0 +1,224 @@
+{
+  "description": "LargeCap Rebuild Stop and Rebuild Stop at Breakeven, long and short: the exact stop orders, and that a refused press sends and cancels nothing, so the old stop stays.",
+  "strategy": "LargeCap",
+  "fixture": "JAGX_20261124_1359",
+  "tests": [
+    {
+      "preset": false,
+      "name": "RebuildStop: long, whole position, 0.1% limit offset",
+      "run": ["RebuildStop"],
+      "second": 36000,
+      "montage": {"Pos":8,"AvgCost":199,"Bid":200,"Ask":200.1,"Price":198.5,"TIF":"DAY+"},
+      "account": {"PositionShare":8},
+      "expect": {"activity":["CXL ALLSYMB","SELL 8 STOP LimitP stop 198.5 @ 198.3 DAY+"],"speech":[]}
+    },
+    {
+      "preset": false,
+      "name": "RebuildStop: short, buys above the ask",
+      "run": ["RebuildStop"],
+      "second": 36000,
+      "montage": {"Pos":8,"AvgCost":201,"Bid":200,"Ask":200.1,"Price":201.5,"TIF":"DAY+"},
+      "account": {"PositionShare":-8},
+      "expect": {"activity":["CXL ALLSYMB","BUY 8 STOP LimitP stop 201.5 @ 201.7 DAY+"],"speech":[]}
+    },
+    {
+      "preset": false,
+      "name": "RebuildStop: long at 30, the offset is at least 5 cents",
+      "run": ["RebuildStop"],
+      "second": 36000,
+      "montage": {"Pos":8,"AvgCost":29.5,"Bid":30,"Ask":30.02,"Price":29.6,"TIF":"DAY+"},
+      "account": {"PositionShare":8},
+      "expect": {"activity":["CXL ALLSYMB","SELL 8 STOP LimitP stop 29.6 @ 29.55 DAY+"]}
+    },
+    {
+      "preset": false,
+      "name": "RebuildStop: short at 30, the offset is at least 5 cents",
+      "run": ["RebuildStop"],
+      "second": 36000,
+      "montage": {"Pos":8,"AvgCost":30.5,"Bid":30,"Ask":30.02,"Price":30.4,"TIF":"DAY+"},
+      "account": {"PositionShare":-8},
+      "expect": {"activity":["CXL ALLSYMB","BUY 8 STOP LimitP stop 30.4 @ 30.45 DAY+"]}
+    },
+    {
+      "preset": false,
+      "name": "RebuildStop: a clicked price with extra decimals is rounded to the cent",
+      "run": ["RebuildStop"],
+      "second": 36000,
+      "montage": {"Pos":8,"AvgCost":201,"Bid":200,"Ask":200.1,"Price":201.5037,"TIF":"DAY+"},
+      "account": {"PositionShare":-8},
+      "expect": {"activity":["CXL ALLSYMB","BUY 8 STOP LimitP stop 201.5 @ 201.7 DAY+"]}
+    },
+    {
+      "preset": false,
+      "name": "RebuildStop: short pressed twice, same stop both times",
+      "run": ["RebuildStop","RebuildStop"],
+      "second": 36000,
+      "montage": {"Pos":8,"AvgCost":201,"Bid":200,"Ask":200.1,"Price":201.5,"TIF":"DAY+"},
+      "account": {"PositionShare":-8},
+      "expect": {"activity":["CXL ALLSYMB","BUY 8 STOP LimitP stop 201.5 @ 201.7 DAY+","CXL ALLSYMB","BUY 8 STOP LimitP stop 201.5 @ 201.7 DAY+"]}
+    },
+    {
+      "preset": false,
+      "name": "RebuildStop: after breakeven the price field holds breakeven, short",
+      "run": ["RebuildStopAtBreakeven","RebuildStop"],
+      "second": 36000,
+      "montage": {"Pos":8,"AvgCost":201,"Bid":200,"Ask":200.1,"Price":201.5,"TIF":"DAY+"},
+      "account": {"PositionShare":-8},
+      "expect": {"activity":["CXL ALLSYMB","BUY 8 STOP LimitP stop 201 @ 201.2 DAY+","CXL ALLSYMB","BUY 8 STOP LimitP stop 201 @ 201.2 DAY+"]}
+    },
+    {
+      "preset": false,
+      "name": "RebuildStop: just after an entry it uses the side that was entered",
+      "run": ["RebuildStop"],
+      "second": 36000,
+      "montage": {"Pos":3,"AvgCost":201,"Bid":200,"Ask":200.1,"Price":201.5,"TIF":"DAY+"},
+      "account": {"PositionShare":0},
+      "vars": {"POSSIDE":-1,"POSSIDESYMBOL":"JAGX","POSSIDETIME":35995},
+      "expect": {"activity":["CXL ALLSYMB","BUY 3 STOP LimitP stop 201.5 @ 201.7 DAY+"]}
+    },
+    {
+      "preset": false,
+      "name": "RebuildStop: long, no price set keeps the old stop",
+      "run": ["RebuildStop"],
+      "second": 36000,
+      "montage": {"Pos":8,"AvgCost":199,"Bid":200,"Ask":200.1,"Price":0,"TIF":"DAY+"},
+      "account": {"PositionShare":8},
+      "expect": {"activity":[],"speech":["Long. Stop must be below the bid. Old stop kept."]}
+    },
+    {
+      "preset": false,
+      "name": "RebuildStop: long, stop at the bid keeps the old stop",
+      "run": ["RebuildStop"],
+      "second": 36000,
+      "montage": {"Pos":8,"AvgCost":199,"Bid":200,"Ask":200.1,"Price":200,"TIF":"DAY+"},
+      "account": {"PositionShare":8},
+      "expect": {"activity":[],"speech":["Long. Stop must be below the bid. Old stop kept."]}
+    },
+    {
+      "preset": false,
+      "name": "RebuildStop: long, stop above the price keeps the old stop",
+      "run": ["RebuildStop"],
+      "second": 36000,
+      "montage": {"Pos":8,"AvgCost":199,"Bid":200,"Ask":200.1,"Price":201,"TIF":"DAY+"},
+      "account": {"PositionShare":8},
+      "expect": {"activity":[],"speech":["Long. Stop must be below the bid. Old stop kept."]}
+    },
+    {
+      "preset": false,
+      "name": "RebuildStop: short, no price set keeps the old stop",
+      "run": ["RebuildStop"],
+      "second": 36000,
+      "montage": {"Pos":8,"AvgCost":201,"Bid":200,"Ask":200.1,"Price":0,"TIF":"DAY+"},
+      "account": {"PositionShare":-8},
+      "expect": {"activity":[],"speech":["Short. Stop must be above the ask. Old stop kept."]}
+    },
+    {
+      "preset": false,
+      "name": "RebuildStop: short, stop at the ask keeps the old stop",
+      "run": ["RebuildStop"],
+      "second": 36000,
+      "montage": {"Pos":8,"AvgCost":201,"Bid":200,"Ask":200.1,"Price":200.1,"TIF":"DAY+"},
+      "account": {"PositionShare":-8},
+      "expect": {"activity":[],"speech":["Short. Stop must be above the ask. Old stop kept."]}
+    },
+    {
+      "preset": false,
+      "name": "RebuildStop: short, stop below the price keeps the old stop",
+      "run": ["RebuildStop"],
+      "second": 36000,
+      "montage": {"Pos":8,"AvgCost":201,"Bid":200,"Ask":200.1,"Price":199,"TIF":"DAY+"},
+      "account": {"PositionShare":-8},
+      "expect": {"activity":[],"speech":["Short. Stop must be above the ask. Old stop kept."]}
+    },
+    {
+      "preset": false,
+      "name": "RebuildStop: flat, cancels and sends nothing",
+      "run": ["RebuildStop"],
+      "second": 36000,
+      "montage": {"Pos":0,"AvgCost":0,"Bid":200,"Ask":200.1,"Price":199,"TIF":"DAY+"},
+      "account": {"PositionShare":0},
+      "expect": {"activity":[],"speech":["No position."]}
+    },
+    {
+      "preset": false,
+      "name": "RebuildStop: side unknown, cancels and sends nothing",
+      "run": ["RebuildStop"],
+      "second": 36000,
+      "montage": {"Pos":3,"AvgCost":201,"Bid":200,"Ask":200.1,"Price":201.5,"TIF":"DAY+"},
+      "account": {"PositionShare":0},
+      "expect": {"activity":[],"speech":["Side unknown. Close it by hand."]}
+    },
+    {
+      "preset": false,
+      "name": "RebuildStopAtBreakeven: long in profit",
+      "run": ["RebuildStopAtBreakeven"],
+      "second": 36000,
+      "montage": {"Pos":8,"AvgCost":199,"Bid":200,"Ask":200.1,"Price":198,"TIF":"DAY+"},
+      "account": {"PositionShare":8},
+      "expect": {"activity":["CXL ALLSYMB","SELL 8 STOP LimitP stop 199 @ 198.8 DAY+"],"speech":[]}
+    },
+    {
+      "preset": false,
+      "name": "RebuildStopAtBreakeven: short in profit",
+      "run": ["RebuildStopAtBreakeven"],
+      "second": 36000,
+      "montage": {"Pos":8,"AvgCost":201,"Bid":200,"Ask":200.1,"Price":202,"TIF":"DAY+"},
+      "account": {"PositionShare":-8},
+      "expect": {"activity":["CXL ALLSYMB","BUY 8 STOP LimitP stop 201 @ 201.2 DAY+"],"speech":[]}
+    },
+    {
+      "preset": false,
+      "name": "RebuildStopAtBreakeven: long at a loss keeps the old stop",
+      "run": ["RebuildStopAtBreakeven"],
+      "second": 36000,
+      "montage": {"Pos":8,"AvgCost":201,"Bid":200,"Ask":200.1,"Price":198,"TIF":"DAY+"},
+      "account": {"PositionShare":8},
+      "expect": {"activity":[],"speech":["Not in profit. Old stop kept."]}
+    },
+    {
+      "preset": false,
+      "name": "RebuildStopAtBreakeven: short at a loss keeps the old stop",
+      "run": ["RebuildStopAtBreakeven"],
+      "second": 36000,
+      "montage": {"Pos":8,"AvgCost":199,"Bid":200,"Ask":200.1,"Price":202,"TIF":"DAY+"},
+      "account": {"PositionShare":-8},
+      "expect": {"activity":[],"speech":["Not in profit. Old stop kept."]}
+    },
+    {
+      "preset": false,
+      "name": "RebuildStopAtBreakeven: long, average cost that rounds up to the bid keeps the old stop",
+      "run": ["RebuildStopAtBreakeven"],
+      "second": 36000,
+      "montage": {"Pos":8,"AvgCost":199.996,"Bid":200,"Ask":200.1,"Price":198,"TIF":"DAY+"},
+      "account": {"PositionShare":8},
+      "expect": {"activity":[],"speech":["Not in profit. Old stop kept."]}
+    },
+    {
+      "preset": false,
+      "name": "RebuildStopAtBreakeven: short, average cost that rounds down to the ask keeps the old stop",
+      "run": ["RebuildStopAtBreakeven"],
+      "second": 36000,
+      "montage": {"Pos":8,"AvgCost":200.104,"Bid":200,"Ask":200.1,"Price":202,"TIF":"DAY+"},
+      "account": {"PositionShare":-8},
+      "expect": {"activity":[],"speech":["Not in profit. Old stop kept."]}
+    },
+    {
+      "preset": false,
+      "name": "RebuildStopAtBreakeven: flat, cancels and sends nothing",
+      "run": ["RebuildStopAtBreakeven"],
+      "second": 36000,
+      "montage": {"Pos":0,"AvgCost":0,"Bid":200,"Ask":200.1,"Price":199,"TIF":"DAY+"},
+      "account": {"PositionShare":0},
+      "expect": {"activity":[],"speech":["No position."]}
+    },
+    {
+      "preset": false,
+      "name": "RebuildStopAtBreakeven: side unknown, cancels and sends nothing",
+      "run": ["RebuildStopAtBreakeven"],
+      "second": 36000,
+      "montage": {"Pos":3,"AvgCost":201,"Bid":200,"Ask":200.1,"Price":201.5,"TIF":"DAY+"},
+      "account": {"PositionShare":0},
+      "expect": {"activity":[],"speech":["Side unknown. Close it by hand."]}
+    }
+  ]
+}

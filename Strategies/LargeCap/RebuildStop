@@ -1,0 +1,40 @@
+//RebuildStop (LargeCap): replaces the stop with one for the whole position at the montage
+//price, long or short. A long's stop sells below the bid, a short's buys above the ask.
+//Runs on: hotkey "Rebuild Stop"
+//Checks first and cancels after, so a wrong press keeps the old stop.
+//If ExitPrepare is missing from the hotkey file, these make the script do nothing
+$XSIDE=0;
+$XPOS=1;
+exechotkey("ExitPrepare");
+if($XPOS<=0){
+    Speak("No position.");
+    return;
+}
+//Side not known: ExitPrepare has said so
+if($XSIDE==0){ return; }
+
+$RebuildPrice=Round($MONTAGE1.Price,2);
+if($XSIDE==1 && ($RebuildPrice<=0 || $RebuildPrice>=$MONTAGE1.Bid)){
+    Speak("Long. Stop must be below the bid. Old stop kept.");
+    return;
+}
+if($XSIDE==-1 && $RebuildPrice<=$MONTAGE1.Ask){
+    Speak("Short. Stop must be above the ask. Old stop kept.");
+    return;
+}
+//Limit offset from ExitPrepare: 0.1% of the price, at least 5 cents, as in DynamicEntry
+$XSTOPLIMIT=Round($RebuildPrice-$XSTOPOFF*$XSIDE,2);
+
+$MONTAGE1.CXL ALLSYMB;
+$MONTAGE1.ROUTE=STOP;
+$MONTAGE1.StopType=LimitP;
+$MONTAGE1.StopPrice=$RebuildPrice;
+$MONTAGE1.Price=$XSTOPLIMIT;
+$MONTAGE1.Share=$XPOS;
+if($XSIDE==1){
+    $MONTAGE1.SELL=Send;
+} else {
+    $MONTAGE1.BUY=Send;
+}
+//Leave the stop price in the price field, so Rebuild Stop can be pressed again
+$MONTAGE1.Price=$RebuildPrice;
