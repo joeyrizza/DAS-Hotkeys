@@ -1,0 +1,25 @@
+//RebuildStopAtBreakeven: replaces the stop with one for the whole position at average cost.
+//Runs on: hotkey "Rebuild Stop at Breakeven". Long positions only.
+//Checks first and cancels after, so a wrong press keeps the old stop.
+$pos=$MONTAGE1.Pos;
+if($pos <= 0){
+    Speak("No position.");
+    return;
+}
+$mystop=Round($MONTAGE1.AvgCost,2);
+if($mystop >= $MONTAGE1.Bid){
+    Speak("Not in profit. Old stop kept.");
+    return;
+}
+//5c of room, as in SellPortion, so a fast drop can't skip past it
+$StopLimitOffset=.05;
+
+$MONTAGE1.CXL ALLSYMB;
+$MONTAGE1.ROUTE=STOP;
+$MONTAGE1.StopType=LimitP;
+$MONTAGE1.StopPrice=$mystop;
+$MONTAGE1.Price=$mystop-$StopLimitOffset;
+$MONTAGE1.Share=$pos;
+$MONTAGE1.SELL=Send;
+//Leave the stop price in the price field, so Rebuild Stop can be pressed again
+$MONTAGE1.Price=$mystop;

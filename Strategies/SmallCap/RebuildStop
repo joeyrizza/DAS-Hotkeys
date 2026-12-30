@@ -1,0 +1,24 @@
+//RebuildStop: replaces the stop with one for the whole position at the montage price.
+//Runs on: hotkey "Rebuild Stop". Long positions only.
+//Checks first and cancels after, so a wrong press keeps the old stop.
+$pos=$MONTAGE1.Pos;
+if($pos <= 0){
+    Speak("No position.");
+    return;
+}
+$mystop=Round($MONTAGE1.Price,2);
+if($mystop <= 0 || $mystop >= $MONTAGE1.Bid){
+    Speak("Stop must be below the bid. Old stop kept.");
+    return;
+}
+$StopLimitOffset=.10;
+
+$MONTAGE1.CXL ALLSYMB;
+$MONTAGE1.ROUTE=STOP;
+$MONTAGE1.StopType=LimitP;
+$MONTAGE1.StopPrice=$mystop;
+$MONTAGE1.Price=$mystop-$StopLimitOffset;
+$MONTAGE1.Share=$pos;
+$MONTAGE1.SELL=Send;
+//Leave the stop price in the price field, so Rebuild Stop can be pressed again
+$MONTAGE1.Price=$mystop;

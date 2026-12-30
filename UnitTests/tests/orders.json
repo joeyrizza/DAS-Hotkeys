@@ -515,6 +515,90 @@
       "vars": {"SETUPARMED":1,"SPIKEARMED":0,"WONTODAY":1,"AVERAGERANGE10":0.16},
       "montage": {"Pos":10,"Price":11.6},
       "expect": {"activity":[],"speech":["Position is not flat"],"vars":{"SETUPARMED":1}}
+    },
+    {
+      "name": "RebuildStop: cancels all, then a stop for the whole position at the price field, limit 10c under",
+      "run": ["RebuildStop"],
+      "montage": {"Pos":20,"AvgCost":11.5,"Price":11.4},
+      "expect": {"activity":["CXL ALLSYMB","SELL 20 STOP LimitP stop 11.4 @ 11.3"],"speech":[]}
+    },
+    {
+      "name": "RebuildStop: pressed twice, the second stop is at the same price (the price field is put back)",
+      "run": ["RebuildStop","RebuildStop"],
+      "montage": {"Pos":20,"AvgCost":11.5,"Price":11.4},
+      "expect": {"activity":["CXL ALLSYMB","SELL 20 STOP LimitP stop 11.4 @ 11.3","CXL ALLSYMB","SELL 20 STOP LimitP stop 11.4 @ 11.3"]}
+    },
+    {
+      "name": "RebuildStop: after Rebuild Stop at Breakeven the price field holds breakeven, so the stop stays there",
+      "run": ["RebuildStopAtBreakeven","RebuildStop"],
+      "montage": {"Pos":20,"AvgCost":11.5,"Price":11.4},
+      "expect": {"activity":["CXL ALLSYMB","SELL 20 STOP LimitP stop 11.5 @ 11.45","CXL ALLSYMB","SELL 20 STOP LimitP stop 11.5 @ 11.4"]}
+    },
+    {
+      "name": "RebuildStop: a clicked price with extra decimals is rounded to the cent",
+      "run": ["RebuildStop"],
+      "montage": {"Pos":20,"AvgCost":11.5,"Price":11.4037},
+      "expect": {"activity":["CXL ALLSYMB","SELL 20 STOP LimitP stop 11.4 @ 11.3"]}
+    },
+    {
+      "name": "RebuildStop: a stop 1c under the bid is allowed",
+      "run": ["RebuildStop"],
+      "montage": {"Pos":20,"AvgCost":11.5,"Price":11.72},
+      "expect": {"activity":["CXL ALLSYMB","SELL 20 STOP LimitP stop 11.72 @ 11.62"]}
+    },
+    {
+      "name": "RebuildStop: no price set keeps the old stop",
+      "run": ["RebuildStop"],
+      "montage": {"Pos":20,"AvgCost":11.5,"Price":0},
+      "expect": {"activity":[],"speech":["Stop must be below the bid. Old stop kept."]}
+    },
+    {
+      "name": "RebuildStop: a stop exactly at the bid keeps the old stop",
+      "run": ["RebuildStop"],
+      "montage": {"Pos":20,"AvgCost":11.5,"Price":11.73},
+      "expect": {"activity":[],"speech":["Stop must be below the bid. Old stop kept."]}
+    },
+    {
+      "name": "RebuildStop: a stop above the bid keeps the old stop",
+      "run": ["RebuildStop"],
+      "montage": {"Pos":20,"AvgCost":11.5,"Price":11.8},
+      "expect": {"activity":[],"speech":["Stop must be below the bid. Old stop kept."]}
+    },
+    {
+      "name": "RebuildStop: flat, cancels and sends nothing",
+      "run": ["RebuildStop"],
+      "montage": {"Pos":0,"Price":11.4},
+      "expect": {"activity":[],"speech":["No position."]}
+    },
+    {
+      "name": "RebuildStopAtBreakeven: in profit, a stop for the whole position at average cost, limit 5c under",
+      "run": ["RebuildStopAtBreakeven"],
+      "montage": {"Pos":20,"AvgCost":11.5,"Price":11.4},
+      "expect": {"activity":["CXL ALLSYMB","SELL 20 STOP LimitP stop 11.5 @ 11.45"],"speech":[]}
+    },
+    {
+      "name": "RebuildStopAtBreakeven: an average cost with extra decimals is rounded to the cent",
+      "run": ["RebuildStopAtBreakeven"],
+      "montage": {"Pos":20,"AvgCost":11.5037,"Price":11.4},
+      "expect": {"activity":["CXL ALLSYMB","SELL 20 STOP LimitP stop 11.5 @ 11.45"]}
+    },
+    {
+      "name": "RebuildStopAtBreakeven: at a loss it keeps the old stop",
+      "run": ["RebuildStopAtBreakeven"],
+      "montage": {"Pos":20,"AvgCost":12,"Price":11.4},
+      "expect": {"activity":[],"speech":["Not in profit. Old stop kept."]}
+    },
+    {
+      "name": "RebuildStopAtBreakeven: average cost exactly at the bid keeps the old stop",
+      "run": ["RebuildStopAtBreakeven"],
+      "montage": {"Pos":20,"AvgCost":11.73,"Price":11.4},
+      "expect": {"activity":[],"speech":["Not in profit. Old stop kept."]}
+    },
+    {
+      "name": "RebuildStopAtBreakeven: flat, cancels and sends nothing",
+      "run": ["RebuildStopAtBreakeven"],
+      "montage": {"Pos":0,"AvgCost":11.5},
+      "expect": {"activity":[],"speech":["No position."]}
     }
   ]
 }
