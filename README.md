@@ -250,10 +250,11 @@ Known limitation: DAS's script editor reports `missing ;` on the `TriggerOrder` 
 
 ### LimitEntry (limit buy at a clicked price)
 
-A resting limit buy with a fixed stop, for buying a dip to a price you pick. Arm, double-click the price on the chart (this fills in the montage price), then press the hotkey.
+A resting limit buy with a stop sized to the stock's candles, for buying a dip to a price you pick. Arm, double-click the price on the chart (this fills in the montage price), then press the hotkey.
 
-- **Order:** 25 shares at the clicked price, rounded to the cent (`ARCA1L`, `DAY+`). The stop trigger is **$0.10** under it, with the stop-limit price $0.05 under that.
-- **Risk:** $0.15 a share including the offset, so 25 shares is always $3.75. Until the day's first win it buys 12 shares ($1.80) and stores `$LastEntryHalf=1`. The share counts are fixed, so change them if you change either distance.
+- **Order:** up to 25 shares at the clicked price, rounded to the cent (`ARCA1L`, `DAY+`). It says the limit and the stop, e.g. "Limit buy 7.37, stop 7.21".
+- **Stop:** **half the 10-candle average range** (`$AverageRange10`, from `TestExtended`) under the limit, and never less than **$0.10**. The stop-limit price is $0.05 under that. The stop is set when you press the hotkey and doesn't move if the candles change while the order rests.
+- **Risk:** at most $3.75 including the offset. With the $0.10 stop that's 25 shares; a wider stop buys fewer (rounded down): a $0.32 average candle gives a $0.16 stop and 17 shares. Until the day's first win the limit is 12 shares and $1.80 (8 shares in that example), and it stores `$LastEntryHalf=1`. If you change either distance, change the share counts and the `.15` in the script too.
 - **Refuses** when you hold a position, aren't armed, are spike-armed, have no price set, the price is above the ask (it would fill right away), or the stop would be at or above the bid.
 - It uses up the arm, cancels all open orders for the symbol first, and leaves the stop price in the montage price field, like `DynamicEntry`. To move the order, arm again, double-click the new price and press again.
 

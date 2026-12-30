@@ -83,7 +83,7 @@ Create the custom buttons on Chart1 and LADDER1 with the names in the README, an
 | **Setup Armed Spike** | A stock is spiking on news and the normal arm is blocked | A special arm for the first 3 minutes after a spike: fewer rules, needs 1M volume, and the buy uses **half risk** with the stop set for you. While it's armed, the chart's armed bar reads "Spike Setup Armed." in hot pink instead of the red "Setup Armed.". See [Spike arm](README.md#spike-arm-setup-armed-spike). |
 | **Setup Disarmed** | You changed your mind | Cancels the arm and removes the target and stop lines. |
 | **DynamicEntry** | Armed, and it's time to buy | Buys at the ask with a size based on your stop, and attaches the stop order. Uses up the arm. |
-| **LimitEntry** | Armed, and you want to buy a dip at your own price | Double-click the price on the chart first. Places a limit buy there with a stop 10¢ under it. Uses up the arm. The order stays open until it fills or you cancel it. |
+| **LimitEntry** | Armed, and you want to buy a dip at your own price | Double-click the price on the chart first. Places a limit buy there with a stop half an average candle under it (at least 10¢), and buys fewer shares when the stop is wider. It says the limit and the stop. Uses up the arm. The order stays open until it fills or you cancel it. |
 | **SellPortionAsk** | In a trade, taking profit | In profit: sells 75% at the ask and moves the stop on the rest to breakeven. Not in profit: sells everything. |
 | **SellPortion** | Taking profit fast | Sells 75% right away (a little under the bid) and moves the stop on the rest to breakeven. |
 | **Sell @ Ask** | Getting out in profit | Sells everything at the ask (watch it fill: the stop is cancelled first). |

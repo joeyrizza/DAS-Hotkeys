@@ -1,17 +1,26 @@
-//LimitEntry: limit buy at the price double-clicked on the chart, stop a fixed 10c under it.
+//LimitEntry: limit buy at the price double-clicked on the chart, stop half an average candle under it (at least 10c).
 //Runs on: its own hotkey. Arm first, double-click the price, press the key.
 //The arming rules are checked when you arm, not when the order fills.
 $LimitPrice=Round($MONTAGE1.Price,2);
 $LimitStopDistance=.10;
 $StopLimitPriceOffset=.05;
-//10c stop + 5c offset = 15c a share, so the full share count is always 1R.
-//If either distance changes, change the share counts too.
+//10c is the smallest stop. 10c + 5c offset = 15c a share, so the full share count is 1R.
+//If either distance changes, change the share counts and the .15 below too.
 //Half size until the first win of the day, as in DynamicEntry.
 $FinalShareCount=25;
 $HalfSize=0;
 if($WonToday!=1){
     $FinalShareCount=12;
     $HalfSize=1;
+}
+//Volatile stock: widen the stop to half the average candle ($AverageRange10, set by
+//TestExtended) and cut the shares, so the planned risk stays at $3.75 ($1.80 at half size).
+//Round() with no decimals rounds the share count down.
+$LimitMaxRisk=$FinalShareCount*.15;
+$LimitVolStop=Round($AverageRange10*.5,2);
+if($LimitVolStop > $LimitStopDistance){
+    $LimitStopDistance=$LimitVolStop;
+    $FinalShareCount=Round($LimitMaxRisk/($LimitStopDistance+$StopLimitPriceOffset));
 }
 
 if($MONTAGE1.Pos > 0){
@@ -55,4 +64,4 @@ $LastEntryHalf=$HalfSize;
 $StopLimitPrice=Round($SelectedStopPrice-$StopLimitPriceOffset,2);
 $MONTAGE1.TriggerOrder=RT:STOP STOPTYPE:LIMITP PX:$StopLimitPrice ACT:SELL STOPPRICE:$SelectedStopPrice QTY:Pos TIF:DAY+;
 $MONTAGE1.Price=$SelectedStopPrice;
-Speak("Limit buy " + $LimitPrice);
+Speak("Limit buy " + $LimitPrice + ", stop " + $SelectedStopPrice);
