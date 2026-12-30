@@ -1,0 +1,105 @@
+//LimitEntry (LargeCap): limit order at the price double-clicked on the chart, long or short.
+//The stop goes half an average candle past it (at least 10c).
+//Runs on: its own hotkey. Set the stop and arm first (that picks the side), then
+//double-click the entry price and press the key.
+//The side comes from Setup Armed ($ArmedSide: 1 long, -1 short), never from this press.
+//The arming rules are checked when you arm, not when the order fills.
+$LimitPrice=Round($MONTAGE1.Price,2);
+$LimitStopDistance=.10;
+$MaxShares=25;
+//Half size until the first win of the day (shared with SmallCap)
+$HalfSize=0;
+if($WonToday!=1){
+    $MaxShares=12;
+    $HalfSize=1;
+}
+$MaxPositionVal=2000;
+$MaximumRiskPerTrade=Round($MaxShares*.15,2);
+
+//Not flat: long or short, whichever sign DAS uses for a short
+if($MONTAGE1.Pos != 0){
+    Speak("Position is not flat");
+    return;
+}
+if($SetupArmed!=1){
+    Speak("Setup is not armed.");
+    return;
+}
+if($ArmedStrategy!="LargeCap" || ($ArmedSide!=1 && $ArmedSide!=-1)){
+    Speak("Not armed for large cap. Arm again.");
+    return;
+}
+if($LimitPrice <= 0){
+    Speak("No limit price set.");
+    return;
+}
+//Past the quote it would fill right away
+if($ArmedSide==1 && $LimitPrice > $MONTAGE1.Ask){
+    Speak("Armed long, but the limit is above the ask.");
+    return;
+}
+if($ArmedSide==-1 && $LimitPrice < $MONTAGE1.Bid){
+    Speak("Armed short, but the limit is below the bid.");
+    return;
+}
+
+//Stop: half the average candle ($AverageRange10, set by TestExtended), at least 10c
+$LimitVolStop=Round($AverageRange10*.5,2);
+if($LimitVolStop > $LimitStopDistance){
+    $LimitStopDistance=$LimitVolStop;
+}
+$SelectedStopPrice=Round($LimitPrice-$LimitStopDistance*$ArmedSide,2);
+if($ArmedSide==1 && $SelectedStopPrice >= $MONTAGE1.Bid){
+    Speak("Stop is above Bid price");
+    return;
+}
+if($ArmedSide==-1 && $SelectedStopPrice <= $MONTAGE1.Ask){
+    Speak("Stop is below Ask price");
+    return;
+}
+
+//Stop-limit offset: 0.1% of the price, at least 5 cents, as in DynamicEntry
+$StopLimitPriceOffset=Round($LimitPrice*.001,2);
+if($StopLimitPriceOffset<.05){
+    $StopLimitPriceOffset=.05;
+}
+$StopLimitPrice=Round($SelectedStopPrice-$StopLimitPriceOffset*$ArmedSide,2);
+
+//Shares: Round() with no decimals drops the fraction
+$EffectiveRiskPerShare=Round($LimitStopDistance+$StopLimitPriceOffset,2);
+$FinalShareCount=Round($MaximumRiskPerTrade/$EffectiveRiskPerShare);
+if($FinalShareCount > $MaxShares){
+    $FinalShareCount=$MaxShares;
+}
+if($LimitPrice*$FinalShareCount > $MaxPositionVal){
+    $FinalShareCount=Round($MaxPositionVal/$LimitPrice);
+}
+
+//One entry per arm. $PosSide tells the exits which side is held.
+$PosSide=$ArmedSide;
+$PosSideSymbol=$MONTAGE1.Symbol;
+$PosSideTime=GetSecond();
+$SetupArmed=0;
+$ArmedSide=0;
+$ArmedStrategy="";
+
+$MONTAGE1.CXL ALLSYMB;
+$MONTAGE1.Share=$FinalShareCount;
+$MONTAGE1.ROUTE="ARCA1L";
+$MONTAGE1.Price=$LimitPrice;
+$MONTAGE1.TIF="DAY+";
+//DAS's editor reports "missing ;" on the TriggerOrder lines, but saves them and they
+//work (a quoted string fails: "No QTY defined!")
+$LimitWord="Limit buy ";
+if($PosSide==1){
+    $MONTAGE1.BUY=Send;
+    $MONTAGE1.TriggerOrder=RT:STOP STOPTYPE:LIMITP PX:$StopLimitPrice ACT:SELL STOPPRICE:$SelectedStopPrice QTY:Pos TIF:DAY+;
+} else {
+    $LimitWord="Limit short ";
+    $MONTAGE1.SELL=Send;
+    $MONTAGE1.TriggerOrder=RT:STOP STOPTYPE:LIMITP PX:$StopLimitPrice ACT:BUY STOPPRICE:$SelectedStopPrice QTY:Pos TIF:DAY+;
+}
+//For the loss lockout: a half-size loss counts as half a loss
+$LastEntryHalf=$HalfSize;
+$MONTAGE1.Price=$SelectedStopPrice;
+Speak($LimitWord + $LimitPrice + ", stop " + $SelectedStopPrice);

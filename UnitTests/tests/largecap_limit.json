@@ -1,0 +1,119 @@
+{
+  "description": "LargeCap LimitEntry, long and short: a limit at the clicked price, the stop half an average candle past it (at least 10c). Checks the exact orders, words, and that the arm is used up (or kept when refused).",
+  "strategy": "LargeCap",
+  "fixture": "JAGX_20261124_1359",
+  "tests": [
+    {
+      "name": "Long 200, 80c average candle: 40c stop, 0.1% limit offset, 6 shares",
+      "run": ["LimitEntry"], "preset": false,
+      "montage": {"Pos":0,"Bid":200.5,"Ask":200.55,"Price":200},
+      "vars": {"SETUPARMED":1,"ARMEDSTRATEGY":"LargeCap","ARMEDSIDE":1,"WONTODAY":1,"AVERAGERANGE10":0.8},
+      "expect": {"activity":["CXL ALLSYMB","BUY 6 ARCA1L @ 200 DAY+","TRIGGER SELL Pos STOP LIMITP stop 199.6 @ 199.4 DAY+"],"speech":["Limit buy 200, stop 199.6"],"vars":{"SETUPARMED":0,"ARMEDSIDE":0,"ARMEDSTRATEGY":"","LASTENTRYHALF":0,"POSSIDE":1,"POSSIDESYMBOL":"JAGX"}}
+    },
+    {
+      "name": "Short 200, 80c average candle: stop 40c above, 6 shares",
+      "run": ["LimitEntry"], "preset": false,
+      "montage": {"Pos":0,"Bid":199.45,"Ask":199.5,"Price":200},
+      "vars": {"SETUPARMED":1,"ARMEDSTRATEGY":"LargeCap","ARMEDSIDE":-1,"WONTODAY":1,"AVERAGERANGE10":0.8},
+      "expect": {"activity":["CXL ALLSYMB","SELL 6 ARCA1L @ 200 DAY+","TRIGGER BUY Pos STOP LIMITP stop 200.4 @ 200.6 DAY+"],"speech":["Limit short 200, stop 200.4"],"vars":{"SETUPARMED":0,"ARMEDSIDE":0,"ARMEDSTRATEGY":"","LASTENTRYHALF":0,"POSSIDE":-1,"POSSIDESYMBOL":"JAGX"}}
+    },
+    {
+      "name": "Half size before the first win, long: 3 shares",
+      "run": ["LimitEntry"], "preset": false,
+      "montage": {"Pos":0,"Bid":200.5,"Ask":200.55,"Price":200},
+      "vars": {"SETUPARMED":1,"ARMEDSTRATEGY":"LargeCap","ARMEDSIDE":1,"WONTODAY":0,"AVERAGERANGE10":0.8},
+      "expect": {"activity":["CXL ALLSYMB","BUY 3 ARCA1L @ 200 DAY+","TRIGGER SELL Pos STOP LIMITP stop 199.6 @ 199.4 DAY+"],"vars":{"LASTENTRYHALF":1}}
+    },
+    {
+      "name": "Half size before the first win, short: 3 shares",
+      "run": ["LimitEntry"], "preset": false,
+      "montage": {"Pos":0,"Bid":199.45,"Ask":199.5,"Price":200},
+      "vars": {"SETUPARMED":1,"ARMEDSTRATEGY":"LargeCap","ARMEDSIDE":-1,"WONTODAY":0,"AVERAGERANGE10":0.8},
+      "expect": {"activity":["CXL ALLSYMB","SELL 3 ARCA1L @ 200 DAY+","TRIGGER BUY Pos STOP LIMITP stop 200.4 @ 200.6 DAY+"],"vars":{"LASTENTRYHALF":1}}
+    },
+    {
+      "name": "Quiet stock at 30, long: 10c minimum stop, 5c offset, 25 shares",
+      "run": ["LimitEntry"], "preset": false,
+      "montage": {"Pos":0,"Bid":30.2,"Ask":30.22,"Price":30},
+      "vars": {"SETUPARMED":1,"ARMEDSTRATEGY":"LargeCap","ARMEDSIDE":1,"WONTODAY":1,"AVERAGERANGE10":0.12},
+      "expect": {"activity":["CXL ALLSYMB","BUY 25 ARCA1L @ 30 DAY+","TRIGGER SELL Pos STOP LIMITP stop 29.9 @ 29.85 DAY+"]}
+    },
+    {
+      "name": "Quiet stock at 30, short, half size: 10c minimum stop, 12 shares",
+      "run": ["LimitEntry"], "preset": false,
+      "montage": {"Pos":0,"Bid":29.8,"Ask":29.82,"Price":30},
+      "vars": {"SETUPARMED":1,"ARMEDSTRATEGY":"LargeCap","ARMEDSIDE":-1,"WONTODAY":0,"AVERAGERANGE10":0.12},
+      "expect": {"activity":["CXL ALLSYMB","SELL 12 ARCA1L @ 30 DAY+","TRIGGER BUY Pos STOP LIMITP stop 30.1 @ 30.15 DAY+"]}
+    },
+    {
+      "name": "$2,000 position cap: 10 shares at 200, not 12",
+      "run": ["LimitEntry"], "preset": false,
+      "montage": {"Pos":0,"Bid":200.5,"Ask":200.55,"Price":200},
+      "vars": {"SETUPARMED":1,"ARMEDSTRATEGY":"LargeCap","ARMEDSIDE":1,"WONTODAY":1,"AVERAGERANGE10":0.2},
+      "expect": {"activity":["CXL ALLSYMB","BUY 10 ARCA1L @ 200 DAY+","TRIGGER SELL Pos STOP LIMITP stop 199.9 @ 199.7 DAY+"]}
+    },
+    {
+      "name": "A clicked price with extra decimals is rounded to the cent",
+      "run": ["LimitEntry"], "preset": false,
+      "montage": {"Pos":0,"Bid":200.5,"Ask":200.55,"Price":200.0037},
+      "vars": {"SETUPARMED":1,"ARMEDSTRATEGY":"LargeCap","ARMEDSIDE":1,"WONTODAY":1,"AVERAGERANGE10":0.8},
+      "expect": {"activity":["CXL ALLSYMB","BUY 6 ARCA1L @ 200 DAY+","TRIGGER SELL Pos STOP LIMITP stop 199.6 @ 199.4 DAY+"]}
+    },
+    {
+      "name": "Refuses: not armed",
+      "run": ["LimitEntry"], "preset": false,
+      "montage": {"Pos":0,"Bid":200.5,"Ask":200.55,"Price":200},
+      "vars": {"SETUPARMED":0,"ARMEDSTRATEGY":"","ARMEDSIDE":0,"WONTODAY":1,"AVERAGERANGE10":0.8},
+      "expect": {"activity":[],"speech":["Setup is not armed."]}
+    },
+    {
+      "name": "Refuses: armed by SmallCap",
+      "run": ["LimitEntry"], "preset": false,
+      "montage": {"Pos":0,"Bid":200.5,"Ask":200.55,"Price":200},
+      "vars": {"SETUPARMED":1,"ARMEDSTRATEGY":"","ARMEDSIDE":0,"WONTODAY":1,"AVERAGERANGE10":0.8},
+      "expect": {"activity":[],"speech":["Not armed for large cap. Arm again."],"vars":{"SETUPARMED":1}}
+    },
+    {
+      "name": "Refuses: no price set",
+      "run": ["LimitEntry"], "preset": false,
+      "montage": {"Pos":0,"Bid":200.5,"Ask":200.55,"Price":0},
+      "vars": {"SETUPARMED":1,"ARMEDSTRATEGY":"LargeCap","ARMEDSIDE":1,"WONTODAY":1,"AVERAGERANGE10":0.8},
+      "expect": {"activity":[],"speech":["No limit price set."],"vars":{"SETUPARMED":1}}
+    },
+    {
+      "name": "Refuses: armed long, limit above the ask",
+      "run": ["LimitEntry"], "preset": false,
+      "montage": {"Pos":0,"Bid":200.5,"Ask":200.55,"Price":200.56},
+      "vars": {"SETUPARMED":1,"ARMEDSTRATEGY":"LargeCap","ARMEDSIDE":1,"WONTODAY":1,"AVERAGERANGE10":0.8},
+      "expect": {"activity":[],"speech":["Armed long, but the limit is above the ask."],"vars":{"SETUPARMED":1,"ARMEDSIDE":1}}
+    },
+    {
+      "name": "Refuses: armed short, limit below the bid",
+      "run": ["LimitEntry"], "preset": false,
+      "montage": {"Pos":0,"Bid":199.45,"Ask":199.5,"Price":199.44},
+      "vars": {"SETUPARMED":1,"ARMEDSTRATEGY":"LargeCap","ARMEDSIDE":-1,"WONTODAY":1,"AVERAGERANGE10":0.8},
+      "expect": {"activity":[],"speech":["Armed short, but the limit is below the bid."],"vars":{"SETUPARMED":1,"ARMEDSIDE":-1}}
+    },
+    {
+      "name": "Refuses: wide spread puts a long's stop at the bid",
+      "run": ["LimitEntry"], "preset": false,
+      "montage": {"Pos":0,"Bid":199.6,"Ask":200.2,"Price":200},
+      "vars": {"SETUPARMED":1,"ARMEDSTRATEGY":"LargeCap","ARMEDSIDE":1,"WONTODAY":1,"AVERAGERANGE10":0.8},
+      "expect": {"activity":[],"speech":["Stop is above Bid price"],"vars":{"SETUPARMED":1}}
+    },
+    {
+      "name": "Refuses: wide spread puts a short's stop at the ask",
+      "run": ["LimitEntry"], "preset": false,
+      "montage": {"Pos":0,"Bid":199.8,"Ask":200.4,"Price":200},
+      "vars": {"SETUPARMED":1,"ARMEDSTRATEGY":"LargeCap","ARMEDSIDE":-1,"WONTODAY":1,"AVERAGERANGE10":0.8},
+      "expect": {"activity":[],"speech":["Stop is below Ask price"],"vars":{"SETUPARMED":1}}
+    },
+    {
+      "name": "Refuses: already holding",
+      "run": ["LimitEntry"], "preset": false,
+      "montage": {"Pos":5,"Bid":200.5,"Ask":200.55,"Price":200},
+      "vars": {"SETUPARMED":1,"ARMEDSTRATEGY":"LargeCap","ARMEDSIDE":1,"WONTODAY":1,"AVERAGERANGE10":0.8},
+      "expect": {"activity":[],"speech":["Position is not flat"],"vars":{"SETUPARMED":1}}
+    }
+  ]
+}

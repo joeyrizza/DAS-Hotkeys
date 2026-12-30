@@ -10,6 +10,7 @@ Started 2026-12-24. All planned scripts are written and pass in the simulator. *
 - [ ] **Does `$MONTAGE1.SELL=Send;` while flat open a short?** Send 1 share. Note any message about borrowing or SSR.
 - [ ] **Does a short entry get its stop attached?** With `Dynamic Entry @ Bid`, short a small size and check that a buy stop-limit appears above the entry, for the right number of shares. It uses `ACT:BUY` and `QTY:Pos`, which has only been used for longs so far. Do this before any live short.
 - [x] **`Chart5` goes back to the morning of 12/18** on 2026-12-24 (seen on ANT): the 4 trading days the opening volume rule needs, with none to spare.
+- [ ] **`LimitEntry`:** paste it as its own hotkey. Rest a small long and a small short, and check the shares, the attached stop and the spoken prices. Do the short only after the check above passes. In the first 10 minutes, check that the stop is not too tight: the average candle still includes premarket.
 - [ ] **Opening range buttons:** paste `DrawOpeningRange` and `CleanupLines_OpeningRange` as hotkeys and `DrawOR5` / `DrawOR15` / `DrawOR30` / `DrawOR60` into four Chart1 buttons. Check:
   - the prices against the chart, on a stock with overnight trades;
   - that the labels and colours are readable;
@@ -43,6 +44,7 @@ Started 2026-12-24. All planned scripts are written and pass in the simulator. *
 - [x] Opening volume test (`$OPENRVOL`, added 2026-12-24, tested in the simulator only).
 - [x] Arming: `SetupArmed` and `SpeakTestResults` (added 2026-12-24, tested in the simulator only).
 - [x] `DynamicEntry` for longs and shorts (added 2026-12-24, tested in the simulator only). Sets `$PosSide` / `$PosSideSymbol` for the exits.
+- [x] `LimitEntry` for longs and shorts (added 2026-12-30, tested in the simulator only). Its stop, half the 10-candle average range, was only compared on small-cap charts.
 - [x] `TestStop`, `SetupDisarmed`, and the shared tests and dispatchers (added 2026-12-24, tested in the simulator only). `btn_armed` shows the strategy.
 - [x] The exits (added 2026-12-24, tested in the simulator only). `ExitPrepare` finds the side and is called by `Sell @ Bid`, `Sell @ Ask`, `SellPortion` and `SellPortionAsk`; `DynamicEntry` also sets `$PosSideTime`.
 - [ ] SmallCap's `DynamicEntry` doesn't check which strategy armed, so it would accept a LargeCap arm. Disarm before switching hotkey files.

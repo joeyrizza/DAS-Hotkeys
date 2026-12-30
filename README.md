@@ -531,6 +531,17 @@ An entry that waits uses up the arm even if it never fills. While flat, `Sell @ 
 - **After an entry:** the arm is used up, `$PosSide` (1 or -1), `$PosSideSymbol` and `$PosSideTime` record what was entered and when, for the exits, and `$LastEntryHalf` is set for the loss lockout. DAS forgets these on a restart.
 - **Not confirmed in DAS yet:** that the attached stop works for a short (`ACT:BUY` with `QTY:Pos`). See the to-do list.
 
+### LimitEntry, long and short
+
+SmallCap's [LimitEntry](#limitentry-limit-buy-at-a-clicked-price) for both sides: a resting limit order at a price you pick. Set the stop and arm first (that picks the side), then double-click the entry price and press the hotkey. If you forget the double-click, the price field still holds the stop you armed with, and the order goes there.
+
+- **Order:** a long buys at the clicked price, a short sells at it (`ARCA1L`, `DAY+`). It says the limit and the stop, e.g. "Limit short 200, stop 200.4".
+- **Stop:** half the 10-candle average range (`$AverageRange10`, from `TestExtended`) past the limit, at least $0.10. It replaces the stop you armed with, and doesn't move while the order rests. The limit offset is `DynamicEntry`'s.
+- **Size:** `DynamicEntry`'s limits: $3.75, 25 shares, $2,000, and half size (12 shares, $1.80) until the first win. At $200 with a $0.80 average candle: $0.40 stop, $0.20 offset, 6 shares.
+- **Refuses,** without using up the arm: any position in the symbol, not armed, armed by SmallCap, no price set, a limit that would fill right away (a long above the ask, a short below the bid), or a stop already reached (a long's at or above the bid, a short's at or below the ask).
+- **After an entry:** sets the same variables as `DynamicEntry`, for the exits and the loss lockout.
+- **Known limitations:** just after the open the average still includes quiet premarket candles, so the stop can be too tight. As in SmallCap, nothing cancels a resting order when conditions change, and `TestStop` doesn't preview it. The half-candle stop was only tested on small caps. A short's attached stop isn't confirmed in DAS yet.
+
 ### Exits, long and short
 
 | Hotkey | What it does |
